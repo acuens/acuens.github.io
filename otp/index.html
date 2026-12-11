@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="otp v1.0.0 — Pure-C Android TOTP authenticator (~229 KB, zero Java/Kotlin, zero network permission, verifiable GitHub Actions SLSA build).">
+<meta property="og:title" content="acuens/otp · v1.0.0">
+<meta property="og:description" content="otp v1.0.0 — Pure-C Android TOTP authenticator (~229 KB, zero Java/Kotlin, zero network permission, verifiable GitHub Actions SLSA build).">
+<title>acuens/otp · v1.0.0</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaigbscreen.css">
+<style>
+  @font-face {
+    font-family: 'WenKaiLocal';
+    src: local('LXGW WenKai GB Screen'), local('霞鹜文楷 GB 屏幕阅读版'), local('LXGW WenKai Screen');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'WenKaiMonoLocal';
+    src: local('LXGW WenKai Mono GB Screen'), local('霞鹜文楷等宽 GB 屏幕阅读版'), local('LXGW WenKai Mono Screen');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  :root, [data-theme="light"] {
+    --bg: #faf8f4;
+    --page-bg: #f1ede5;
+    --fg: #181715;
+    --fg-sub: #363430;
+    --fg-muted: #7e7970;
+    --line: #dcd6ca;
+    --line-soft: #e8e3d9;
+    --code-bg: #f2eee6;
+    --code-border: #dcd5c7;
+    --code-fg: #22211e;
+    --ic-bg: #efebe2;
+    --ic-border: #dfd9cc;
+    --ic-fg: #22201d;
+    --note-bg: #f3efe7;
+    --accent: #a84c12;
+    --em-bg: rgba(168, 76, 18, 0.10);
+    --ctrl-bg: #faf8f4;
+    --ctrl-hover: #efebe2;
+    --shadow: 0 10px 36px rgba(24, 23, 21, 0.07);
+  }
+  [data-theme="dark"] {
+    --bg: #111315;
+    --page-bg: #0b0d0e;
+    --fg: #f0eee8;
+    --fg-sub: #c5c3bb;
+    --fg-muted: #7b7a74;
+    --line: #282c32;
+    --line-soft: #1f2328;
+    --code-bg: #171a1e;
+    --code-border: #2a2f36;
+    --code-fg: #e0ddd5;
+    --ic-bg: #1d2126;
+    --ic-border: #2c323a;
+    --ic-fg: #eae7df;
+    --note-bg: #171a1e;
+    --accent: #d68a50;
+    --em-bg: rgba(214, 138, 80, 0.15);
+    --ctrl-bg: #171a1e;
+    --ctrl-hover: #22262c;
+    --shadow: 0 14px 44px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-synthesis: none; }
+  button, input, select, textarea { font-family: inherit; }
+  body {
+    min-height: 100dvh;
+    background: var(--page-bg);
+    color: var(--fg);
+    font-family: 'WenKaiLocal', 'LXGW WenKai Screen', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px 14px 28px;
+    gap: 14px;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+  .mono {
+    font-family: 'WenKaiMonoLocal', 'WenKaiLocal', 'LXGW WenKai Screen', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  .topbar {
+    width: 100%; max-width: 660px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .topbar-links {
+    display: flex; align-items: center; gap: 10px; font-size: 13.5px;
+  }
+  .topbar-links a {
+    color: var(--fg-muted); text-decoration: none; border-bottom: 1px solid transparent;
+    padding-bottom: 1px; transition: color 0.14s ease, border-color 0.14s ease;
+  }
+  .topbar-links a.home-link { color: var(--fg); }
+  .topbar-links .sep { color: var(--line); user-select: none; }
+  .topbar-links a:hover { color: var(--fg); border-color: var(--line); }
+
+  .controls { display: flex; align-items: center; gap: 8px; }
+  .seg {
+    display: inline-flex; background: var(--ctrl-bg);
+    border: 1px solid var(--line); border-radius: 7px; padding: 2px;
+  }
+  .seg button, .icon-btn {
+    border: 0; background: transparent; color: var(--fg-muted);
+    font-size: 12.5px; padding: 5px 10px; border-radius: 5px;
+    cursor: pointer; transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .seg button.active {
+    background: var(--ctrl-hover); color: var(--fg); font-weight: 700;
+  }
+  .icon-btn {
+    background: var(--ctrl-bg); border: 1px solid var(--line); border-radius: 7px;
+    padding: 6px 11px;
+  }
+  .icon-btn:hover, .seg button:hover { color: var(--fg); }
+
+  .card-shell {
+    width: 100%; max-width: 660px;
+    min-height: 780px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 36px 44px 30px;
+    display: flex; flex-direction: column;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .hdr {
+    flex: 0 0 auto; height: 30px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px; color: var(--fg-muted); letter-spacing: 0.2px;
+  }
+
+  .title-rail {
+    flex: 0 0 auto;
+    margin-top: 28px; margin-bottom: 22px; min-height: 40px;
+    display: flex; align-items: flex-start;
+  }
+  .card-title {
+    font-size: 28px; font-weight: 700; line-height: 1.26;
+    color: var(--fg); letter-spacing: -0.2px;
+  }
+
+  .flow {
+    flex: 0 0 auto;
+    display: flex; flex-direction: column; gap: 19px;
+  }
+
+  .sec-h {
+    font-size: 18px; font-weight: 700; color: var(--fg);
+    margin-top: 6px; padding-left: 11px;
+    border-left: 3px solid var(--accent); line-height: 1.35;
+  }
+  .flow > .sec-h:first-child { margin-top: 0; }
+
+  .p-lead { font-size: 18px; line-height: 1.66; color: var(--fg-sub); }
+  .p-body { font-size: 17px; line-height: 1.66; color: var(--fg-sub); }
+
+  strong { font-weight: 700; color: var(--fg); }
+  .em { background: var(--em-bg); color: var(--fg); padding: 1px 5px; border-radius: 4px; font-weight: 700; }
+  .ic {
+    font-family: 'WenKaiMonoLocal', 'WenKaiLocal', 'LXGW WenKai Screen', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 0.86em; background: var(--ic-bg); color: var(--ic-fg);
+    border: 1px solid var(--ic-border); padding: 1px 5px; border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .kv-tbl { width: 100%; border-collapse: collapse; margin-top: 2px; }
+  .kv-tbl td {
+    padding: 16px 2px; vertical-align: top;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 16.5px; line-height: 1.56;
+  }
+  .kv-tbl tr:first-child td { border-top: 1px solid var(--line); }
+  .kv-tbl tr:last-child td { border-bottom: 1px solid var(--line); }
+  .kv-k {
+    width: 145px; font-weight: 700; color: var(--fg);
+    padding-right: 16px !important; white-space: nowrap;
+  }
+  .kv-v { color: var(--fg-sub); }
+
+  .plain-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .plain-list li {
+    font-size: 16.5px; line-height: 1.6; color: var(--fg-sub);
+    padding-left: 22px; position: relative;
+  }
+  .plain-list li::before {
+    content: "—"; position: absolute; left: 0; top: 0; color: var(--fg-muted);
+  }
+
+  .code-wrap { position: relative; }
+  .code-blk {
+    background: var(--code-bg); border: 1px solid var(--code-border);
+    border-radius: 8px; padding: 16px 18px; padding-right: 68px;
+    font-size: 13.5px; line-height: 1.72; color: var(--code-fg);
+    overflow-x: auto; white-space: pre;
+  }
+  .copy-btn {
+    position: absolute; top: 10px; right: 10px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--fg-muted);
+    font-size: 11.5px; padding: 4px 9px; border-radius: 5px; cursor: pointer;
+  }
+  .copy-btn:hover { color: var(--fg); border-color: var(--fg-muted); }
+
+  .foot-note { margin-top: auto; padding-top: 20px; }
+  .quiet-note {
+    background: var(--note-bg); border-left: 3px solid var(--accent);
+    padding: 13px 16px; border-radius: 0 6px 6px 0;
+    font-size: 15px; line-height: 1.54; color: var(--fg-sub);
+  }
+
+  .ftr {
+    flex: 0 0 auto; margin-top: 18px; padding-top: 14px;
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12.5px; color: var(--fg-muted);
+  }
+  .ftr a { color: var(--fg-muted); text-decoration: none; }
+  .ftr a:hover { color: var(--fg); }
+
+  .nav-bar {
+    width: 100%; max-width: 660px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .nav-btn {
+    border: 1px solid var(--line); background: var(--ctrl-bg); color: var(--fg-sub);
+    font-size: 13.5px; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--ctrl-hover); color: var(--fg); }
+  .nav-btn:disabled { opacity: 0.35; cursor: default; }
+
+  .dots { display: flex; gap: 8px; align-items: center; }
+  .dot {
+    border: 1px solid var(--line); background: var(--ctrl-bg); color: var(--fg-muted);
+    width: 30px; height: 30px; border-radius: 6px; font-size: 12px; cursor: pointer;
+  }
+  .dot.active { border-color: var(--accent); color: var(--fg); font-weight: 700; }
+
+  @media (max-width: 580px) {
+    body { padding: 12px 10px 22px; }
+    .card-shell { padding: 24px 20px 20px; min-height: 76dvh; border-radius: 10px; }
+    .card-title { font-size: 22px; }
+    .p-lead { font-size: 16px; }
+    .p-body, .plain-list li, .kv-tbl td { font-size: 15px; }
+    .kv-k { width: 112px; padding-right: 10px !important; }
+    .code-blk { font-size: 12px; padding: 13px 14px; }
+    .quiet-note { font-size: 13.5px; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-links">
+      <a class="home-link" href="../">← Acuens</a><span class="sep">·</span>
+      <a href="https://github.com/acuens/otp" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/acuens/otp/releases/tag/v1.0.0" target="_blank" rel="noopener">Releases</a>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" id="btn-zh">中文</button>
+        <button type="button" id="btn-en">EN</button>
+      </div>
+      <button type="button" class="icon-btn" id="btn-theme" aria-label="Toggle theme">Dark</button>
+    </div>
+  </div>
+
+  <article class="card-shell" id="card-shell">
+    <header class="hdr">
+      <span id="hdr-left"></span>
+      <span class="tnum" id="hdr-right"></span>
+    </header>
+    <div class="title-rail"><h1 class="card-title" id="card-title"></h1></div>
+    <main class="flow" id="card-flow"></main>
+    <div class="foot-note" id="foot-note-wrap">
+      <div class="quiet-note" id="card-footnote"></div>
+    </div>
+    <footer class="ftr">
+      <span id="ftr-left"></span>
+      <a id="ftr-right" href="https://github.com/acuens/otp" target="_blank" rel="noopener"></a>
+    </footer>
+  </article>
+
+  <nav class="nav-bar" aria-label="Card navigation">
+    <button type="button" class="nav-btn" id="btn-prev">←</button>
+    <div class="dots tnum" id="dots"></div>
+    <button type="button" class="nav-btn" id="btn-next">→</button>
+  </nav>
+
+<script>
+const DECK = {"zh": {"header_left": "acuens/otp · v1.0.0", "footer_left": "acuens · MIT", "footer_right": "github.com/acuens/otp", "page_title": "acuens/otp v1.0.0 — 纯 C 写的 Android 两步验证器", "cards": [{"title_html": "otp：纯 C 写的 Android 两步验证器", "body_html": "<p class=\"p-lead\">类似 Google Authenticator 的 TOTP 验证器。纯 C 写成，支持扫码与中英文随系统切换，今天发布 v1.0.0。<\/p>\n<table class=\"kv-tbl\"><tbody><tr><td class=\"kv-k\">APK 大小<\/td><td class=\"kv-v\">234,256 字节（约 229 KB），含 arm64-v8a、armeabi-v7a、x86_64 三种架构<\/td><\/tr><tr><td class=\"kv-k\">Java / Kotlin<\/td><td class=\"kv-v\">0 行（<code class=\"ic\">hasCode=&quot;false&quot;<\/code>，无 <code class=\"ic\">classes.dex<\/code>）<\/td><\/tr><tr><td class=\"kv-k\">构建工具<\/td><td class=\"kv-v\">不用 Gradle，<code class=\"ic\">build.sh<\/code> 直接调用 clang、aapt2、zip、zipalign 和 apksigner<\/td><\/tr><tr><td class=\"kv-k\">第三方依赖<\/td><td class=\"kv-v\">0，<code class=\"ic\">libotp.so<\/code> 只链接 8 个 Android 系统库<\/td><\/tr><tr><td class=\"kv-k\">权限<\/td><td class=\"kv-v\">只有相机（点扫码时才申请），没有网络权限<\/td><\/tr><\/tbody><\/table>", "footnote_html": "以上每一项都由 <code class=\"ic\">./build.sh audit<\/code> 自动核对，不通过不会进入发布流程。"}, {"title_html": "怎么实现的", "body_html": "<h2 class=\"sec-h\">全部用纯 C99 自己写的部分<\/h2>\n<ul class=\"plain-list\"><li><strong>算法<\/strong>：SHA-1 / 256 / 512、HMAC、Base32 / Base64、TOTP，用 RFC 4226 / 6238 / 2202 / 4231 和 FIPS 180 官方向量测过。<\/li><li><strong>链接解析<\/strong>：<code class=\"ic\">otpauth://<\/code> 和 Google 验证器的批量转移码（<code class=\"ic\">otpauth-migration://<\/code>，含 protobuf）。<\/li><li><strong>二维码解码<\/strong>：<code class=\"ic\">src/qr.c<\/code>，自适应二值化、透视拟合、Reed-Solomon 纠错；测过 40 个版本×4 种纠错等级、200 张相机畸变图，及独立编码器 <code class=\"ic\">segno<\/code> 生成的 156 个码。<\/li><li><strong>界面与键盘<\/strong>：软件绘制；手动输入密钥用自带的 Base32 键盘，只有 A–Z 和 2–7。<\/li><\/ul>\n<h2 class=\"sec-h\">通过 JNI 调系统框架（不需要写 Java 代码）<\/h2>\n<p class=\"p-body\">剪贴板、相机权限、用系统字体画字（支持中文、生僻字和 emoji）、账户名输入框、Android Keystore 应用锁和触感反馈。<\/p>", "footnote_html": "核心一共 6 个 C 文件，直接走 Android NDK 的 <code class=\"ic\">ANativeActivity<\/code> 入口运行。"}, {"title_html": "安全边界与局限", "body_html": "<h2 class=\"sec-h\">做了什么<\/h2>\n<ul class=\"plain-list\"><li><strong>无网络权限<\/strong>：清单里没有 <code class=\"ic\">INTERNET<\/code>，数据不能经由 APP 发出去；<code class=\"ic\">allowBackup=&quot;false&quot;<\/code>，不进 adb 或云备份。<\/li><li><strong>减少内存暴露<\/strong>：密钥不经过第三方输入法；密钥和验证码按单个字符交给系统画，完整内容不会变成 Java 字符串。<\/li><li><strong>应用锁与防截屏<\/strong>：离开前台立刻上锁（无宽限），Keystore 判定解锁；全局 <code class=\"ic\">FLAG_SECURE<\/code> 拦截截屏录屏；Android 13+ 复制隐藏预览。<\/li><\/ul>\n<h2 class=\"sec-h\">防不住什么，以及当前局限<\/h2>\n<ul class=\"plain-list\"><li>密钥明文存在 APP 私有目录（和 Google 验证器一样），<strong>防不住已 root 或已被攻破的手机<\/strong>，也防不住知道你锁屏密码的人。<\/li><li>只支持 TOTP（SHA1 / 256 / 512），不支持 HOTP 和 MD5；扫码暂不支持反色或镜像二维码；目前在模拟器实测通过，欢迎真机反馈。<\/li><\/ul>", "footnote_html": "务必另存各网站的恢复码或原始密钥，手机丢了或卸载 APP 账户就没了。"}, {"title_html": "构建、发版与校验", "body_html": "<p class=\"p-body\">正式版 APK 由 GitHub Actions 直接从 tag 对应的公开源码编译并签名，不经过个人电脑，同一次运行生成 GitHub SLSA 构建溯源证明。<\/p>\n<div class=\"code-wrap\"><pre class=\"code-blk mono\">sha256sum -c SHA256SUMS.txt\ngh attestation verify otp-v1.0.0.apk --repo acuens/otp\napksigner verify --print-certs otp-v1.0.0.apk<\/pre><button type=\"button\" class=\"copy-btn\" data-copy>Copy<\/button><\/div>\n<h2 class=\"sec-h\">发版与复现说明<\/h2>\n<ul class=\"plain-list\"><li>每次发布说明都会打印签名证书的 SHA-256 指纹，所有版本相同。如果哪天不一样了，不要安装。<\/li><li>CI 每次还会自动用 <code class=\"ic\">llvm-readelf<\/code> 核对 8 个系统库白名单、<code class=\"ic\">BIND_NOW<\/code> / <code class=\"ic\">RELRO<\/code> / 16 KB 页对齐，以及零 dex 和零网络权限。<\/li><li>源码 MIT 开源，装好 Android NDK 跑 <code class=\"ic\">./build.sh<\/code> 就能自行编译。<\/li><\/ul>", "footnote_html": "源码仓库与 v1.0.0 安装包请直接点击下方 github.com/acuens/otp 或顶部 Releases 获取。"}]}, "en": {"header_left": "acuens/otp · v1.0.0", "footer_left": "acuens · MIT", "footer_right": "github.com/acuens/otp", "page_title": "acuens/otp v1.0.0 — Android 2FA written in pure C", "cards": [{"title_html": "otp: Android 2FA written in pure C", "body_html": "<p class=\"p-lead\">A TOTP authenticator in the manner of Google Authenticator, written entirely in C. Scans QR codes, follows system English/Chinese, released today as v1.0.0.<\/p>\n<table class=\"kv-tbl\"><tbody><tr><td class=\"kv-k\">APK size<\/td><td class=\"kv-v\">234,256 bytes (~229 KB), bundled for arm64-v8a, armeabi-v7a, and x86_64<\/td><\/tr><tr><td class=\"kv-k\">Java / Kotlin<\/td><td class=\"kv-v\">0 lines (<code class=\"ic\">hasCode=&quot;false&quot;<\/code>, no <code class=\"ic\">classes.dex<\/code>)<\/td><\/tr><tr><td class=\"kv-k\">Build tool<\/td><td class=\"kv-v\">No Gradle; <code class=\"ic\">build.sh<\/code> invokes clang, aapt2, zip, zipalign, and apksigner directly<\/td><\/tr><tr><td class=\"kv-k\">3rd-party deps<\/td><td class=\"kv-v\">0; <code class=\"ic\">libotp.so<\/code> links only 8 Android system libraries<\/td><\/tr><tr><td class=\"kv-k\">Permissions<\/td><td class=\"kv-v\">CAMERA only (requested on scan); no INTERNET permission<\/td><\/tr><\/tbody><\/table>", "footnote_html": "Every item above is checked by <code class=\"ic\">./build.sh audit<\/code>; failing APKs never ship."}, {"title_html": "How it is built", "body_html": "<h2 class=\"sec-h\">Written from scratch in pure C99<\/h2>\n<ul class=\"plain-list\"><li><strong>Crypto &amp; OTP<\/strong>: SHA-1/256/512, HMAC, Base32/64, and TOTP tested against official RFC 4226/6238/2202/4231 and FIPS 180 vectors.<\/li><li><strong>URI &amp; migration<\/strong>: parses <code class=\"ic\">otpauth://<\/code> links and Google Authenticator protobuf batch exports (<code class=\"ic\">otpauth-migration://<\/code>).<\/li><li><strong>QR decoder<\/strong>: <code class=\"ic\">src/qr.c<\/code> with adaptive thresholding, perspective fit, and Reed-Solomon; tested across 40 versions × 4 EC levels, 200 camera sims, and 156 <code class=\"ic\">segno<\/code> codes.<\/li><li><strong>UI &amp; keypad<\/strong>: software-rendered UI; manual secrets use a built-in Base32 keypad (A–Z and 2–7 only).<\/li><\/ul>\n<h2 class=\"sec-h\">System framework via JNI (zero Java code)<\/h2>\n<p class=\"p-body\">Clipboard, camera permission, system font rendering (CJK, rare scripts, emoji), account name input, Android Keystore lock, and haptics.<\/p>", "footnote_html": "Six core C files, zero external deps, entering straight via NDK <code class=\"ic\">ANativeActivity<\/code>."}, {"title_html": "Security model &amp; limits", "body_html": "<h2 class=\"sec-h\">What it enforces<\/h2>\n<ul class=\"plain-list\"><li><strong>Zero network surface<\/strong>: no <code class=\"ic\">INTERNET<\/code> permission in the manifest; <code class=\"ic\">allowBackup=&quot;false&quot;<\/code> excludes adb and cloud backups.<\/li><li><strong>Reduced memory exposure<\/strong>: secrets bypass third-party keyboards and are drawn one char at a time — never as a full Java string.<\/li><li><strong>App lock &amp; screen shield<\/strong>: locks immediately on leaving foreground (zero grace) via Keystore; <code class=\"ic\">FLAG_SECURE<\/code> blocks captures; Android 13+ hides clipboard previews.<\/li><\/ul>\n<h2 class=\"sec-h\">What it cannot stop, and current limits<\/h2>\n<ul class=\"plain-list\"><li>Secrets live unencrypted in app-private storage (like Google Authenticator) — <strong>does not protect against rooted or compromised phones<\/strong>, or anyone with your screen lock.<\/li><li>TOTP only (SHA-1/256/512), no HOTP or MD5; no inverted/mirrored QR; tested on emulator so far — real-device reports welcome.<\/li><\/ul>", "footnote_html": "Back up recovery codes elsewhere — losing the phone erases all accounts."}, {"title_html": "Build, release &amp; verification", "body_html": "<p class=\"p-body\">Release APKs are built and signed on GitHub Actions straight from tagged public source — never on a personal machine — with a GitHub SLSA provenance attestation.<\/p>\n<div class=\"code-wrap\"><pre class=\"code-blk mono\">sha256sum -c SHA256SUMS.txt\ngh attestation verify otp-v1.0.0.apk --repo acuens/otp\napksigner verify --print-certs otp-v1.0.0.apk<\/pre><button type=\"button\" class=\"copy-btn\" data-copy>Copy<\/button><\/div>\n<h2 class=\"sec-h\">Release checks &amp; local builds<\/h2>\n<ul class=\"plain-list\"><li>Every release prints the signing certificate&#x27;s SHA-256 fingerprint, identical across versions. If it ever differs, do not install.<\/li><li>CI runs <code class=\"ic\">llvm-readelf<\/code> to verify the 8-library whitelist, <code class=\"ic\">BIND_NOW<\/code>, <code class=\"ic\">RELRO<\/code>, 16 KB page alignment, zero dex, and zero network permission.<\/li><li>MIT-licensed source — install the Android NDK and run <code class=\"ic\">./build.sh<\/code> to build locally.<\/li><\/ul>", "footnote_html": "Source code and v1.0.0 APK release are linked directly at github.com/acuens/otp below."}]}};
+const LANGS = Object.keys(DECK);
+
+function getInitState() {
+  const q = new URLSearchParams(location.search);
+  const qLang = q.get('lang');
+  const savedLang = localStorage.getItem('acuens_card_lang');
+  const navLang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  let lang = qLang || savedLang || navLang;
+  if (!DECK[lang]) lang = LANGS[0];
+
+  const qTheme = q.get('theme');
+  const savedTheme = localStorage.getItem('acuens_card_theme');
+  const theme = (qTheme === 'dark' || qTheme === 'light') ? qTheme : (savedTheme || 'light');
+
+  const n = DECK[lang].cards.length;
+  let card = parseInt(q.get('card') || '1', 10);
+  if (isNaN(card) || card < 1 || card > n) card = 1;
+  return { lang, theme, card };
+}
+
+const state = getInitState();
+
+function syncUrl() {
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set('lang', state.lang);
+    u.searchParams.set('theme', state.theme);
+    u.searchParams.set('card', String(state.card));
+    history.replaceState(null, '', u.toString());
+  } catch (_) {}
+}
+
+function render() {
+  const loc = DECK[state.lang];
+  const total = loc.cards.length;
+  if (state.card > total) state.card = total;
+  const c = loc.cards[state.card - 1];
+
+  document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.title = loc.page_title;
+
+  document.getElementById('btn-zh').classList.toggle('active', state.lang === 'zh');
+  document.getElementById('btn-en').classList.toggle('active', state.lang === 'en');
+  document.getElementById('btn-theme').textContent = state.theme === 'light'
+    ? (state.lang === 'zh' ? '深色' : 'Dark')
+    : (state.lang === 'zh' ? '浅色' : 'Light');
+
+  document.getElementById('hdr-left').textContent = loc.header_left;
+  document.getElementById('hdr-right').textContent =
+    String(state.card).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+  document.getElementById('card-title').innerHTML = c.title_html;
+  document.getElementById('card-flow').innerHTML = c.body_html;
+
+  const fnWrap = document.getElementById('foot-note-wrap');
+  if (c.footnote_html) {
+    fnWrap.style.display = '';
+    document.getElementById('card-footnote').innerHTML = c.footnote_html;
+  } else {
+    fnWrap.style.display = 'none';
+  }
+
+  document.getElementById('ftr-left').textContent = loc.footer_left;
+  document.getElementById('ftr-right').textContent = loc.footer_right;
+
+  const prevBtn = document.getElementById('btn-prev');
+  const nextBtn = document.getElementById('btn-next');
+  prevBtn.textContent = state.lang === 'zh' ? '← 上一页' : '← Prev';
+  nextBtn.textContent = state.lang === 'zh' ? '下一页 →' : 'Next →';
+  prevBtn.disabled = state.card <= 1;
+  nextBtn.disabled = state.card >= total;
+
+  const dots = document.getElementById('dots');
+  dots.innerHTML = '';
+  for (let i = 1; i <= total; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dot' + (i === state.card ? ' active' : '');
+    b.textContent = String(i).padStart(2, '0');
+    b.onclick = () => { state.card = i; render(); };
+    dots.appendChild(b);
+  }
+
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.textContent = state.lang === 'zh' ? '复制' : 'Copy';
+    btn.onclick = async () => {
+      const pre = btn.parentElement.querySelector('pre');
+      if (!pre) return;
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        btn.textContent = state.lang === 'zh' ? '已复制' : 'Copied';
+        setTimeout(() => { btn.textContent = state.lang === 'zh' ? '复制' : 'Copy'; }, 1400);
+      } catch (_) {}
+    };
+  });
+
+  localStorage.setItem('acuens_card_lang', state.lang);
+  localStorage.setItem('acuens_card_theme', state.theme);
+  syncUrl();
+}
+
+document.getElementById('btn-zh').onclick = () => { if (DECK.zh) { state.lang = 'zh'; render(); } };
+document.getElementById('btn-en').onclick = () => { if (DECK.en) { state.lang = 'en'; render(); } };
+document.getElementById('btn-theme').onclick = () => {
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
+  render();
+};
+document.getElementById('btn-prev').onclick = () => { if (state.card > 1) { state.card--; render(); } };
+document.getElementById('btn-next').onclick = () => {
+  const total = DECK[state.lang].cards.length;
+  if (state.card < total) { state.card++; render(); }
+};
+
+window.addEventListener('keydown', e => {
+  if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  const total = DECK[state.lang].cards.length;
+  if (e.key === 'ArrowLeft' && state.card > 1) { state.card--; render(); }
+  else if (e.key === 'ArrowRight' && state.card < total) { state.card++; render(); }
+});
+
+let touchX = null;
+const shell = document.getElementById('card-shell');
+shell.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+shell.addEventListener('touchend', e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  touchX = null;
+  const total = DECK[state.lang].cards.length;
+  if (dx < -45 && state.card < total) { state.card++; render(); }
+  else if (dx > 45 && state.card > 1) { state.card--; render(); }
+}, { passive: true });
+
+document.querySelectorAll('.home-link').forEach(a => {
+  if (location.protocol === 'file:' && a.getAttribute('href') === '../') {
+    a.setAttribute('href', '../index.html');
+  }
+});
+
+render();
+</script>
+</body>
+</html>

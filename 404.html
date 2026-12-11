@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>404 — Acuens</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaigbscreen.css">
+<style>
+  @font-face {
+    font-family: 'WenKaiLocal';
+    src: local('LXGW WenKai GB Screen'), local('霞鹜文楷 GB 屏幕阅读版'), local('LXGW WenKai Screen');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  :root, [data-theme="light"] {
+    --bg: #faf8f4; --page-bg: #f1ede5; --fg: #181715;
+    --fg-sub: #363430; --fg-muted: #7e7970; --line: #dcd6ca; --accent: #a84c12;
+  }
+  [data-theme="dark"] {
+    --bg: #111315; --page-bg: #0b0d0e; --fg: #f0eee8;
+    --fg-sub: #c5c3bb; --fg-muted: #7b7a74; --line: #282c32; --accent: #d68a50;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-synthesis: none; }
+  body {
+    min-height: 100dvh; background: var(--page-bg); color: var(--fg);
+    font-family: 'WenKaiLocal', 'LXGW WenKai Screen', 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+    display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+  }
+  .box {
+    width: 100%; max-width: 480px; background: var(--bg);
+    border: 1px solid var(--line); border-radius: 12px; padding: 36px 38px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .code { font-size: 14px; color: var(--fg-muted); }
+  h1 { font-size: 24px; font-weight: 400; color: var(--fg); }
+  p { font-size: 15.5px; line-height: 1.6; color: var(--fg-sub); }
+  a {
+    align-self: flex-start; margin-top: 6px; font-size: 15px;
+    color: var(--accent); text-decoration: none;
+    border-bottom: 1px solid var(--accent); padding-bottom: 2px;
+  }
+</style>
+</head>
+<body>
+  <main class="box">
+    <div class="code">404</div>
+    <h1 id="t">页面不存在</h1>
+    <p id="p">你访问的地址在 acuens.github.io 上没有找到。</p>
+    <a id="a" href="/">← 返回 Acuens 首页</a>
+  </main>
+<script>
+  const theme = localStorage.getItem('acuens_card_theme') || 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  const saved = localStorage.getItem('acuens_card_lang');
+  const lang = saved || ((navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en');
+  if (lang === 'en') {
+    document.documentElement.lang = 'en';
+    document.getElementById('t').textContent = 'Page not found';
+    document.getElementById('p').textContent = 'The requested path does not exist on acuens.github.io.';
+    document.getElementById('a').textContent = '← Back to Acuens';
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Acuens — Minimal software. Zero bloat. Verifiable builds.">
+<meta property="og:title" content="Acuens">
+<meta property="og:description" content="Minimal software. Zero bloat. Verifiable builds.">
+<title>Acuens</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaigbscreen.css">
+<style>
+  @font-face {
+    font-family: 'WenKaiLocal';
+    src: local('LXGW WenKai GB Screen'), local('霞鹜文楷 GB 屏幕阅读版'), local('LXGW WenKai Screen');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'WenKaiMonoLocal';
+    src: local('LXGW WenKai Mono GB Screen'), local('霞鹜文楷等宽 GB 屏幕阅读版'), local('LXGW WenKai Mono Screen');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+
+  :root, [data-theme="light"] {
+    --bg: #faf8f4;
+    --page-bg: #f1ede5;
+    --fg: #181715;
+    --fg-sub: #363430;
+    --fg-muted: #7e7970;
+    --line: #dcd6ca;
+    --line-soft: #e8e3d9;
+    --card-hover: #f5f1e9;
+    --tag-bg: #efebe2;
+    --tag-border: #dfd9cc;
+    --note-bg: #f3efe7;
+    --accent: #a84c12;
+    --ctrl-bg: #faf8f4;
+    --ctrl-hover: #efebe2;
+    --shadow: 0 10px 36px rgba(24, 23, 21, 0.07);
+  }
+  [data-theme="dark"] {
+    --bg: #111315;
+    --page-bg: #0b0d0e;
+    --fg: #f0eee8;
+    --fg-sub: #c5c3bb;
+    --fg-muted: #7b7a74;
+    --line: #282c32;
+    --line-soft: #1f2328;
+    --card-hover: #16191d;
+    --tag-bg: #1d2126;
+    --tag-border: #2c323a;
+    --note-bg: #171a1e;
+    --accent: #d68a50;
+    --ctrl-bg: #171a1e;
+    --ctrl-hover: #22262c;
+    --shadow: 0 14px 44px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-synthesis: none; }
+  button, input, select, textarea { font-family: inherit; }
+
+  body {
+    min-height: 100dvh;
+    background: var(--page-bg);
+    color: var(--fg);
+    font-family: 'WenKaiLocal', 'LXGW WenKai Screen', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px 14px 36px;
+    gap: 14px;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .code {
+    font-family: 'WenKaiMonoLocal', 'WenKaiLocal', 'LXGW WenKai Screen', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 0.86em;
+    background: var(--tag-bg);
+    color: var(--fg);
+    border: 1px solid var(--tag-border);
+    padding: 1px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .topbar {
+    width: 100%; max-width: 680px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 9px;
+    color: var(--fg); text-decoration: none; font-size: 15px;
+  }
+  .brand-mark {
+    width: 22px; height: 22px; display: block; border-radius: 5px;
+  }
+
+  .controls { display: flex; align-items: center; gap: 8px; }
+  .seg {
+    display: inline-flex; background: var(--ctrl-bg);
+    border: 1px solid var(--line); border-radius: 7px; padding: 2px;
+  }
+  .seg button, .icon-btn {
+    border: 0; background: transparent; color: var(--fg-muted);
+    font-size: 12.5px; padding: 5px 10px; border-radius: 5px;
+    cursor: pointer; transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .seg button.active { background: var(--ctrl-hover); color: var(--fg); }
+  .icon-btn {
+    background: var(--ctrl-bg); border: 1px solid var(--line); border-radius: 7px;
+    padding: 6px 11px;
+  }
+  .icon-btn:hover, .seg button:hover { color: var(--fg); }
+
+  .sheet {
+    width: 100%; max-width: 680px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 40px 46px 32px;
+    display: flex; flex-direction: column;
+    gap: 32px;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .hero {
+    display: flex; flex-direction: column; gap: 12px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--line);
+  }
+  .hero h1 {
+    font-size: 32px; font-weight: 400; line-height: 1.24;
+    color: var(--fg); letter-spacing: -0.2px;
+  }
+  .tagline {
+    font-size: 18px; line-height: 1.5; color: var(--fg);
+  }
+  .intro {
+    font-size: 16.5px; line-height: 1.68; color: var(--fg-sub);
+    margin-top: 2px;
+  }
+
+  .sec { display: flex; flex-direction: column; gap: 16px; }
+  .sec-h {
+    font-size: 18px; font-weight: 400; color: var(--fg);
+    padding-left: 11px; border-left: 3px solid var(--accent);
+    line-height: 1.32;
+  }
+
+  .proj-item {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 22px 24px;
+    display: flex; flex-direction: column; gap: 12px;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+  }
+  .proj-item:hover { background: var(--card-hover); }
+
+  .proj-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    flex-wrap: wrap; gap: 8px;
+  }
+  .proj-name {
+    font-size: 21px; color: var(--fg); text-decoration: none;
+  }
+  .proj-name:hover { color: var(--accent); }
+  .proj-meta {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 13px; color: var(--fg-muted);
+  }
+  .pill {
+    background: var(--tag-bg); border: 1px solid var(--tag-border);
+    padding: 2px 8px; border-radius: 5px; color: var(--fg-sub);
+  }
+  .proj-desc {
+    font-size: 16px; line-height: 1.64; color: var(--fg-sub);
+  }
+  .proj-actions {
+    display: flex; flex-wrap: wrap; gap: 10px 18px;
+    padding-top: 4px; font-size: 14.5px;
+  }
+  .proj-actions a {
+    color: var(--fg); text-decoration: none;
+    border-bottom: 1px solid var(--line); padding-bottom: 2px;
+    transition: color 0.14s ease, border-color 0.14s ease;
+  }
+  .proj-actions a.primary {
+    color: var(--accent); border-color: var(--accent);
+  }
+  .proj-actions a:hover { color: var(--accent); border-color: var(--accent); }
+
+  .plain-list {
+    list-style: none; display: flex; flex-direction: column; gap: 12px;
+  }
+  .plain-list li {
+    font-size: 16px; line-height: 1.62; color: var(--fg-sub);
+    padding-left: 22px; position: relative;
+  }
+  .plain-list li::before {
+    content: "—"; position: absolute; left: 0; top: 0; color: var(--fg-muted);
+  }
+
+  .ftr {
+    margin-top: 4px; padding-top: 18px;
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px;
+    font-size: 13px; color: var(--fg-muted);
+  }
+  .ftr-links { display: flex; align-items: center; gap: 14px; }
+  .ftr a { color: var(--fg-muted); text-decoration: none; }
+  .ftr a:hover { color: var(--fg); }
+
+  @media (max-width: 580px) {
+    body { padding: 14px 10px 26px; }
+    .sheet { padding: 26px 20px 22px; gap: 26px; border-radius: 10px; }
+    .hero h1 { font-size: 26px; }
+    .tagline { font-size: 16.5px; }
+    .intro, .proj-desc, .plain-list li { font-size: 15px; }
+    .proj-item { padding: 18px 16px; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a class="brand" href="./">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="14" fill="var(--fg)"/>
+        <path d="M32 13L15 51h6.6l4-9.2h12.8l4 9.2H49L32 13zm-4.2 23.6L32 26.8l4.2 9.8h-8.4z" fill="var(--bg)"/>
+        <rect x="28.5" y="44.8" width="7" height="3.2" rx="1.6" fill="var(--accent)"/>
+      </svg>
+      <span>Acuens</span>
+    </a>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" id="btn-zh">中文</button>
+        <button type="button" id="btn-en">EN</button>
+      </div>
+      <button type="button" class="icon-btn" id="btn-theme" aria-label="Toggle theme">深色</button>
+    </div>
+  </div>
+
+  <main class="sheet">
+    <section class="hero">
+      <h1>Acuens</h1>
+      <p class="tagline" id="tagline"></p>
+      <p class="intro" id="intro"></p>
+    </section>
+
+    <section class="sec">
+      <h2 class="sec-h" id="h-software"></h2>
+      <article class="proj-item">
+        <div class="proj-head">
+          <a class="proj-name" id="otp-title-link" href="./otp/">otp</a>
+          <div class="proj-meta tnum">
+            <span class="pill">v1.0.0</span>
+            <span>Android</span>
+            <span>·</span>
+            <span>C99</span>
+            <span>·</span>
+            <span>MIT</span>
+          </div>
+        </div>
+        <p class="proj-desc" id="otp-desc"></p>
+        <div class="proj-actions">
+          <a class="primary" id="otp-notes-link" href="./otp/"></a>
+          <a id="otp-release-link" href="https://github.com/acuens/otp/releases/tag/v1.0.0" target="_blank" rel="noopener"></a>
+          <a id="otp-source-link" href="https://github.com/acuens/otp" target="_blank" rel="noopener"></a>
+        </div>
+      </article>
+    </section>
+
+    <section class="sec">
+      <h2 class="sec-h" id="h-principles"></h2>
+      <ul class="plain-list" id="principles-list"></ul>
+    </section>
+
+    <footer class="ftr">
+      <span>acuens.github.io</span>
+      <div class="ftr-links">
+        <a href="https://github.com/acuens" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://x.com/rootdrift" target="_blank" rel="noopener">X (@rootdrift)</a>
+      </div>
+    </footer>
+  </main>
+
+<script>
+const COPY = {
+  zh: {
+    title: 'Acuens — 极简软件 · 可验证构建',
+    tagline: '极简软件。零冗余。可验证构建。',
+    intro: '写小而完整的工具软件。源码开源，正式安装包由 GitHub Actions 从公开标签直接编译签名，附带可独立核对的校验与构建溯源证明。',
+    hSoftware: '软件',
+    otpDesc: '纯 C 写的 Android 两步验证器（TOTP）。完整 APK 234,256 字节（约 229 KB，含 3 种架构），0 行 Java/Kotlin，0 第三方库，无网络权限，支持扫码与 Google 验证器批量导入。',
+    otpNotes: '产品说明卡 →',
+    otpRelease: '下载 v1.0.0',
+    otpSource: 'GitHub 源码',
+    hPrinciples: '构建与发布方式',
+    principles: [
+      '尽量零第三方依赖，优先直接调用系统原生接口，保持安装包极小且易于审计。',
+      '正式版安装包由 GitHub Actions 从对应版本 tag 自动编译并签名，不经过个人电脑。',
+      '每次发布附带 <code class="code">SHA256SUMS.txt</code>、固定签名证书指纹，以及 GitHub SLSA 构建溯源证明。'
+    ],
+    themeLight: '浅色',
+    themeDark: '深色'
+  },
+  en: {
+    title: 'Acuens — Minimal software. Verifiable builds.',
+    tagline: 'Minimal software. Zero bloat. Verifiable builds.',
+    intro: 'Small, self-contained software. Open-source code, with release binaries compiled and signed on GitHub Actions straight from public tags — shipped with verifiable checksums and build provenance.',
+    hSoftware: 'Software',
+    otpDesc: 'An Android TOTP authenticator written in pure C. 234,256 bytes (~229 KB across 3 ABIs), zero Java/Kotlin, zero third-party deps, no internet permission, with QR scanning and Google Authenticator batch import.',
+    otpNotes: 'Product notes →',
+    otpRelease: 'Release v1.0.0',
+    otpSource: 'Source on GitHub',
+    hPrinciples: 'How releases are built',
+    principles: [
+      'Minimal dependencies; rely directly on native system libraries so binaries stay small and auditable.',
+      'Release binaries are compiled and signed on GitHub Actions from tagged public source — never on a personal machine.',
+      'Every release ships with <code class="code">SHA256SUMS.txt</code>, a fixed signing certificate fingerprint, and a GitHub SLSA provenance attestation.'
+    ],
+    themeLight: 'Light',
+    themeDark: 'Dark'
+  }
+};
+
+function getInitState() {
+  const q = new URLSearchParams(location.search);
+  const qLang = q.get('lang');
+  const savedLang = localStorage.getItem('acuens_card_lang');
+  const navLang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  const lang = (qLang === 'zh' || qLang === 'en') ? qLang : ((savedLang === 'zh' || savedLang === 'en') ? savedLang : navLang);
+
+  const qTheme = q.get('theme');
+  const savedTheme = localStorage.getItem('acuens_card_theme');
+  const theme = (qTheme === 'dark' || qTheme === 'light') ? qTheme : ((savedTheme === 'dark' || savedTheme === 'light') ? savedTheme : 'light');
+  return { lang, theme };
+}
+
+const state = getInitState();
+const otpHref = location.protocol === 'file:' ? './otp/index.html' : './otp/';
+document.getElementById('otp-title-link').setAttribute('href', otpHref);
+document.getElementById('otp-notes-link').setAttribute('href', otpHref);
+
+function syncUrl() {
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set('lang', state.lang);
+    u.searchParams.set('theme', state.theme);
+    history.replaceState(null, '', u.toString());
+  } catch (_) {}
+}
+
+function render() {
+  const c = COPY[state.lang];
+  document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.title = c.title;
+
+  document.getElementById('btn-zh').classList.toggle('active', state.lang === 'zh');
+  document.getElementById('btn-en').classList.toggle('active', state.lang === 'en');
+  document.getElementById('btn-theme').textContent = state.theme === 'light' ? c.themeDark : c.themeLight;
+
+  document.getElementById('tagline').textContent = c.tagline;
+  document.getElementById('intro').textContent = c.intro;
+  document.getElementById('h-software').textContent = c.hSoftware;
+  document.getElementById('otp-desc').textContent = c.otpDesc;
+  document.getElementById('otp-notes-link').textContent = c.otpNotes;
+  document.getElementById('otp-release-link').textContent = c.otpRelease;
+  document.getElementById('otp-source-link').textContent = c.otpSource;
+  document.getElementById('h-principles').textContent = c.hPrinciples;
+  document.getElementById('principles-list').innerHTML = c.principles.map(s => '<li>' + s + '</li>').join('');
+
+  localStorage.setItem('acuens_card_lang', state.lang);
+  localStorage.setItem('acuens_card_theme', state.theme);
+  syncUrl();
+}
+
+document.getElementById('btn-zh').onclick = () => { state.lang = 'zh'; render(); };
+document.getElementById('btn-en').onclick = () => { state.lang = 'en'; render(); };
+document.getElementById('btn-theme').onclick = () => {
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
+  render();
+};
+
+render();
+</script>
+</body>
+</html>
