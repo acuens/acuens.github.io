@@ -149,6 +149,7 @@
     line-height: 1.32;
   }
 
+  .proj-list { display: flex; flex-direction: column; gap: 16px; }
   .proj-item {
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -219,7 +220,8 @@
     .hero h1 { font-size: 26px; }
     .tagline { font-size: 16.5px; }
     .intro, .proj-desc, .plain-list li { font-size: 15px; }
-    .proj-item { padding: 18px 16px; }
+    .proj-list { display: flex; flex-direction: column; gap: 16px; }
+  .proj-item { padding: 18px 16px; }
   }
 </style>
 </head>
@@ -251,25 +253,46 @@
 
     <section class="sec">
       <h2 class="sec-h" id="h-software"></h2>
-      <article class="proj-item">
-        <div class="proj-head">
-          <a class="proj-name" id="otp-title-link" href="./otp/">otp</a>
-          <div class="proj-meta tnum">
-            <span class="pill">v1.0.0</span>
-            <span>Android</span>
-            <span>·</span>
-            <span>C99</span>
-            <span>·</span>
-            <span>MIT</span>
+      <div class="proj-list">
+        <article class="proj-item">
+          <div class="proj-head">
+            <a class="proj-name" id="otp-title-link" href="./otp/">otp</a>
+            <div class="proj-meta tnum">
+              <span class="pill">v1.0.0</span>
+              <span>Android</span>
+              <span>·</span>
+              <span>C99</span>
+              <span>·</span>
+              <span>MIT</span>
+            </div>
           </div>
-        </div>
-        <p class="proj-desc" id="otp-desc"></p>
-        <div class="proj-actions">
-          <a class="primary" id="otp-notes-link" href="./otp/"></a>
-          <a id="otp-release-link" href="https://github.com/acuens/otp/releases/tag/v1.0.0" target="_blank" rel="noopener"></a>
-          <a id="otp-source-link" href="https://github.com/acuens/otp" target="_blank" rel="noopener"></a>
-        </div>
-      </article>
+          <p class="proj-desc" id="otp-desc"></p>
+          <div class="proj-actions">
+            <a class="primary" id="otp-notes-link" href="./otp/"></a>
+            <a id="otp-release-link" href="https://github.com/acuens/otp/releases/tag/v1.0.0" target="_blank" rel="noopener"></a>
+            <a id="otp-source-link" href="https://github.com/acuens/otp" target="_blank" rel="noopener"></a>
+          </div>
+        </article>
+        <article class="proj-item">
+          <div class="proj-head">
+            <a class="proj-name" id="ent-title-link" href="./entropy/">entropy</a>
+            <div class="proj-meta tnum">
+              <span class="pill">WASM + CLI</span>
+              <span>Web / Linux / macOS / Windows</span>
+              <span>·</span>
+              <span>C99</span>
+              <span>·</span>
+              <span>MIT</span>
+            </div>
+          </div>
+          <p class="proj-desc" id="ent-desc"></p>
+          <div class="proj-actions">
+            <a class="primary" id="ent-open-link" href="./entropy/"></a>
+            <a id="ent-release-link" href="https://github.com/acuens/entropy/releases" target="_blank" rel="noopener"></a>
+            <a id="ent-source-link" href="https://github.com/acuens/entropy" target="_blank" rel="noopener"></a>
+          </div>
+        </article>
+      </div>
     </section>
 
     <section class="sec">
@@ -294,9 +317,13 @@ const COPY = {
     intro: '写小而完整的工具软件。源码开源，正式安装包由 GitHub Actions 从公开标签直接编译签名，附带可独立核对的校验与构建溯源证明。',
     hSoftware: '软件',
     otpDesc: '纯 C 写的 Android 两步验证器（TOTP）。完整 APK 234,256 字节（约 229 KB，含 3 种架构），0 行 Java/Kotlin，0 第三方库，无网络权限，支持扫码与 Google 验证器批量导入。',
-    otpNotes: '产品说明卡 →',
+    otpNotes: '产品说明与截图 →',
     otpRelease: '下载 v1.0.0',
     otpSource: 'GitHub 源码',
+    entDesc: '离线生成密码、BIP-39 助记词与随机密钥（Hex / Base32 / Base58 / Base64url / UUIDv4）。纯 C99 零依赖核心编译为 19 KB 零导入 WebAssembly（离线 PWA）与三端约 50 KB 单文件 CLI。',
+    entOpen: '在线打开（离线可用）→',
+    entRelease: 'CLI 下载',
+    entSource: 'GitHub 源码',
     hPrinciples: '构建与发布方式',
     principles: [
       '尽量零第三方依赖，优先直接调用系统原生接口，保持安装包极小且易于审计。',
@@ -312,9 +339,13 @@ const COPY = {
     intro: 'Small, self-contained software. Open-source code, with release binaries compiled and signed on GitHub Actions straight from public tags — shipped with verifiable checksums and build provenance.',
     hSoftware: 'Software',
     otpDesc: 'An Android TOTP authenticator written in pure C. 234,256 bytes (~229 KB across 3 ABIs), zero Java/Kotlin, zero third-party deps, no internet permission, with QR scanning and Google Authenticator batch import.',
-    otpNotes: 'Product notes →',
+    otpNotes: 'Notes & screenshots →',
     otpRelease: 'Release v1.0.0',
     otpSource: 'Source on GitHub',
+    entDesc: 'Offline generator for passwords, BIP-39 mnemonics and keys (Hex, Base32, Base58, Base64url, UUIDv4). One freestanding C99 core builds a 19 KB zero-import WebAssembly PWA and ~50 KB single-file CLIs.',
+    entOpen: 'Open offline app →',
+    entRelease: 'CLI releases',
+    entSource: 'Source on GitHub',
     hPrinciples: 'How releases are built',
     principles: [
       'Minimal dependencies; rely directly on native system libraries so binaries stay small and auditable.',
@@ -343,6 +374,9 @@ const state = getInitState();
 const otpHref = location.protocol === 'file:' ? './otp/index.html' : './otp/';
 document.getElementById('otp-title-link').setAttribute('href', otpHref);
 document.getElementById('otp-notes-link').setAttribute('href', otpHref);
+const entHref = location.protocol === 'file:' ? './entropy/index.html' : './entropy/';
+document.getElementById('ent-title-link').setAttribute('href', entHref);
+document.getElementById('ent-open-link').setAttribute('href', entHref);
 
 function syncUrl() {
   try {
@@ -370,6 +404,10 @@ function render() {
   document.getElementById('otp-notes-link').textContent = c.otpNotes;
   document.getElementById('otp-release-link').textContent = c.otpRelease;
   document.getElementById('otp-source-link').textContent = c.otpSource;
+  document.getElementById('ent-desc').textContent = c.entDesc;
+  document.getElementById('ent-open-link').textContent = c.entOpen;
+  document.getElementById('ent-release-link').textContent = c.entRelease;
+  document.getElementById('ent-source-link').textContent = c.entSource;
   document.getElementById('h-principles').textContent = c.hPrinciples;
   document.getElementById('principles-list').innerHTML = c.principles.map(s => '<li>' + s + '</li>').join('');
 
