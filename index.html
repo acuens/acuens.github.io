@@ -311,6 +311,25 @@
             <a id="beam-source-link" href="https://github.com/acuens/beam" target="_blank" rel="noopener"></a>
           </div>
         </article>
+        <article class="proj-item">
+          <div class="proj-head">
+            <a class="proj-name" id="ui-title-link" href="./ui/">ui</a>
+            <div class="proj-meta tnum">
+              <span class="pill">v1.0.0</span>
+              <span>Linux / macOS / Windows</span>
+              <span>·</span>
+              <span>C99</span>
+              <span>·</span>
+              <span>MIT</span>
+            </div>
+          </div>
+          <p class="proj-desc" id="ui-desc"></p>
+          <div class="proj-actions">
+            <a class="primary" id="ui-notes-link" href="./ui/"></a>
+            <a id="ui-release-link" href="https://github.com/acuens/ui/releases/tag/v1.0.0" target="_blank" rel="noopener"></a>
+            <a id="ui-source-link" href="https://github.com/acuens/ui" target="_blank" rel="noopener"></a>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -347,6 +366,10 @@ const COPY = {
     beamNotes: '产品说明与用法 →',
     beamRelease: '下载 v1.0.0',
     beamSource: 'GitHub 源码',
+    uiDesc: '纯 C99 从零实现的跨平台矢量微 UI 引擎（三端演示程序约 230–252 KB，零第三方依赖）。自带 TrueType 字体光栅、多行避头尾富文本、COLR/CPAL 矢量彩色 Emoji、61 枚 SVG 图标、12 种硬件指针与 AVX2/NEON 软件渲染器。',
+    uiNotes: '产品说明与截图 →',
+    uiRelease: '下载 v1.0.0',
+    uiSource: 'GitHub 源码',
     hPrinciples: '构建与发布方式',
     principles: [
       '尽量零第三方依赖，优先直接调用系统原生接口，保持安装包极小且易于审计。',
@@ -373,6 +396,10 @@ const COPY = {
     beamNotes: 'Notes & usage →',
     beamRelease: 'Release v1.0.0',
     beamSource: 'Source on GitHub',
+    uiDesc: 'Zero-dependency pure-C99 vector micro UI engine (~230–252 KB single-file demo across Linux/Win/macOS). Built-in TrueType rasterizer, CJK/Latin rich text, COLR/CPAL vector Emoji, 61 SVG icons, 12 hardware cursors and AVX2/NEON software renderer.',
+    uiNotes: 'Notes & screenshots →',
+    uiRelease: 'Release v1.0.0',
+    uiSource: 'Source on GitHub',
     hPrinciples: 'How releases are built',
     principles: [
       'Minimal dependencies; rely directly on native system libraries so binaries stay small and auditable.',
@@ -407,6 +434,9 @@ document.getElementById('ent-open-link').setAttribute('href', entHref);
 const beamHref = location.protocol === 'file:' ? './beam/index.html' : './beam/';
 document.getElementById('beam-title-link').setAttribute('href', beamHref);
 document.getElementById('beam-notes-link').setAttribute('href', beamHref);
+const uiHref = location.protocol === 'file:' ? './ui/index.html' : './ui/';
+document.getElementById('ui-title-link').setAttribute('href', uiHref);
+document.getElementById('ui-notes-link').setAttribute('href', uiHref);
 
 function syncUrl() {
   try {
@@ -442,6 +472,10 @@ function render() {
   document.getElementById('beam-notes-link').textContent = c.beamNotes;
   document.getElementById('beam-release-link').textContent = c.beamRelease;
   document.getElementById('beam-source-link').textContent = c.beamSource;
+  document.getElementById('ui-desc').textContent = c.uiDesc;
+  document.getElementById('ui-notes-link').textContent = c.uiNotes;
+  document.getElementById('ui-release-link').textContent = c.uiRelease;
+  document.getElementById('ui-source-link').textContent = c.uiSource;
   document.getElementById('h-principles').textContent = c.hPrinciples;
   document.getElementById('principles-list').innerHTML = c.principles.map(s => '<li>' + s + '</li>').join('');
 

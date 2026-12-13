@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="ui v1.0.0 — Pure-C99 zero-dependency vector micro UI engine with its own TrueType rasterizer, COLR/CPAL color Emoji, SVG icons/cursors and AVX2/NEON software renderer.">
+<meta property="og:title" content="acuens/ui · v1.0.0">
+<meta property="og:description" content="ui v1.0.0 — Pure-C99 zero-dependency vector micro UI engine with its own TrueType rasterizer, COLR/CPAL color Emoji, SVG icons/cursors and AVX2/NEON software renderer.">
+<title>acuens/ui · v1.0.0</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+  @font-face {
+    font-family: 'WenKaiLocal';
+    src: local('LXGW WenKai GB Screen'), local('霞鹜文楷 GB 屏幕阅读版'), url('../fonts/wenkai-screen.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'WenKaiMonoLocal';
+    src: local('LXGW WenKai Mono GB Screen'), local('霞鹜文楷等宽 GB 屏幕阅读版'), url('../fonts/wenkai-mono.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  :root, [data-theme="light"] {
+    --bg: #faf8f4;
+    --page-bg: #f1ede5;
+    --fg: #181715;
+    --fg-sub: #363430;
+    --fg-muted: #7e7970;
+    --line: #dcd6ca;
+    --line-soft: #e8e3d9;
+    --code-bg: #f2eee6;
+    --code-border: #dcd5c7;
+    --code-fg: #22211e;
+    --ic-bg: #efebe2;
+    --ic-border: #dfd9cc;
+    --ic-fg: #22201d;
+    --note-bg: #f3efe7;
+    --accent: #a84c12;
+    --em-bg: rgba(168, 76, 18, 0.10);
+    --ctrl-bg: #faf8f4;
+    --ctrl-hover: #efebe2;
+    --shadow: 0 10px 36px rgba(24, 23, 21, 0.07);
+  }
+  [data-theme="dark"] {
+    --bg: #111315;
+    --page-bg: #0b0d0e;
+    --fg: #f0eee8;
+    --fg-sub: #c5c3bb;
+    --fg-muted: #7b7a74;
+    --line: #282c32;
+    --line-soft: #1f2328;
+    --code-bg: #171a1e;
+    --code-border: #2a2f36;
+    --code-fg: #e0ddd5;
+    --ic-bg: #1d2126;
+    --ic-border: #2c323a;
+    --ic-fg: #eae7df;
+    --note-bg: #171a1e;
+    --accent: #d68a50;
+    --em-bg: rgba(214, 138, 80, 0.15);
+    --ctrl-bg: #171a1e;
+    --ctrl-hover: #22262c;
+    --shadow: 0 14px 44px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-synthesis: none; }
+  button, input, select, textarea { font-family: inherit; }
+  body {
+    min-height: 100dvh;
+    background: var(--page-bg);
+    color: var(--fg);
+    font-family: 'WenKaiLocal', 'LXGW WenKai Screen', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px 14px 28px;
+    gap: 14px;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+  .mono {
+    font-family: 'WenKaiMonoLocal', 'WenKaiLocal', 'LXGW WenKai Screen', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  .topbar {
+    width: 100%; max-width: 660px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .topbar-links {
+    display: flex; align-items: center; gap: 10px; font-size: 13.5px;
+  }
+  .topbar-links a {
+    color: var(--fg-muted); text-decoration: none; border-bottom: 1px solid transparent;
+    padding-bottom: 1px; transition: color 0.14s ease, border-color 0.14s ease;
+  }
+  .topbar-links a.home-link { color: var(--fg); }
+  .topbar-links .sep { color: var(--line); user-select: none; }
+  .topbar-links a:hover { color: var(--fg); border-color: var(--line); }
+
+  .controls { display: flex; align-items: center; gap: 8px; }
+  .seg {
+    display: inline-flex; background: var(--ctrl-bg);
+    border: 1px solid var(--line); border-radius: 7px; padding: 2px;
+  }
+  .seg button, .icon-btn {
+    border: 0; background: transparent; color: var(--fg-muted);
+    font-size: 12.5px; padding: 5px 10px; border-radius: 5px;
+    cursor: pointer; transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .seg button.active {
+    background: var(--ctrl-hover); color: var(--fg); font-weight: 700;
+  }
+  .icon-btn {
+    background: var(--ctrl-bg); border: 1px solid var(--line); border-radius: 7px;
+    padding: 6px 11px;
+  }
+  .icon-btn:hover, .seg button:hover { color: var(--fg); }
+
+  .card-shell {
+    width: 100%; max-width: 660px;
+    min-height: 780px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 36px 44px 30px;
+    display: flex; flex-direction: column;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .hdr {
+    flex: 0 0 auto; height: 30px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px; color: var(--fg-muted); letter-spacing: 0.2px;
+  }
+
+  .title-rail {
+    flex: 0 0 auto;
+    margin-top: 28px; margin-bottom: 22px; min-height: 40px;
+    display: flex; align-items: flex-start;
+  }
+  .card-title {
+    font-size: 28px; font-weight: 700; line-height: 1.26;
+    color: var(--fg); letter-spacing: -0.2px;
+  }
+
+  .flow {
+    flex: 0 0 auto;
+    display: flex; flex-direction: column; gap: 19px;
+  }
+
+  .sec-h {
+    font-size: 18px; font-weight: 700; color: var(--fg);
+    margin-top: 6px; padding-left: 11px;
+    border-left: 3px solid var(--accent); line-height: 1.35;
+  }
+  .flow > .sec-h:first-child { margin-top: 0; }
+
+  .p-lead { font-size: 18px; line-height: 1.66; color: var(--fg-sub); }
+  .p-body { font-size: 17px; line-height: 1.66; color: var(--fg-sub); }
+
+  strong { font-weight: 700; color: var(--fg); }
+  .em { background: var(--em-bg); color: var(--fg); padding: 1px 5px; border-radius: 4px; font-weight: 700; }
+  .ic {
+    font-family: 'WenKaiMonoLocal', 'WenKaiLocal', 'LXGW WenKai Screen', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 0.86em; background: var(--ic-bg); color: var(--ic-fg);
+    border: 1px solid var(--ic-border); padding: 1px 5px; border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .kv-tbl { width: 100%; border-collapse: collapse; margin-top: 2px; }
+  .kv-tbl td {
+    padding: 15px 2px; vertical-align: top;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 16.5px; line-height: 1.56;
+  }
+  .kv-tbl tr:first-child td { border-top: 1px solid var(--line); }
+  .kv-tbl tr:last-child td { border-bottom: 1px solid var(--line); }
+  .kv-k {
+    width: 145px; font-weight: 700; color: var(--fg);
+    padding-right: 16px !important; white-space: nowrap;
+  }
+  .kv-v { color: var(--fg-sub); }
+
+  .plain-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .plain-list li {
+    font-size: 16.5px; line-height: 1.6; color: var(--fg-sub);
+    padding-left: 22px; position: relative;
+  }
+  .plain-list li::before {
+    content: "—"; position: absolute; left: 0; top: 0; color: var(--fg-muted);
+  }
+
+  .code-wrap { position: relative; }
+  .code-blk {
+    background: var(--code-bg); border: 1px solid var(--code-border);
+    border-radius: 8px; padding: 16px 18px; padding-right: 68px;
+    font-size: 13.5px; line-height: 1.72; color: var(--code-fg);
+    overflow-x: auto; white-space: pre;
+  }
+  .copy-btn {
+    position: absolute; top: 10px; right: 10px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--fg-muted);
+    font-size: 11.5px; padding: 4px 9px; border-radius: 5px; cursor: pointer;
+  }
+  .copy-btn:hover { color: var(--fg); border-color: var(--fg-muted); }
+
+  .shot-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px; align-items: start; margin-top: 2px;
+  }
+  .shot-card {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .shot-frame {
+    display: block; padding: 4px; border-radius: 10px;
+    background: var(--note-bg); border: 1px solid var(--line);
+    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.10);
+    transition: border-color 0.14s ease, transform 0.14s ease;
+  }
+  .shot-frame:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .shot-frame img {
+    display: block; width: 100%; height: auto;
+    border-radius: 6px;
+  }
+  .shot-cap {
+    font-size: 13px; color: var(--fg-muted); text-align: center; line-height: 1.42;
+  }
+
+  .foot-note { margin-top: auto; padding-top: 20px; }
+  .quiet-note {
+    background: var(--note-bg); border-left: 3px solid var(--accent);
+    padding: 13px 16px; border-radius: 0 6px 6px 0;
+    font-size: 15px; line-height: 1.54; color: var(--fg-sub);
+  }
+
+  .ftr {
+    flex: 0 0 auto; margin-top: 18px; padding-top: 14px;
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12.5px; color: var(--fg-muted);
+  }
+  .ftr a { color: var(--fg-muted); text-decoration: none; }
+  .ftr a:hover { color: var(--fg); }
+
+  .nav-bar {
+    width: 100%; max-width: 660px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .nav-btn {
+    border: 1px solid var(--line); background: var(--ctrl-bg); color: var(--fg-sub);
+    font-size: 13.5px; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--ctrl-hover); color: var(--fg); }
+  .nav-btn:disabled { opacity: 0.35; cursor: default; }
+
+  .dots { display: flex; gap: 8px; align-items: center; }
+  .dot {
+    border: 1px solid var(--line); background: var(--ctrl-bg); color: var(--fg-muted);
+    width: 30px; height: 30px; border-radius: 6px; font-size: 12px; cursor: pointer;
+  }
+  .dot.active { border-color: var(--accent); color: var(--fg); font-weight: 700; }
+
+  @media (max-width: 580px) {
+    body { padding: 12px 10px 22px; }
+    .card-shell { padding: 24px 20px 20px; min-height: 76dvh; border-radius: 10px; }
+    .card-title { font-size: 22px; }
+    .p-lead { font-size: 16px; }
+    .p-body, .plain-list li, .kv-tbl td { font-size: 15px; }
+    .kv-k { width: 112px; padding-right: 10px !important; }
+    .code-blk { font-size: 12px; padding: 13px 14px; }
+    .quiet-note { font-size: 13.5px; }
+    .shot-grid { grid-template-columns: 1fr; gap: 14px; }
+    .shot-cap { font-size: 12.5px; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-links">
+      <a class="home-link" href="../">← Acuens</a><span class="sep">·</span>
+      <a href="https://github.com/acuens/ui" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/acuens/ui/releases/tag/v1.0.0" target="_blank" rel="noopener">Releases</a>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" id="btn-zh">中文</button>
+        <button type="button" id="btn-en">EN</button>
+      </div>
+      <button type="button" class="icon-btn" id="btn-theme" aria-label="Toggle theme">深色</button>
+    </div>
+  </div>
+
+  <article class="card-shell" id="card-shell">
+    <header class="hdr">
+      <span id="hdr-left"></span>
+      <span class="tnum" id="hdr-right"></span>
+    </header>
+    <div class="title-rail"><h1 class="card-title" id="card-title"></h1></div>
+    <main class="flow" id="card-flow"></main>
+    <div class="foot-note" id="foot-note-wrap">
+      <div class="quiet-note" id="card-footnote"></div>
+    </div>
+    <footer class="ftr">
+      <span id="ftr-left"></span>
+      <a id="ftr-right" href="https://github.com/acuens/ui" target="_blank" rel="noopener"></a>
+    </footer>
+  </article>
+
+  <nav class="nav-bar" aria-label="Card navigation">
+    <button type="button" class="nav-btn" id="btn-prev">←</button>
+    <div class="dots tnum" id="dots"></div>
+    <button type="button" class="nav-btn" id="btn-next">→</button>
+  </nav>
+
+<script>
+const DECK = {
+  zh: {
+    header_left: 'acuens/ui · v1.0.0',
+    footer_left: 'acuens · MIT',
+    footer_right: 'github.com/acuens/ui',
+    page_title: 'acuens/ui v1.0.0 — 纯 C99 零依赖矢量微 UI 引擎',
+    cards: [
+      {
+        title_html: 'ui：纯 C99 零依赖矢量微 UI 引擎',
+        body_html:
+          '<p class="p-lead">完全从零写的跨平台矢量微 UI 底座：自带 TrueType 字体光栅器、矢量彩色 Emoji、SVG 路径图标与硬件指针、SIMD 软件渲染器与三端原生窗口壳，服务于 Acuens 全系列桌面工具。</p>\n' +
+          '<table class="kv-tbl"><tbody>' +
+          '<tr><td class="kv-k">演示程序大小</td><td class="kv-v">Windows 241,152 字节（~236 KB）、Linux 235,808 字节（~230 KB）、macOS arm64 257,936 字节（~252 KB）</td></tr>' +
+          '<tr><td class="kv-k">外部依赖</td><td class="kv-v">0；Linux 仅动态链接 <code class="ic">libc.so.6</code>（连 <code class="ic">libX11</code> 与 <code class="ic">libm</code> 都没有），三端均零第三方库</td></tr>' +
+          '<tr><td class="kv-k">五条冻结原语</td><td class="kv-v"><code class="ic">CLIP</code> / <code class="ic">RECT</code> / <code class="ic">PATH</code> / <code class="ic">GLYPH</code> / <code class="ic">IMAGE</code>；今日 CPU SIMD 绘制，未来可直接接 GPU 后端</td></tr>' +
+          '<tr><td class="kv-k">字体与 Emoji</td><td class="kv-v">0 字节内嵌字体，直读系统 <code class="ic">.ttf</code> / <code class="ic">.ttc</code>；支持多行中英混排避头尾富文本与纯矢量 <code class="ic">COLR/CPAL</code> 彩色 Emoji</td></tr>' +
+          '<tr><td class="kv-k">渲染与空载</td><td class="kv-v">10 万行表格 1080p 全帧光栅约 1.4 ms，脏区刷新约 0.1 ms；静态窗口空载 0 ms CPU</td></tr>' +
+          '</tbody></table>',
+        footnote_html: '以上每一项都由 <code class="ic">./build.sh audit</code> 自动核对（含 26 项变异测试与 2,000+ 畸形字体 fuzz），未通过不会发版。'
+      },
+      {
+        title_html: '真实界面（由引擎自身渲染）',
+        body_html:
+          '<div class="shot-grid">' +
+          '<figure class="shot-card"><a class="shot-frame" href="shots/demo-light.png" target="_blank" rel="noopener"><img src="shots/demo-light.png" alt="Acuens UI 暖纸浅色主题与 10 万行虚拟表格" width="1920" height="1200"></a><figcaption class="shot-cap">暖纸浅色 · 10 万行虚拟表格与折线图</figcaption></figure>' +
+          '<figure class="shot-card"><a class="shot-frame" href="shots/demo-dark.png" target="_blank" rel="noopener"><img src="shots/demo-dark.png" alt="Acuens UI 墨黑深色主题与全自绘无边框窗口" width="1920" height="1200"></a><figcaption class="shot-cap">墨黑深色 · 全窗口自绘标题栏与边框</figcaption></figure>' +
+          '<figure class="shot-card"><a class="shot-frame" href="shots/demo-type.png" target="_blank" rel="noopener"><img src="shots/demo-type.png" alt="Acuens UI 自研多行富文本排版与 COLR/CPAL 矢量彩色 Emoji" width="1920" height="1200"></a><figcaption class="shot-cap">多行富文本与纯矢量 COLR 彩色 Emoji</figcaption></figure>' +
+          '<figure class="shot-card"><a class="shot-frame" href="shots/demo-icons.png" target="_blank" rel="noopener"><img src="shots/demo-icons.png" alt="Acuens UI 内置 61 枚 SVG 矢量图标与 12 种硬件指针" width="1920" height="1200"></a><figcaption class="shot-cap">61 枚 SVG 图标与 12 种矢量硬件指针</figcaption></figure>' +
+          '</div>',
+        footnote_html: '全部 4 张图由官方 <code class="ic">aui_demo --snapshot</code> 直接无头渲染（1920×1200 @ 1.5×），点击任意截图可查看原图。'
+      },
+      {
+        title_html: '全部用纯 C99 从零写的部分',
+        body_html:
+          '<h2 class="sec-h">光栅、字体与全矢量引擎</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>SIMD 渲染与脏矩形</strong>：标量参考 + 运行期自动调度 SSE2 / AVX2（禁止全局 <code class="ic">-mavx2</code>）与 NEON，逐像素 <code class="ic">0 LSB</code> 一致；瓦片哈希脏区裁剪，未变帧零光栅零拷贝。</li>' +
+          '<li><strong>自研 TrueType 与彩色 Emoji</strong>：内存映射解析系统 <code class="ic">.ttf</code> / <code class="ic">.ttc</code>（解析面积覆盖率抗锯齿、1–4 MiB 按带 LRU A8 图集），支持多行避头尾富文本与 <code class="ic">COLR/CPAL</code> 分层矢量彩色 Emoji。</li>' +
+          '<li><strong>SVG 图标与 60 FPS 指针</strong>：C99 SVG 路径引擎实时展平 61 枚图标与 12 种硬件光标（静态轮廓采用 CC0 1.0 <code class="ic">mocu-xcursor</code>，3-pass 柔和阴影 + 48 帧锁定 60 FPS 陶土彗尾动画）。</li>' +
+          '</ul>\n' +
+          '<h2 class="sec-h">全窗口自绘与三端极薄原生壳</h2>\n' +
+          '<p class="p-body">Win32（Per-Monitor DPI v2 + DWM 阴影/圆角 + IME）、Linux 纯 C99 直讲本地 X11 Socket（无 <code class="ic">libX11</code>）、macOS Cocoa/CoreGraphics；内置 10 万行虚拟表格、输入框、图像视口、自绘右键菜单、零轮询 Tooltip 与文件拖放。</p>',
+        footnote_html: '同样支持无头离屏渲染（<code class="ic">aui_begin</code> / <code class="ic">aui_end</code> / <code class="ic">aui_render</code>），可直接输出 RGBA8 / BGRA8 帧用于信息卡与高清视频渲染。'
+      },
+      {
+        title_html: '怎么用与当前边界',
+        body_html:
+          '<div class="code-wrap"><pre class="code-blk mono">./aui_demo                   # 启动 4 标签交互窗口\n./aui_demo --bench           # 跑 1080p 全帧 / 脏区 / 1000 汉字基准\n./aui_demo --snapshot shots  # 无头导出 8 张 1920x1200 高清 PNG\n./aui_demo --selftest        # UTF-8 / SIMD 0-LSB / 脏区 / PNG 自检</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<h2 class="sec-h">嵌入接口与设计边界</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>单一公开头文件</strong>：<code class="ic">#include "acuens_ui.h"</code> 仅依赖 <code class="ic">stddef.h</code> 与 <code class="ic">stdint.h</code>，无平台类型泄露，零外部构建系统绑定。</li>' +
+          '<li><strong>已知取舍</strong>：仅解析 TrueType 轮廓（跳过 CFF <code class="ic">.otf</code>）与矢量 <code class="ic">COLR</code> 彩色 Emoji（不绘位图 <code class="ic">sbix</code> / <code class="ic">CBDT</code>），不含连字或复杂脚本整形。</li>' +
+          '<li><strong>平台说明</strong>：Linux 仅走本地 X11 Socket；macOS 正式版为 Apple Silicon 的 ad-hoc 签名（未公证，核验后可执行 <code class="ic">xattr -d com.apple.quarantine</code>）。</li>' +
+          '</ul>',
+        footnote_html: '最小嵌入示例与五条冻结渲染原语架构文档见仓库 <code class="ic">README.md</code> 与 <code class="ic">docs/ARCHITECTURE.md</code>。'
+      },
+      {
+        title_html: '构建、发版与校验',
+        body_html:
+          '<p class="p-body">Windows、Linux 与 macOS arm64 正式演示程序均由 GitHub Actions 从 <code class="ic">v1.0.0</code> 公开标签直接编译，不经过个人电脑，同一次运行签发 GitHub SLSA 构建溯源证明。</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt\ngh attestation verify aui-demo-v1.0.0-windows-x86_64.exe --repo acuens/ui\n./aui-demo-v1.0.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<h2 class="sec-h">自动审计门禁</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li>CI 每次自动核对单文件体积 &lt; 256 KB、零第三方库、Windows PE 安全标志（ASLR / DEP）、Linux 仅链接 <code class="ic">libc.so.6</code>（<code class="ic">GLIBC &lt;= 2.34</code>），以及 ASan + UBSan 2,000+ 畸形字体 fuzz 与 8 张 PNG 像素验收。</li>' +
+          '<li>每次发版附带 <code class="ic">SHA256SUMS.txt</code> 与机器可读清单 <code class="ic">acuens-release.json</code>。</li>' +
+          '<li>源码 MIT 开源（静态指针轮廓为 CC0 1.0），装好 GCC / Clang 与 Bash 运行 <code class="ic">./build.sh</code> 即可独立复现全部测试与审计。</li>' +
+          '</ul>',
+        footnote_html: '源码仓库与 v1.0.0 三端程序请直接点击下方 github.com/acuens/ui 或顶部 Releases 获取。'
+      }
+    ]
+  },
+  en: {
+    header_left: 'acuens/ui · v1.0.0',
+    footer_left: 'acuens · MIT',
+    footer_right: 'github.com/acuens/ui',
+    page_title: 'acuens/ui v1.0.0 — Pure-C99 zero-dependency vector micro UI',
+    cards: [
+      {
+        title_html: 'ui: Pure-C99 vector micro UI engine',
+        body_html:
+          '<p class="p-lead">A cross-platform vector micro UI built from scratch in pure C99: its own TrueType rasterizer, vector color Emoji, SVG icons &amp; hardware cursors, SIMD software renderer and native window shells for Acuens desktop tools.</p>\n' +
+          '<table class="kv-tbl"><tbody>' +
+          '<tr><td class="kv-k">Demo binary</td><td class="kv-v">241,152 bytes (~236 KB) on Windows, 235,808 bytes (~230 KB) on Linux, 257,936 bytes (~252 KB) on macOS arm64</td></tr>' +
+          '<tr><td class="kv-k">Dependencies</td><td class="kv-v">0; Linux links only <code class="ic">libc.so.6</code> (no <code class="ic">libX11</code>, no <code class="ic">libm</code>), system libraries only on all 3 OSes</td></tr>' +
+          '<tr><td class="kv-k">Five primitives</td><td class="kv-v"><code class="ic">CLIP</code> / <code class="ic">RECT</code> / <code class="ic">PATH</code> / <code class="ic">GLYPH</code> / <code class="ic">IMAGE</code> flat display list — CPU SIMD today, GPU backend tomorrow</td></tr>' +
+          '<tr><td class="kv-k">Fonts &amp; Emoji</td><td class="kv-v">0 embedded fonts (reads system <code class="ic">.ttf</code>/<code class="ic">.ttc</code>); CJK/Latin rich-text wrap &amp; vector <code class="ic">COLR/CPAL</code> color Emoji</td></tr>' +
+          '<tr><td class="kv-k">Speed &amp; idle</td><td class="kv-v">~1.4 ms full 1080p frame for 100k-row table, ~0.1 ms dirty refresh, 0 ms idle CPU</td></tr>' +
+          '</tbody></table>',
+        footnote_html: 'Every item above is verified by <code class="ic">./build.sh audit</code> (plus 26 mutation tests and 2,000+ font fuzz vectors) before release.'
+      },
+      {
+        title_html: 'Real interface (rendered by the engine)',
+        body_html:
+          '<div class="shot-grid">' +
+          '<figure class="shot-card"><a class="shot-frame" href="shots/demo-light.png" target="_blank" rel="noopener"><img src="shots/demo-light.png" alt="Acuens UI warm paper light theme and 100k-row virtual table" width="1920" height="1200"></a><figcaption class="shot-cap">Warm paper light · 100k-row virtual table</figcaption></figure>' +
+          '<figure class="shot-card"><a class="shot-frame" href="shots/demo-dark.png" target="_blank" rel="noopener"><img src="shots/demo-dark.png" alt="Acuens UI ink-black dark theme and frameless self-drawn window" width="1920" height="1200"></a><figcaption class="shot-cap">Ink-black dark · Self-drawn window chrome</figcaption></figure>' +
+          '<figure class="shot-card"><a class="shot-frame" href="shots/demo-type.png" target="_blank" rel="noopener"><img src="shots/demo-type.png" alt="Acuens UI multi-line rich text wrap and COLR/CPAL vector color Emoji" width="1920" height="1200"></a><figcaption class="shot-cap">Multi-line rich text &amp; vector COLR Emoji</figcaption></figure>' +
+          '<figure class="shot-card"><a class="shot-frame" href="shots/demo-icons.png" target="_blank" rel="noopener"><img src="shots/demo-icons.png" alt="Acuens UI 61 SVG vector icons and 12 hardware cursors" width="1920" height="1200"></a><figcaption class="shot-cap">61 SVG icons &amp; 12 vector hardware cursors</figcaption></figure>' +
+          '</div>',
+        footnote_html: 'All four shots were rendered headlessly by <code class="ic">aui_demo --snapshot</code> (1920×1200 @ 1.5×); tap any image for full resolution.'
+      },
+      {
+        title_html: 'Written from scratch in pure C99',
+        body_html:
+          '<h2 class="sec-h">Renderer, typography &amp; vector engine</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>SIMD &amp; dirty rects</strong>: scalar reference plus runtime-dispatched SSE2 / AVX2 (never global <code class="ic">-mavx2</code>) and NEON, bit-identical (<code class="ic">0 LSB</code>); tile-hash dirty clipping skips unchanged frames completely.</li>' +
+          '<li><strong>TrueType &amp; vector Emoji</strong>: memory-mapped <code class="ic">.ttf</code> / <code class="ic">.ttc</code> parser (analytic area coverage, 1–4 MiB banded LRU A8 atlas), CJK/Latin kinsoku rich text, and <code class="ic">COLR/CPAL</code> layered color Emoji.</li>' +
+          '<li><strong>SVG icons &amp; 60 FPS cursors</strong>: C99 SVG path flattener draws 61 icons and 12 hardware cursors (CC0 1.0 <code class="ic">mocu-xcursor</code> static outlines, 3-pass soft shadow, 48-frame clock-locked 60 FPS clay comet).</li>' +
+          '</ul>\n' +
+          '<h2 class="sec-h">Frameless chrome &amp; thin native shells</h2>\n' +
+          '<p class="p-body">Win32 (Per-Monitor DPI v2 + DWM shadow/corners + IME), pure-C99 X11 wire protocol over local sockets (no <code class="ic">libX11</code>), Cocoa/CoreGraphics on macOS; 100k-row virtual table, text input, image viewport, self-drawn popup menus, zero-poll tooltips and file drop.</p>',
+        footnote_html: 'Also works headlessly (<code class="ic">aui_begin</code> / <code class="ic">aui_end</code> / <code class="ic">aui_render</code>) into raw RGBA8/BGRA8 buffers for cards and HD video frames.'
+      },
+      {
+        title_html: 'Quick start &amp; design limits',
+        body_html:
+          '<div class="code-wrap"><pre class="code-blk mono">./aui_demo                   # launch 4-tab interactive demo\n./aui_demo --bench           # 1080p full / dirty / 1000-Hanzi bench\n./aui_demo --snapshot shots  # headless export of 8x 1920x1200 PNGs\n./aui_demo --selftest        # UTF-8 / SIMD 0-LSB / dirty / PNG check</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<h2 class="sec-h">Embedding &amp; intentional trade-offs</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>One public header</strong>: <code class="ic">#include "acuens_ui.h"</code> needs only <code class="ic">stddef.h</code> and <code class="ic">stdint.h</code> — no platform types leaked and no build framework required.</li>' +
+          '<li><strong>Scope limits</strong>: TrueType outlines only (CFF <code class="ic">.otf</code> skipped) and vector <code class="ic">COLR</code> Emoji only (no bitmap <code class="ic">sbix</code> / <code class="ic">CBDT</code>); no kerning or complex-script shaping.</li>' +
+          '<li><strong>Platform notes</strong>: local X11 sockets only on Linux; macOS Apple silicon binary is ad-hoc signed, not notarized (<code class="ic">xattr -d com.apple.quarantine</code> after verifying).</li>' +
+          '</ul>',
+        footnote_html: 'See <code class="ic">README.md</code> and <code class="ic">docs/ARCHITECTURE.md</code> in the repo for the minimal C embedding snippet.'
+      },
+      {
+        title_html: 'Build, release &amp; verification',
+        body_html:
+          '<p class="p-body">Demo binaries for Windows, Linux and macOS arm64 are compiled on GitHub Actions straight from tagged public source (<code class="ic">v1.0.0</code>) — never on a personal machine — with GitHub SLSA provenance attestations.</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt\ngh attestation verify aui-demo-v1.0.0-windows-x86_64.exe --repo acuens/ui\n./aui-demo-v1.0.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<h2 class="sec-h">Automated release gates</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li>CI verifies binary size &lt; 256 KB, zero third-party libraries, Windows PE hardening (ASLR / DEP), Linux <code class="ic">libc.so.6</code>-only linking (<code class="ic">GLIBC &lt;= 2.34</code>), ASan + UBSan 2,000+ font fuzz, and pixel-checked PNG snapshots.</li>' +
+          '<li>Every release ships with <code class="ic">SHA256SUMS.txt</code> and machine-readable <code class="ic">acuens-release.json</code>.</li>' +
+          '<li>MIT-licensed source (CC0 1.0 static cursor outlines) — run <code class="ic">./build.sh</code> with GCC or Clang to reproduce all tests and audits locally.</li>' +
+          '</ul>',
+        footnote_html: 'Source code and v1.0.0 demo binaries are linked directly at github.com/acuens/ui below.'
+      }
+    ]
+  }
+};
+const LANGS = Object.keys(DECK);
+
+function getInitState() {
+  const q = new URLSearchParams(location.search);
+  const qLang = q.get('lang');
+  const savedLang = localStorage.getItem('acuens_card_lang');
+  const navLang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  let lang = qLang || savedLang || navLang;
+  if (!DECK[lang]) lang = LANGS[0];
+
+  const qTheme = q.get('theme');
+  const savedTheme = localStorage.getItem('acuens_card_theme');
+  const theme = (qTheme === 'dark' || qTheme === 'light') ? qTheme : (savedTheme || 'light');
+
+  const n = DECK[lang].cards.length;
+  let card = parseInt(q.get('card') || '1', 10);
+  if (isNaN(card) || card < 1 || card > n) card = 1;
+  return { lang, theme, card };
+}
+
+const state = getInitState();
+
+function syncUrl() {
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set('lang', state.lang);
+    u.searchParams.set('theme', state.theme);
+    u.searchParams.set('card', String(state.card));
+    history.replaceState(null, '', u.toString());
+  } catch (_) {}
+}
+
+function render() {
+  const loc = DECK[state.lang];
+  const total = loc.cards.length;
+  if (state.card > total) state.card = total;
+  const c = loc.cards[state.card - 1];
+
+  document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.title = loc.page_title;
+
+  document.getElementById('btn-zh').classList.toggle('active', state.lang === 'zh');
+  document.getElementById('btn-en').classList.toggle('active', state.lang === 'en');
+  document.getElementById('btn-theme').textContent = state.theme === 'light'
+    ? (state.lang === 'zh' ? '深色' : 'Dark')
+    : (state.lang === 'zh' ? '浅色' : 'Light');
+
+  document.getElementById('hdr-left').textContent = loc.header_left;
+  document.getElementById('hdr-right').textContent =
+    String(state.card).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+  document.getElementById('card-title').innerHTML = c.title_html;
+  document.getElementById('card-flow').innerHTML = c.body_html;
+
+  const fnWrap = document.getElementById('foot-note-wrap');
+  if (c.footnote_html) {
+    fnWrap.style.display = '';
+    document.getElementById('card-footnote').innerHTML = c.footnote_html;
+  } else {
+    fnWrap.style.display = 'none';
+  }
+
+  document.getElementById('ftr-left').textContent = loc.footer_left;
+  document.getElementById('ftr-right').textContent = loc.footer_right;
+
+  const prevBtn = document.getElementById('btn-prev');
+  const nextBtn = document.getElementById('btn-next');
+  prevBtn.textContent = state.lang === 'zh' ? '← 上一页' : '← Prev';
+  nextBtn.textContent = state.lang === 'zh' ? '下一页 →' : 'Next →';
+  prevBtn.disabled = state.card <= 1;
+  nextBtn.disabled = state.card >= total;
+
+  const dots = document.getElementById('dots');
+  dots.innerHTML = '';
+  for (let i = 1; i <= total; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dot' + (i === state.card ? ' active' : '');
+    b.textContent = String(i).padStart(2, '0');
+    b.onclick = () => { state.card = i; render(); };
+    dots.appendChild(b);
+  }
+
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.textContent = state.lang === 'zh' ? '复制' : 'Copy';
+    btn.onclick = async () => {
+      const pre = btn.parentElement.querySelector('pre');
+      if (!pre) return;
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        btn.textContent = state.lang === 'zh' ? '已复制' : 'Copied';
+        setTimeout(() => { btn.textContent = state.lang === 'zh' ? '复制' : 'Copy'; }, 1400);
+      } catch (_) {}
+    };
+  });
+
+  localStorage.setItem('acuens_card_lang', state.lang);
+  localStorage.setItem('acuens_card_theme', state.theme);
+  syncUrl();
+}
+
+document.getElementById('btn-zh').onclick = () => { if (DECK.zh) { state.lang = 'zh'; render(); } };
+document.getElementById('btn-en').onclick = () => { if (DECK.en) { state.lang = 'en'; render(); } };
+document.getElementById('btn-theme').onclick = () => {
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
+  render();
+};
+document.getElementById('btn-prev').onclick = () => { if (state.card > 1) { state.card--; render(); } };
+document.getElementById('btn-next').onclick = () => {
+  const total = DECK[state.lang].cards.length;
+  if (state.card < total) { state.card++; render(); }
+};
+
+window.addEventListener('keydown', e => {
+  if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  const total = DECK[state.lang].cards.length;
+  if (e.key === 'ArrowLeft' && state.card > 1) { state.card--; render(); }
+  else if (e.key === 'ArrowRight' && state.card < total) { state.card++; render(); }
+});
+
+let touchX = null;
+const shell = document.getElementById('card-shell');
+shell.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+shell.addEventListener('touchend', e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  touchX = null;
+  const total = DECK[state.lang].cards.length;
+  if (dx < -45 && state.card < total) { state.card++; render(); }
+  else if (dx > 45 && state.card > 1) { state.card--; render(); }
+}, { passive: true });
+
+document.querySelectorAll('.home-link').forEach(a => {
+  if (location.protocol === 'file:' && a.getAttribute('href') === '../') {
+    a.setAttribute('href', '../index.html');
+  }
+});
+
+render();
+</script>
+</body>
+</html>
