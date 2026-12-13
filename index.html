@@ -277,8 +277,8 @@
           <div class="proj-head">
             <a class="proj-name" id="ent-title-link" href="./entropy/">entropy</a>
             <div class="proj-meta tnum">
-              <span class="pill">WASM + CLI</span>
-              <span>Web / Linux / macOS / Windows</span>
+              <span class="pill">v1.0.0</span>
+              <span>WASM + CLI</span>
               <span>·</span>
               <span>C99</span>
               <span>·</span>
@@ -288,8 +288,27 @@
           <p class="proj-desc" id="ent-desc"></p>
           <div class="proj-actions">
             <a class="primary" id="ent-open-link" href="./entropy/"></a>
-            <a id="ent-release-link" href="https://github.com/acuens/entropy/releases" target="_blank" rel="noopener"></a>
+            <a id="ent-release-link" href="https://github.com/acuens/entropy/releases/tag/v1.0.0" target="_blank" rel="noopener"></a>
             <a id="ent-source-link" href="https://github.com/acuens/entropy" target="_blank" rel="noopener"></a>
+          </div>
+        </article>
+        <article class="proj-item">
+          <div class="proj-head">
+            <a class="proj-name" id="beam-title-link" href="./beam/">beam</a>
+            <div class="proj-meta tnum">
+              <span class="pill">v1.0.0</span>
+              <span>Linux / macOS / Windows</span>
+              <span>·</span>
+              <span>C99</span>
+              <span>·</span>
+              <span>MIT</span>
+            </div>
+          </div>
+          <p class="proj-desc" id="beam-desc"></p>
+          <div class="proj-actions">
+            <a class="primary" id="beam-notes-link" href="./beam/"></a>
+            <a id="beam-release-link" href="https://github.com/acuens/beam/releases/tag/v1.0.0" target="_blank" rel="noopener"></a>
+            <a id="beam-source-link" href="https://github.com/acuens/beam" target="_blank" rel="noopener"></a>
           </div>
         </article>
       </div>
@@ -320,10 +339,14 @@ const COPY = {
     otpNotes: '产品说明与截图 →',
     otpRelease: '下载 v1.0.0',
     otpSource: 'GitHub 源码',
-    entDesc: '离线生成密码、BIP-39 助记词与随机密钥（Hex / Base32 / Base58 / Base64url / UUIDv4）。纯 C99 零依赖核心编译为 19 KB 零导入 WebAssembly（离线 PWA）与三端约 50 KB 单文件 CLI。',
+    entDesc: '离线生成密码、BIP-39 助记词与随机密钥（Hex / Base32 / Base58 / Base64url / UUIDv4）。纯 C99 零依赖核心编译为 19 KB 零导入 WebAssembly（离线 PWA）与三端约 43–86 KB 单文件 CLI。',
     entOpen: '在线打开（离线可用）→',
-    entRelease: 'CLI 下载',
+    entRelease: '下载 v1.0.0',
     entSource: 'GitHub 源码',
+    beamDesc: '局域网电脑与手机双向直传工具（约 143–185 KB 纯 C99 单文件，零依赖）。手机免装 App 扫码即连，内嵌 10 KB 零导入 WASM 实现 ChaCha20-Poly1305 端到端分片加密，大文件低内存直传。',
+    beamNotes: '产品说明与用法 →',
+    beamRelease: '下载 v1.0.0',
+    beamSource: 'GitHub 源码',
     hPrinciples: '构建与发布方式',
     principles: [
       '尽量零第三方依赖，优先直接调用系统原生接口，保持安装包极小且易于审计。',
@@ -342,10 +365,14 @@ const COPY = {
     otpNotes: 'Notes & screenshots →',
     otpRelease: 'Release v1.0.0',
     otpSource: 'Source on GitHub',
-    entDesc: 'Offline generator for passwords, BIP-39 mnemonics and keys (Hex, Base32, Base58, Base64url, UUIDv4). One freestanding C99 core builds a 19 KB zero-import WebAssembly PWA and ~50 KB single-file CLIs.',
+    entDesc: 'Offline generator for passwords, BIP-39 mnemonics and keys (Hex, Base32, Base58, Base64url, UUIDv4). One freestanding C99 core builds a 19 KB zero-import WebAssembly PWA and ~43–86 KB single-file CLIs.',
     entOpen: 'Open offline app →',
-    entRelease: 'CLI releases',
+    entRelease: 'Release v1.0.0',
     entSource: 'Source on GitHub',
+    beamDesc: 'LAN file & text hub between computer and phone (~143–185 KB pure C99 single binary, zero deps). QR-paired with no phone app, 10 KB 0-import WASM ChaCha20-Poly1305 chunked E2EE, low-RAM large transfers.',
+    beamNotes: 'Notes & usage →',
+    beamRelease: 'Release v1.0.0',
+    beamSource: 'Source on GitHub',
     hPrinciples: 'How releases are built',
     principles: [
       'Minimal dependencies; rely directly on native system libraries so binaries stay small and auditable.',
@@ -377,6 +404,9 @@ document.getElementById('otp-notes-link').setAttribute('href', otpHref);
 const entHref = location.protocol === 'file:' ? './entropy/index.html' : './entropy/';
 document.getElementById('ent-title-link').setAttribute('href', entHref);
 document.getElementById('ent-open-link').setAttribute('href', entHref);
+const beamHref = location.protocol === 'file:' ? './beam/index.html' : './beam/';
+document.getElementById('beam-title-link').setAttribute('href', beamHref);
+document.getElementById('beam-notes-link').setAttribute('href', beamHref);
 
 function syncUrl() {
   try {
@@ -408,6 +438,10 @@ function render() {
   document.getElementById('ent-open-link').textContent = c.entOpen;
   document.getElementById('ent-release-link').textContent = c.entRelease;
   document.getElementById('ent-source-link').textContent = c.entSource;
+  document.getElementById('beam-desc').textContent = c.beamDesc;
+  document.getElementById('beam-notes-link').textContent = c.beamNotes;
+  document.getElementById('beam-release-link').textContent = c.beamRelease;
+  document.getElementById('beam-source-link').textContent = c.beamSource;
   document.getElementById('h-principles').textContent = c.hPrinciples;
   document.getElementById('principles-list').innerHTML = c.principles.map(s => '<li>' + s + '</li>').join('');
 

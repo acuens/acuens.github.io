@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="beam v1.0.0 — ~145 KB pure-C99 LAN file & text hub between computer and phone with QR pairing and ChaCha20-Poly1305 E2EE via 10 KB zero-import WASM.">
+<meta property="og:title" content="acuens/beam · v1.0.0">
+<meta property="og:description" content="beam v1.0.0 — ~145 KB pure-C99 LAN file & text hub between computer and phone with QR pairing and ChaCha20-Poly1305 E2EE via 10 KB zero-import WASM.">
+<title>acuens/beam · v1.0.0</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+  @font-face {
+    font-family: 'WenKaiLocal';
+    src: local('LXGW WenKai GB Screen'), local('霞鹜文楷 GB 屏幕阅读版'), url('../fonts/wenkai-screen.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'WenKaiMonoLocal';
+    src: local('LXGW WenKai Mono GB Screen'), local('霞鹜文楷等宽 GB 屏幕阅读版'), url('../fonts/wenkai-mono.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  :root, [data-theme="light"] {
+    --bg: #faf8f4;
+    --page-bg: #f1ede5;
+    --fg: #181715;
+    --fg-sub: #363430;
+    --fg-muted: #7e7970;
+    --line: #dcd6ca;
+    --line-soft: #e8e3d9;
+    --code-bg: #f2eee6;
+    --code-border: #dcd5c7;
+    --code-fg: #22211e;
+    --ic-bg: #efebe2;
+    --ic-border: #dfd9cc;
+    --ic-fg: #22201d;
+    --note-bg: #f3efe7;
+    --accent: #a84c12;
+    --em-bg: rgba(168, 76, 18, 0.10);
+    --ctrl-bg: #faf8f4;
+    --ctrl-hover: #efebe2;
+    --shadow: 0 10px 36px rgba(24, 23, 21, 0.07);
+  }
+  [data-theme="dark"] {
+    --bg: #111315;
+    --page-bg: #0b0d0e;
+    --fg: #f0eee8;
+    --fg-sub: #c5c3bb;
+    --fg-muted: #7b7a74;
+    --line: #282c32;
+    --line-soft: #1f2328;
+    --code-bg: #171a1e;
+    --code-border: #2a2f36;
+    --code-fg: #e0ddd5;
+    --ic-bg: #1d2126;
+    --ic-border: #2c323a;
+    --ic-fg: #eae7df;
+    --note-bg: #171a1e;
+    --accent: #d68a50;
+    --em-bg: rgba(214, 138, 80, 0.15);
+    --ctrl-bg: #171a1e;
+    --ctrl-hover: #22262c;
+    --shadow: 0 14px 44px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-synthesis: none; }
+  button, input, select, textarea { font-family: inherit; }
+  body {
+    min-height: 100dvh;
+    background: var(--page-bg);
+    color: var(--fg);
+    font-family: 'WenKaiLocal', 'LXGW WenKai Screen', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px 14px 28px;
+    gap: 14px;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+  .mono {
+    font-family: 'WenKaiMonoLocal', 'WenKaiLocal', 'LXGW WenKai Screen', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  .topbar {
+    width: 100%; max-width: 660px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .topbar-links {
+    display: flex; align-items: center; gap: 10px; font-size: 13.5px;
+  }
+  .topbar-links a {
+    color: var(--fg-muted); text-decoration: none; border-bottom: 1px solid transparent;
+    padding-bottom: 1px; transition: color 0.14s ease, border-color 0.14s ease;
+  }
+  .topbar-links a.home-link { color: var(--fg); }
+  .topbar-links .sep { color: var(--line); user-select: none; }
+  .topbar-links a:hover { color: var(--fg); border-color: var(--line); }
+
+  .controls { display: flex; align-items: center; gap: 8px; }
+  .seg {
+    display: inline-flex; background: var(--ctrl-bg);
+    border: 1px solid var(--line); border-radius: 7px; padding: 2px;
+  }
+  .seg button, .icon-btn {
+    border: 0; background: transparent; color: var(--fg-muted);
+    font-size: 12.5px; padding: 5px 10px; border-radius: 5px;
+    cursor: pointer; transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .seg button.active {
+    background: var(--ctrl-hover); color: var(--fg); font-weight: 700;
+  }
+  .icon-btn {
+    background: var(--ctrl-bg); border: 1px solid var(--line); border-radius: 7px;
+    padding: 6px 11px;
+  }
+  .icon-btn:hover, .seg button:hover { color: var(--fg); }
+
+  .card-shell {
+    width: 100%; max-width: 660px;
+    min-height: 780px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 36px 44px 30px;
+    display: flex; flex-direction: column;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .hdr {
+    flex: 0 0 auto; height: 30px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px; color: var(--fg-muted); letter-spacing: 0.2px;
+  }
+
+  .title-rail {
+    flex: 0 0 auto;
+    margin-top: 28px; margin-bottom: 22px; min-height: 40px;
+    display: flex; align-items: flex-start;
+  }
+  .card-title {
+    font-size: 28px; font-weight: 700; line-height: 1.26;
+    color: var(--fg); letter-spacing: -0.2px;
+  }
+
+  .flow {
+    flex: 0 0 auto;
+    display: flex; flex-direction: column; gap: 19px;
+  }
+
+  .sec-h {
+    font-size: 18px; font-weight: 700; color: var(--fg);
+    margin-top: 6px; padding-left: 11px;
+    border-left: 3px solid var(--accent); line-height: 1.35;
+  }
+  .flow > .sec-h:first-child { margin-top: 0; }
+
+  .p-lead { font-size: 18px; line-height: 1.66; color: var(--fg-sub); }
+  .p-body { font-size: 17px; line-height: 1.66; color: var(--fg-sub); }
+
+  strong { font-weight: 700; color: var(--fg); }
+  .em { background: var(--em-bg); color: var(--fg); padding: 1px 5px; border-radius: 4px; font-weight: 700; }
+  .ic {
+    font-family: 'WenKaiMonoLocal', 'WenKaiLocal', 'LXGW WenKai Screen', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 0.86em; background: var(--ic-bg); color: var(--ic-fg);
+    border: 1px solid var(--ic-border); padding: 1px 5px; border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .kv-tbl { width: 100%; border-collapse: collapse; margin-top: 2px; }
+  .kv-tbl td {
+    padding: 15px 2px; vertical-align: top;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 16.5px; line-height: 1.56;
+  }
+  .kv-tbl tr:first-child td { border-top: 1px solid var(--line); }
+  .kv-tbl tr:last-child td { border-bottom: 1px solid var(--line); }
+  .kv-k {
+    width: 145px; font-weight: 700; color: var(--fg);
+    padding-right: 16px !important; white-space: nowrap;
+  }
+  .kv-v { color: var(--fg-sub); }
+
+  .plain-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .plain-list li {
+    font-size: 16.5px; line-height: 1.6; color: var(--fg-sub);
+    padding-left: 22px; position: relative;
+  }
+  .plain-list li::before {
+    content: "—"; position: absolute; left: 0; top: 0; color: var(--fg-muted);
+  }
+
+  .code-wrap { position: relative; }
+  .code-blk {
+    background: var(--code-bg); border: 1px solid var(--code-border);
+    border-radius: 8px; padding: 16px 18px; padding-right: 68px;
+    font-size: 13.5px; line-height: 1.72; color: var(--code-fg);
+    overflow-x: auto; white-space: pre;
+  }
+  .copy-btn {
+    position: absolute; top: 10px; right: 10px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--fg-muted);
+    font-size: 11.5px; padding: 4px 9px; border-radius: 5px; cursor: pointer;
+  }
+  .copy-btn:hover { color: var(--fg); border-color: var(--fg-muted); }
+
+  .foot-note { margin-top: auto; padding-top: 20px; }
+  .quiet-note {
+    background: var(--note-bg); border-left: 3px solid var(--accent);
+    padding: 13px 16px; border-radius: 0 6px 6px 0;
+    font-size: 15px; line-height: 1.54; color: var(--fg-sub);
+  }
+
+  .ftr {
+    flex: 0 0 auto; margin-top: 18px; padding-top: 14px;
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12.5px; color: var(--fg-muted);
+  }
+  .ftr a { color: var(--fg-muted); text-decoration: none; }
+  .ftr a:hover { color: var(--fg); }
+
+  .nav-bar {
+    width: 100%; max-width: 660px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .nav-btn {
+    border: 1px solid var(--line); background: var(--ctrl-bg); color: var(--fg-sub);
+    font-size: 13.5px; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--ctrl-hover); color: var(--fg); }
+  .nav-btn:disabled { opacity: 0.35; cursor: default; }
+
+  .dots { display: flex; gap: 8px; align-items: center; }
+  .dot {
+    border: 1px solid var(--line); background: var(--ctrl-bg); color: var(--fg-muted);
+    width: 30px; height: 30px; border-radius: 6px; font-size: 12px; cursor: pointer;
+  }
+  .dot.active { border-color: var(--accent); color: var(--fg); font-weight: 700; }
+
+  @media (max-width: 580px) {
+    body { padding: 12px 10px 22px; }
+    .card-shell { padding: 24px 20px 20px; min-height: 76dvh; border-radius: 10px; }
+    .card-title { font-size: 22px; }
+    .p-lead { font-size: 16px; }
+    .p-body, .plain-list li, .kv-tbl td { font-size: 15px; }
+    .kv-k { width: 112px; padding-right: 10px !important; }
+    .code-blk { font-size: 12px; padding: 13px 14px; }
+    .quiet-note { font-size: 13.5px; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-links">
+      <a class="home-link" href="../">← Acuens</a><span class="sep">·</span>
+      <a href="https://github.com/acuens/beam" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/acuens/beam/releases/tag/v1.0.0" target="_blank" rel="noopener">Releases</a>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" id="btn-zh">中文</button>
+        <button type="button" id="btn-en">EN</button>
+      </div>
+      <button type="button" class="icon-btn" id="btn-theme" aria-label="Toggle theme">深色</button>
+    </div>
+  </div>
+
+  <article class="card-shell" id="card-shell">
+    <header class="hdr">
+      <span id="hdr-left"></span>
+      <span class="tnum" id="hdr-right"></span>
+    </header>
+    <div class="title-rail"><h1 class="card-title" id="card-title"></h1></div>
+    <main class="flow" id="card-flow"></main>
+    <div class="foot-note" id="foot-note-wrap">
+      <div class="quiet-note" id="card-footnote"></div>
+    </div>
+    <footer class="ftr">
+      <span id="ftr-left"></span>
+      <a id="ftr-right" href="https://github.com/acuens/beam" target="_blank" rel="noopener"></a>
+    </footer>
+  </article>
+
+  <nav class="nav-bar" aria-label="Card navigation">
+    <button type="button" class="nav-btn" id="btn-prev">←</button>
+    <div class="dots tnum" id="dots"></div>
+    <button type="button" class="nav-btn" id="btn-next">→</button>
+  </nav>
+
+<script>
+const DECK = {
+  zh: {
+    header_left: 'acuens/beam · v1.0.0',
+    footer_left: 'acuens · MIT',
+    footer_right: 'github.com/acuens/beam',
+    page_title: 'acuens/beam v1.0.0 — 局域网电脑与手机免 App 加密互传',
+    cards: [
+      {
+        title_html: 'beam：局域网电脑与手机双向直传',
+        body_html:
+          '<p class="p-lead">不走云盘、不给自己发邮件、不用装手机 App、不用注册账号。电脑运行单个可执行文件，手机相机扫码即用，双向互传文件、照片、视频、文本与链接。</p>\n' +
+          '<table class="kv-tbl"><tbody>' +
+          '<tr><td class="kv-k">程序大小</td><td class="kv-v">Windows 145,920 字节（~143 KB）、Linux 149,720 字节（~146 KB）、macOS 189,440 字节（~185 KB）</td></tr>' +
+          '<tr><td class="kv-k">外部依赖</td><td class="kv-v">0；纯 C99 单文件，仅链接系统基础库（内置 gzip 压缩网页与加密核心）</td></tr>' +
+          '<tr><td class="kv-k">端到端加密</td><td class="kv-v"><code class="ic">ChaCha20-Poly1305</code>（RFC 8439），手机端由内嵌 10 KB 零导入 <code class="ic">beam_crypto.wasm</code> 执行；密钥仅在二维码 <code class="ic">#k=...</code> 中，永不经过网络</td></tr>' +
+          '<tr><td class="kv-k">大文件与内存</td><td class="kv-v">1 MiB 认证分片流式传输；传 4 GB 视频电脑端约占 2 MiB 内存</td></tr>' +
+          '<tr><td class="kv-k">阅后即焚</td><td class="kv-v">消息仅驻留内存；退出时擦除密钥与消息，并清理未完成的临时文件</td></tr>' +
+          '</tbody></table>',
+        footnote_html: '以上每一项都由 <code class="ic">./build.sh audit</code> 自动核对，未通过不会进入发布流程。'
+      },
+      {
+        title_html: '怎么用',
+        body_html:
+          '<div class="code-wrap"><pre class="code-blk mono">beam                      # 启动双向控制台（扫码即连）\nbeam photo.jpg pack.zip   # 预载文件供手机下载并接收上传\nbeam -o ~/Downloads/inbox # 指定接收文件的保存目录\nbeam -t "https://..."     # 预载文本或链接供手机复制\nbeam -c                   # 启动时发送当前剪贴板文本</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<h2 class="sec-h">开箱体验细节</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>手机免装 App</strong>：Android / iPhone / iPad 自带浏览器扫码即连，自动跟随手机系统字体，原生多选文件与照片直传。</li>' +
+          '<li><strong>桌面本地控制台</strong>：<code class="ic">127.0.0.1</code> 控制台实时同步新增与删除，内置图片 / 视频 / PDF 自适应预览、SVG 文件类型图标，以及一键定位并前置打开文件所在目录。</li>' +
+          '<li><strong>跨平台单文件</strong>：无需配置环境或安装证书，支持 <code class="ic">--plain</code> 明文模式、<code class="ic">--ascii</code> 纯字符二维码与 <code class="ic">--selftest</code> 内置自检。</li>' +
+          '</ul>',
+        footnote_html: '电脑与手机连在同一个 Wi-Fi（或手机开热点给电脑直连）即可全速传输，数据完全不出局域网。'
+      },
+      {
+        title_html: '纯 C99 实现与安全边界',
+        body_html:
+          '<h2 class="sec-h">全部用纯 C99 从零写的部分</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>密码与分片协议</strong>：ChaCha20-Poly1305（RFC 8439）按 1 MiB 分片独立认证，绑定序号与文件名，防截断、重排与篡改；同一份 C 代码同步编译出手机浏览器用的 10 KB 零导入 <code class="ic">beam_crypto.wasm</code>。</li>' +
+          '<li><strong>网络与编码</strong>：自写 HTTP/1.1 服务、多网卡局域网地址探测、QR 码编码器、gzip 网页压缩嵌入与按需解压。</li>' +
+          '<li><strong>路径与隔离</strong>：接收文件名严格清洗防目录穿越、自动防覆盖，桌面管理动作仅限本机回环 <code class="ic">127.0.0.1</code> 访问。</li>' +
+          '</ul>\n' +
+          '<h2 class="sec-h">安全边界与局限</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>能防什么</strong>：同局域网被动抓包嗅探、路由器侧窃听文件与消息内容、以及没有二维码密钥的设备未授权访问。</li>' +
+          '<li><strong>防不住什么</strong>：明文 HTTP 下发网页与 WASM 的首包阶段无法像 HTTPS 那样抵抗<strong>主动篡改网页脚本</strong>的局域网攻击者；不信任的公共 Wi-Fi 建议改用手机热点直连。<code class="ic">--plain</code> 会关闭载荷加密。</li>' +
+          '</ul>',
+        footnote_html: 'Linux 版仅动态链接 <code class="ic">libc.so.6</code>（最高 <code class="ic">GLIBC_2.34</code>），零 <code class="ic">libm</code>，全部源码 MIT 开源。'
+      },
+      {
+        title_html: '构建、发版与校验',
+        body_html:
+          '<p class="p-body">Windows、Linux 与 macOS arm64 正式版均由 GitHub Actions 从 <code class="ic">v1.0.0</code> 公开标签直接编译，不经过个人电脑，同一次运行签发 GitHub SLSA 构建溯源证明。</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt\ngh attestation verify beam-v1.0.0-windows-x86_64.exe --repo acuens/beam\n./beam-v1.0.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<h2 class="sec-h">自动审计门禁</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li>CI 每次自动校验单文件体积 &lt; 200 KB、WASM 体积 &lt; 16 KB 且 0 导入、Windows PE 安全标志（ASLR / DEP）、Linux 仅依赖 <code class="ic">libc.so.6</code> 且 <code class="ic">GLIBC &lt;= 2.34</code>。</li>' +
+          '<li>每次发版附带 <code class="ic">SHA256SUMS.txt</code> 与机器可读清单 <code class="ic">acuens-release.json</code>。</li>' +
+          '<li>源码 MIT 开源，装好 Clang / GCC 与 Bash 运行 <code class="ic">./build.sh</code> 即可独立复现编译与全套测试。</li>' +
+          '</ul>',
+        footnote_html: '源码仓库与 v1.0.0 三端安装包请直接点击下方 github.com/acuens/beam 或顶部 Releases 获取。'
+      }
+    ]
+  },
+  en: {
+    header_left: 'acuens/beam · v1.0.0',
+    footer_left: 'acuens · MIT',
+    footer_right: 'github.com/acuens/beam',
+    page_title: 'acuens/beam v1.0.0 — Zero-dependency LAN file & text hub',
+    cards: [
+      {
+        title_html: 'beam: Computer ↔ phone over LAN',
+        body_html:
+          '<p class="p-lead">Files, photos, videos, texts and links between your computer and phone over the local network only. No cloud drive, no mailing yourself, no account, and no phone app to install.</p>\n' +
+          '<table class="kv-tbl"><tbody>' +
+          '<tr><td class="kv-k">Binary size</td><td class="kv-v">145,920 bytes (~143 KB) on Windows, 149,720 bytes (~146 KB) on Linux, 189,440 bytes (~185 KB) on macOS arm64</td></tr>' +
+          '<tr><td class="kv-k">Dependencies</td><td class="kv-v">0; a single pure C99 binary linking only system libraries (gzip-compressed UI and crypto embedded)</td></tr>' +
+          '<tr><td class="kv-k">E2E encryption</td><td class="kv-v"><code class="ic">ChaCha20-Poly1305</code> (RFC 8439) via an embedded 10 KB zero-import <code class="ic">beam_crypto.wasm</code>; key lives only in the QR fragment <code class="ic">#k=...</code></td></tr>' +
+          '<tr><td class="kv-k">Large files</td><td class="kv-v">Streamed in 1 MiB authenticated chunks; a 4 GB video takes ~2 MiB of RAM on the computer</td></tr>' +
+          '<tr><td class="kv-k">Nothing kept</td><td class="kv-v">Messages live in RAM only; exiting wipes keys &amp; messages and removes unfinished files</td></tr>' +
+          '</tbody></table>',
+        footnote_html: 'Every item above is enforced by <code class="ic">./build.sh audit</code> before any release can publish.'
+      },
+      {
+        title_html: 'Quick start',
+        body_html:
+          '<div class="code-wrap"><pre class="code-blk mono">beam                      # start two-way hub + QR\nbeam photo.jpg pack.zip   # queue files &amp; accept uploads\nbeam -o ~/Downloads/inbox # save uploads to a folder\nbeam -t "https://..."     # pre-load text or link\nbeam -c                   # send clipboard on startup</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<h2 class="sec-h">Built for frictionless daily use</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>No phone app</strong>: scan with Android, iPhone or iPad camera and use the built-in browser; follows the phone system font with native multi-file picking.</li>' +
+          '<li><strong>Local desktop console</strong>: live-synced <code class="ic">127.0.0.1</code> hub with adaptive image / video / PDF preview, crisp SVG file-type icons, and one-click reveal-in-folder brought to front.</li>' +
+          '<li><strong>Portable single file</strong>: no TLS certificate setup; supports <code class="ic">--plain</code>, <code class="ic">--ascii</code> QR mode, and <code class="ic">--selftest</code> known-answer checks.</li>' +
+          '</ul>',
+        footnote_html: 'Works over home Wi-Fi or a direct phone hotspot — traffic never leaves your local network.'
+      },
+      {
+        title_html: 'Pure C99 design &amp; security model',
+        body_html:
+          '<h2 class="sec-h">Written from scratch in pure C99</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>Chunked AEAD</strong>: ChaCha20-Poly1305 (RFC 8439) seals 1 MiB chunks with chunk index &amp; filename AAD against truncation or reordering; the same C core compiles to the 10 KB 0-import <code class="ic">beam_crypto.wasm</code>.</li>' +
+          '<li><strong>Server &amp; tooling</strong>: custom HTTP/1.1 server, LAN interface discovery, QR encoder, embedded gzip page with on-demand inflation.</li>' +
+          '<li><strong>Safe defaults</strong>: strict filename sanitization against path traversal, collision-free saving, and desktop controls locked to loopback <code class="ic">127.0.0.1</code>.</li>' +
+          '</ul>\n' +
+          '<h2 class="sec-h">Threat model &amp; limits</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>Protects against</strong>: passive LAN sniffing, router-level eavesdropping on payloads/filenames/texts, and unauthorized LAN peers without the QR key.</li>' +
+          '<li><strong>Does not protect against</strong>: an active LAN MITM who modifies the initial plaintext HTTP HTML/WASM delivery. On untrusted public Wi-Fi, use a phone hotspot instead. <code class="ic">--plain</code> disables encryption.</li>' +
+          '</ul>',
+        footnote_html: 'Linux binary links only <code class="ic">libc.so.6</code> (<code class="ic">GLIBC &lt;= 2.34</code>), zero <code class="ic">libm</code>; MIT-licensed source.'
+      },
+      {
+        title_html: 'Build, release &amp; verification',
+        body_html:
+          '<p class="p-body">Release binaries for Windows, Linux and macOS arm64 are compiled on GitHub Actions straight from tagged public source (<code class="ic">v1.0.0</code>) — never on a personal machine — with GitHub SLSA provenance attestations.</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt\ngh attestation verify beam-v1.0.0-windows-x86_64.exe --repo acuens/beam\n./beam-v1.0.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<h2 class="sec-h">Automated release gates</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li>CI verifies binary size &lt; 200 KB, 0-import WASM &lt; 16 KB, Windows PE hardening (ASLR / DEP), and Linux <code class="ic">libc.so.6</code>-only linking (<code class="ic">GLIBC &lt;= 2.34</code>).</li>' +
+          '<li>Every release ships with <code class="ic">SHA256SUMS.txt</code> and machine-readable <code class="ic">acuens-release.json</code>.</li>' +
+          '<li>MIT-licensed source — run <code class="ic">./build.sh</code> with Clang or GCC to reproduce builds and tests locally.</li>' +
+          '</ul>',
+        footnote_html: 'Source code and v1.0.0 binaries are linked directly at github.com/acuens/beam below.'
+      }
+    ]
+  }
+};
+const LANGS = Object.keys(DECK);
+
+function getInitState() {
+  const q = new URLSearchParams(location.search);
+  const qLang = q.get('lang');
+  const savedLang = localStorage.getItem('acuens_card_lang');
+  const navLang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  let lang = qLang || savedLang || navLang;
+  if (!DECK[lang]) lang = LANGS[0];
+
+  const qTheme = q.get('theme');
+  const savedTheme = localStorage.getItem('acuens_card_theme');
+  const theme = (qTheme === 'dark' || qTheme === 'light') ? qTheme : (savedTheme || 'light');
+
+  const n = DECK[lang].cards.length;
+  let card = parseInt(q.get('card') || '1', 10);
+  if (isNaN(card) || card < 1 || card > n) card = 1;
+  return { lang, theme, card };
+}
+
+const state = getInitState();
+
+function syncUrl() {
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set('lang', state.lang);
+    u.searchParams.set('theme', state.theme);
+    u.searchParams.set('card', String(state.card));
+    history.replaceState(null, '', u.toString());
+  } catch (_) {}
+}
+
+function render() {
+  const loc = DECK[state.lang];
+  const total = loc.cards.length;
+  if (state.card > total) state.card = total;
+  const c = loc.cards[state.card - 1];
+
+  document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.title = loc.page_title;
+
+  document.getElementById('btn-zh').classList.toggle('active', state.lang === 'zh');
+  document.getElementById('btn-en').classList.toggle('active', state.lang === 'en');
+  document.getElementById('btn-theme').textContent = state.theme === 'light'
+    ? (state.lang === 'zh' ? '深色' : 'Dark')
+    : (state.lang === 'zh' ? '浅色' : 'Light');
+
+  document.getElementById('hdr-left').textContent = loc.header_left;
+  document.getElementById('hdr-right').textContent =
+    String(state.card).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+  document.getElementById('card-title').innerHTML = c.title_html;
+  document.getElementById('card-flow').innerHTML = c.body_html;
+
+  const fnWrap = document.getElementById('foot-note-wrap');
+  if (c.footnote_html) {
+    fnWrap.style.display = '';
+    document.getElementById('card-footnote').innerHTML = c.footnote_html;
+  } else {
+    fnWrap.style.display = 'none';
+  }
+
+  document.getElementById('ftr-left').textContent = loc.footer_left;
+  document.getElementById('ftr-right').textContent = loc.footer_right;
+
+  const prevBtn = document.getElementById('btn-prev');
+  const nextBtn = document.getElementById('btn-next');
+  prevBtn.textContent = state.lang === 'zh' ? '← 上一页' : '← Prev';
+  nextBtn.textContent = state.lang === 'zh' ? '下一页 →' : 'Next →';
+  prevBtn.disabled = state.card <= 1;
+  nextBtn.disabled = state.card >= total;
+
+  const dots = document.getElementById('dots');
+  dots.innerHTML = '';
+  for (let i = 1; i <= total; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dot' + (i === state.card ? ' active' : '');
+    b.textContent = String(i).padStart(2, '0');
+    b.onclick = () => { state.card = i; render(); };
+    dots.appendChild(b);
+  }
+
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.textContent = state.lang === 'zh' ? '复制' : 'Copy';
+    btn.onclick = async () => {
+      const pre = btn.parentElement.querySelector('pre');
+      if (!pre) return;
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        btn.textContent = state.lang === 'zh' ? '已复制' : 'Copied';
+        setTimeout(() => { btn.textContent = state.lang === 'zh' ? '复制' : 'Copy'; }, 1400);
+      } catch (_) {}
+    };
+  });
+
+  localStorage.setItem('acuens_card_lang', state.lang);
+  localStorage.setItem('acuens_card_theme', state.theme);
+  syncUrl();
+}
+
+document.getElementById('btn-zh').onclick = () => { if (DECK.zh) { state.lang = 'zh'; render(); } };
+document.getElementById('btn-en').onclick = () => { if (DECK.en) { state.lang = 'en'; render(); } };
+document.getElementById('btn-theme').onclick = () => {
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
+  render();
+};
+document.getElementById('btn-prev').onclick = () => { if (state.card > 1) { state.card--; render(); } };
+document.getElementById('btn-next').onclick = () => {
+  const total = DECK[state.lang].cards.length;
+  if (state.card < total) { state.card++; render(); }
+};
+
+window.addEventListener('keydown', e => {
+  if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  const total = DECK[state.lang].cards.length;
+  if (e.key === 'ArrowLeft' && state.card > 1) { state.card--; render(); }
+  else if (e.key === 'ArrowRight' && state.card < total) { state.card++; render(); }
+});
+
+let touchX = null;
+const shell = document.getElementById('card-shell');
+shell.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+shell.addEventListener('touchend', e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  touchX = null;
+  const total = DECK[state.lang].cards.length;
+  if (dx < -45 && state.card < total) { state.card++; render(); }
+  else if (dx > 45 && state.card > 1) { state.card--; render(); }
+}, { passive: true });
+
+document.querySelectorAll('.home-link').forEach(a => {
+  if (location.protocol === 'file:' && a.getAttribute('href') === '../') {
+    a.setAttribute('href', '../index.html');
+  }
+});
+
+render();
+</script>
+</body>
+</html>
