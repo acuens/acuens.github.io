@@ -5,7 +5,7 @@
 const CACHE = 'acuens-entropy-v1';
 const LOCAL = ['./', 'index.html', 'style.css', 'fonts.css', 'app.js', 'entropy.wasm',
   'manifest.webmanifest', 'icon.svg', 'icon-192.png'];
-// Shared by every page of acuens.github.io; absent when web/ is served on its own.
+// Shared by every page of acuens.dev; absent when web/ is served on its own.
 const SHARED = ['../fonts/wenkai-screen.woff2', '../fonts/wenkai-mono.woff2', '../favicon.svg'];
 
 self.addEventListener('install', event => {

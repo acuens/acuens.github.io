@@ -1,8 +1,9 @@
-# acuens.github.io
+# acuens.dev
 
-Static bilingual site and product notes for [Acuens](https://github.com/acuens): <https://acuens.github.io/>
+Static bilingual site and product notes for [Acuens](https://github.com/acuens): <https://acuens.dev/>
 
 - `/` — Software index and release principles (ZH / EN, Light / Dark)
+- `/llms.txt` — Concise plain-text index for LLMs and agents
 - `/otp/` — Interactive bilingual product notes and screenshots for [`acuens/otp`](https://github.com/acuens/otp)
 - `/entropy/` — Offline WebAssembly generator (PWA) for [`acuens/entropy`](https://github.com/acuens/entropy)
 - `/beam/` — Interactive bilingual product notes for [`acuens/beam`](https://github.com/acuens/beam)

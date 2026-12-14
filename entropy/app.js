@@ -78,7 +78,7 @@ const PASSWORD = 1, MNEMONIC = 2, HEX = 3, BASE32 = 4, BASE58 = 5, BASE64URL = 6
 const PW_LOWER = 1, PW_UPPER = 2, PW_DIGIT = 4, PW_SYMBOL = 8, PW_NO_AMBIGUOUS = 16, PW_EACH = 32, HEX_UPPER = 64;
 const $ = id => document.getElementById(id);
 
-// ---- language and theme, shared with acuens.github.io ----
+// ---- language and theme, shared with acuens.dev ----
 
 function initialState() {
   const q = new URLSearchParams(location.search);
@@ -101,7 +101,7 @@ const ui = Object.assign(initialState(), {
 });
 const t = key => COPY[ui.lang][key];
 
-// The page is deployed at acuens.github.io/entropy/, next to the site's shared
+// The page is deployed at acuens.dev/entropy/, next to the site's shared
 // ../fonts/ and ../favicon.svg. Served on its own (web/ as the server root), those
 // do not exist, so they are only linked when the page is not at the root.
 const inSite = /^https?:$/.test(location.protocol) && location.pathname.replace(/[^/]*$/, '') !== '/';

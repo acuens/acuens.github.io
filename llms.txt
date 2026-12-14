@@ -1,0 +1,24 @@
+# Acuens
+
+> Minimal native software in pure C99. Zero bloat, zero third-party dependencies, MIT licensed, verifiable builds with SHA-256 checksums and GitHub SLSA v1 provenance.
+
+- Website: https://acuens.dev/
+- GitHub: https://github.com/acuens
+- X: https://x.com/rootdrift
+
+## Released Software
+
+- [otp](https://acuens.dev/otp/): Android TOTP 2FA authenticator in plain C (~229 KB APK across 3 ABIs, 0 Java/Kotlin, 0 third-party libraries, 0 network permission, QR scan & Google Authenticator batch import). Source: https://github.com/acuens/otp
+- [entropy](https://acuens.dev/entropy/): Offline generator for passwords, BIP-39 mnemonics, and random keys from one freestanding C99 core (~19 KB 0-import WebAssembly PWA + ~43-86 KB single-file CLIs). Source: https://github.com/acuens/entropy
+- [beam](https://acuens.dev/beam/): LAN computer-to-phone file & text hub (~144-185 KB pure C99 single binary, QR-paired with no phone app, 10 KB 0-import WASM ChaCha20-Poly1305 chunked E2EE). Source: https://github.com/acuens/beam
+- [ui](https://acuens.dev/ui/): Cross-platform pure C99 zero-dependency vector micro UI engine (~230-252 KB single-file demo across Linux/Windows/macOS, custom TrueType & SVG engines, CJK/Latin rich text, COLR/CPAL vector Emoji, AVX2/SSE2/NEON rasterizer). Source: https://github.com/acuens/ui
+
+## Repositories in Development
+
+- [synth](https://github.com/acuens/synth): Pure C99 zero-dependency procedural music, SFX & broadcast mastering engine (~170 KB CLI + ~370 KB 60 FPS studio via Acuens UI, FFT convolution reverb, BS.1770 loudness, bit-exact across compilers).
+- [sys](https://github.com/acuens/sys): Pure C99 zero-dependency hardware probe, live telemetry & local-AI GGUF fit engine (~110 KB CLI + embeddable C library for Windows, Linux, and macOS).
+
+## Verification & Principles
+
+- Every official binary is built on GitHub Actions from a public git tag and shipped with `SHA256SUMS.txt` and GitHub SLSA v1 provenance attestations (`gh attestation verify`).
+- All repositories are MIT licensed with zero telemetry and zero hidden dependencies.
