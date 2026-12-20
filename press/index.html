@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="press v1.1.3 — Pure-C99 zero-dependency vector publishing engine: Markdown+, Print CSS, TeX math, charts & SVG to true vector PDF 1.7 and reflowable EPUB 3.3.">
+<meta property="og:title" content="acuens/press · v1.1.3">
+<meta property="og:description" content="press v1.1.3 — Pure-C99 zero-dependency vector publishing engine: Markdown+, Print CSS, TeX math, charts & SVG to true vector PDF 1.7 and reflowable EPUB 3.3.">
+<link rel="canonical" href="https://acuens.dev/press/">
+<title>acuens/press · v1.1.3</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+  @font-face {
+    font-family: 'WenKaiLocal';
+    src: local('LXGW WenKai GB Screen'), local('霞鹜文楷 GB 屏幕阅读版'), url('../fonts/wenkai-screen.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'WenKaiMonoLocal';
+    src: local('LXGW WenKai Mono GB Screen'), local('霞鹜文楷等宽 GB 屏幕阅读版'), url('../fonts/wenkai-mono.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  :root, [data-theme="light"] {
+    --bg: #faf8f4;
+    --page-bg: #f1ede5;
+    --fg: #181715;
+    --fg-sub: #363430;
+    --fg-muted: #7e7970;
+    --line: #dcd6ca;
+    --line-soft: #e8e3d9;
+    --code-bg: #f2eee6;
+    --code-border: #dcd5c7;
+    --code-fg: #22211e;
+    --ic-bg: #efebe2;
+    --ic-border: #dfd9cc;
+    --ic-fg: #22201d;
+    --note-bg: #f3efe7;
+    --accent: #a84c12;
+    --em-bg: rgba(168, 76, 18, 0.10);
+    --ctrl-bg: #faf8f4;
+    --ctrl-hover: #efebe2;
+    --shadow: 0 10px 36px rgba(24, 23, 21, 0.07);
+  }
+  [data-theme="dark"] {
+    --bg: #111315;
+    --page-bg: #0b0d0e;
+    --fg: #f0eee8;
+    --fg-sub: #c5c3bb;
+    --fg-muted: #7b7a74;
+    --line: #282c32;
+    --line-soft: #1f2328;
+    --code-bg: #171a1e;
+    --code-border: #2a2f36;
+    --code-fg: #e0ddd5;
+    --ic-bg: #1d2126;
+    --ic-border: #2c323a;
+    --ic-fg: #eae7df;
+    --note-bg: #171a1e;
+    --accent: #d68a50;
+    --em-bg: rgba(214, 138, 80, 0.15);
+    --ctrl-bg: #171a1e;
+    --ctrl-hover: #22262c;
+    --shadow: 0 14px 44px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-synthesis: none; }
+  button, input, select, textarea { font-family: inherit; }
+  body {
+    min-height: 100dvh;
+    background: var(--page-bg);
+    color: var(--fg);
+    font-family: 'WenKaiLocal', 'LXGW WenKai Screen', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px 14px 28px;
+    gap: 14px;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+  .mono {
+    font-family: 'WenKaiMonoLocal', 'WenKaiLocal', 'LXGW WenKai Screen', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  .topbar {
+    width: 100%; max-width: 660px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .topbar-links {
+    display: flex; align-items: center; gap: 10px; font-size: 13.5px;
+  }
+  .topbar-links a {
+    color: var(--fg-muted); text-decoration: none; border-bottom: 1px solid transparent;
+    padding-bottom: 1px; transition: color 0.14s ease, border-color 0.14s ease;
+  }
+  .topbar-links a.home-link { color: var(--fg); }
+  .topbar-links .sep { color: var(--line); user-select: none; }
+  .topbar-links a:hover { color: var(--fg); border-color: var(--line); }
+
+  .controls { display: flex; align-items: center; gap: 8px; }
+  .seg {
+    display: inline-flex; background: var(--ctrl-bg);
+    border: 1px solid var(--line); border-radius: 7px; padding: 2px;
+  }
+  .seg button, .icon-btn {
+    border: 0; background: transparent; color: var(--fg-muted);
+    font-size: 12.5px; padding: 5px 10px; border-radius: 5px;
+    cursor: pointer; transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .seg button.active {
+    background: var(--ctrl-hover); color: var(--fg); font-weight: 700;
+  }
+  .icon-btn {
+    background: var(--ctrl-bg); border: 1px solid var(--line); border-radius: 7px;
+    padding: 6px 11px;
+  }
+  .icon-btn:hover, .seg button:hover { color: var(--fg); }
+
+  .card-shell {
+    width: 100%; max-width: 660px;
+    min-height: 780px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 36px 44px 30px;
+    display: flex; flex-direction: column;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .hdr {
+    flex: 0 0 auto; height: 30px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px; color: var(--fg-muted); letter-spacing: 0.2px;
+  }
+
+  .title-rail {
+    flex: 0 0 auto;
+    margin-top: 28px; margin-bottom: 22px; min-height: 40px;
+    display: flex; align-items: flex-start;
+  }
+  .card-title {
+    font-size: 28px; font-weight: 700; line-height: 1.26;
+    color: var(--fg); letter-spacing: -0.2px;
+  }
+
+  .flow {
+    flex: 0 0 auto;
+    display: flex; flex-direction: column; gap: 19px;
+  }
+  .flow a, .quiet-note a {
+    color: var(--accent); text-decoration: none;
+    border-bottom: 1px solid var(--accent); padding-bottom: 1px;
+  }
+
+  .sec-h {
+    font-size: 18px; font-weight: 700; color: var(--fg);
+    margin-top: 6px; padding-left: 11px;
+    border-left: 3px solid var(--accent); line-height: 1.35;
+  }
+  .flow > .sec-h:first-child { margin-top: 0; }
+
+  .p-lead { font-size: 18px; line-height: 1.66; color: var(--fg-sub); }
+  .p-body { font-size: 17px; line-height: 1.66; color: var(--fg-sub); }
+
+  strong { font-weight: 700; color: var(--fg); }
+  .em { background: var(--em-bg); color: var(--fg); padding: 1px 5px; border-radius: 4px; font-weight: 700; }
+  .ic {
+    font-family: 'WenKaiMonoLocal', 'WenKaiLocal', 'LXGW WenKai Screen', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 0.86em; background: var(--ic-bg); color: var(--ic-fg);
+    border: 1px solid var(--ic-border); padding: 1px 5px; border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .kv-tbl { width: 100%; border-collapse: collapse; margin-top: 2px; }
+  .kv-tbl td {
+    padding: 15px 2px; vertical-align: top;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 16.5px; line-height: 1.56;
+  }
+  .kv-tbl tr:first-child td { border-top: 1px solid var(--line); }
+  .kv-tbl tr:last-child td { border-bottom: 1px solid var(--line); }
+  .kv-k {
+    width: 145px; font-weight: 700; color: var(--fg);
+    padding-right: 16px !important; white-space: nowrap;
+  }
+  .kv-v { color: var(--fg-sub); }
+
+  .plain-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .plain-list li {
+    font-size: 16.5px; line-height: 1.6; color: var(--fg-sub);
+    padding-left: 22px; position: relative;
+  }
+  .plain-list li::before {
+    content: "—"; position: absolute; left: 0; top: 0; color: var(--fg-muted);
+  }
+
+  .code-wrap { position: relative; }
+  .code-blk {
+    background: var(--code-bg); border: 1px solid var(--code-border);
+    border-radius: 8px; padding: 16px 18px; padding-right: 68px;
+    font-size: 13.5px; line-height: 1.72; color: var(--code-fg);
+    overflow-x: auto; white-space: pre;
+  }
+  .copy-btn {
+    position: absolute; top: 10px; right: 10px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--fg-muted);
+    font-size: 11.5px; padding: 4px 9px; border-radius: 5px; cursor: pointer;
+  }
+  .copy-btn:hover { color: var(--fg); border-color: var(--fg-muted); }
+
+  .foot-note { margin-top: auto; padding-top: 20px; }
+  .quiet-note {
+    background: var(--note-bg); border-left: 3px solid var(--accent);
+    padding: 13px 16px; border-radius: 0 6px 6px 0;
+    font-size: 15px; line-height: 1.54; color: var(--fg-sub);
+  }
+
+  .ftr {
+    flex: 0 0 auto; margin-top: 18px; padding-top: 14px;
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12.5px; color: var(--fg-muted);
+  }
+  .ftr a { color: var(--fg-muted); text-decoration: none; }
+  .ftr a:hover { color: var(--fg); }
+
+  .nav-bar {
+    width: 100%; max-width: 660px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .nav-btn {
+    border: 1px solid var(--line); background: var(--ctrl-bg); color: var(--fg-sub);
+    font-size: 13.5px; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--ctrl-hover); color: var(--fg); }
+  .nav-btn:disabled { opacity: 0.35; cursor: default; }
+
+  .dots { display: flex; gap: 8px; align-items: center; }
+  .dot {
+    border: 1px solid var(--line); background: var(--ctrl-bg); color: var(--fg-muted);
+    width: 30px; height: 30px; border-radius: 6px; font-size: 12px; cursor: pointer;
+  }
+  .dot.active { border-color: var(--accent); color: var(--fg); font-weight: 700; }
+
+  @media (max-width: 580px) {
+    body { padding: 12px 10px 22px; }
+    .card-shell { padding: 24px 20px 20px; min-height: 76dvh; border-radius: 10px; }
+    .card-title { font-size: 22px; }
+    .p-lead { font-size: 16px; }
+    .p-body, .plain-list li, .kv-tbl td { font-size: 15px; }
+    .kv-k { width: 112px; padding-right: 10px !important; }
+    .code-blk { font-size: 12px; padding: 13px 14px; }
+    .quiet-note { font-size: 13.5px; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-links">
+      <a class="home-link" href="../">← Acuens</a><span class="sep">·</span>
+      <a href="https://github.com/acuens/press" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/acuens/press/releases/tag/v1.1.3" target="_blank" rel="noopener">Releases</a>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" id="btn-zh">中文</button>
+        <button type="button" id="btn-en">EN</button>
+      </div>
+      <button type="button" class="icon-btn" id="btn-theme" aria-label="Toggle theme">深色</button>
+    </div>
+  </div>
+
+  <article class="card-shell" id="card-shell">
+    <header class="hdr">
+      <span id="hdr-left"></span>
+      <span class="tnum" id="hdr-right"></span>
+    </header>
+    <div class="title-rail"><h1 class="card-title" id="card-title"></h1></div>
+    <main class="flow" id="card-flow"></main>
+    <div class="foot-note" id="foot-note-wrap">
+      <div class="quiet-note" id="card-footnote"></div>
+    </div>
+    <footer class="ftr">
+      <span id="ftr-left"></span>
+      <a id="ftr-right" href="https://github.com/acuens/press" target="_blank" rel="noopener"></a>
+    </footer>
+  </article>
+
+  <nav class="nav-bar" aria-label="Card navigation">
+    <button type="button" class="nav-btn" id="btn-prev">←</button>
+    <div class="dots tnum" id="dots"></div>
+    <button type="button" class="nav-btn" id="btn-next">→</button>
+  </nav>
+
+<script>
+const DECK = {
+  zh: {
+    header_left: 'acuens/press · v1.1.3',
+    footer_left: 'acuens · MIT',
+    footer_right: 'github.com/acuens/press',
+    page_title: 'acuens/press v1.1.3 — 纯 C99 零依赖矢量出版引擎（PDF 1.7 + EPUB 3.3）',
+    cards: [
+      {
+        title_html: 'press：纯文本直出真矢量 PDF 与 EPUB',
+        body_html:
+          '<p class="p-lead">零浏览器、零 TeX、零 FreeType、零 HarfBuzz、零 zlib、零 libpng、零 PDF/ZIP/XML 库，连 <code class="ic">libm</code> 都不用。用纯文本 Markdown+ 与 W3C 打印样式表，毫秒级出版整本真矢量书。</p>\n' +
+          '<table class="kv-tbl"><tbody>' +
+          '<tr><td class="kv-k">CLI 大小</td><td class="kv-v">Windows 395,776 字节（~387 KB）、Linux 399,568 字节（~390 KB）、macOS arm64 416,496 字节（~407 KB）</td></tr>' +
+          '<tr><td class="kv-k">60 FPS 预览台</td><td class="kv-v">Windows 465,408 字节（~455 KB）、Linux 477,416 字节（~466 KB）、macOS 486,864 字节（~476 KB），由 <a href="../ui/">Acuens UI 1.0.0</a> 绘制</td></tr>' +
+          '<tr><td class="kv-k">双原生输出</td><td class="kv-v">真矢量 <code class="ic">PDF 1.7</code>（全文本可选中搜索 + 书签目录 + 跨页表头）与可重排 <code class="ic">EPUB 3.3</code>（Kindle / Apple Books / Kobo / 微信读书）</td></tr>' +
+          '<tr><td class="kv-k">速度与内存</td><td class="kv-v">百页图文公式书约 45 ms 完成排版写盘，峰值内存约 12 MiB；支持最大 256 MB 书稿</td></tr>' +
+          '<tr><td class="kv-k">确定性输出</td><td class="kv-v"><code class="ic">--deterministic</code> 保证同一书稿在 GCC / Clang 下写出逐字节一致的 PDF 与 EPUB</td></tr>' +
+          '</tbody></table>',
+        footnote_html: '静态库 <code class="ic">libacuens_press.a</code> 与独立无依赖 PDF 写入器 <code class="ic">apress_pdf.h</code> 均可直接嵌入其他 C 程序。'
+      },
+      {
+        title_html: '怎么用',
+        body_html:
+          '<div class="code-wrap"><pre class="code-blk mono">acuens-press build book.md -o book.pdf --deterministic --json\nacuens-press build book.md -o book.pdf --style print.css\nacuens-press build book.md -o book.epub --publisher "Acuens"\nacuens-press render book.md -o pages/ --dpi 150 --pages 1-3\nacuens-press inspect book.md --json\nacuens-press-studio book.md             # 实时分屏预览台</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<h2 class="sec-h">出版级排版能力</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>标准 W3C Print CSS</strong>：完整支持 <code class="ic">@page :first / :left / :right</code>、命名页与镜像装订线（直接输出 Amazon KDP 6×9 英寸平装内页）、<code class="ic">flex</code> / <code class="ic">grid</code>、多栏、渐变阴影与自定义 <code class="ic">@font-face</code>。</li>' +
+          '<li><strong>Markdown+ 与矢量图表</strong>：内置封面、目录回填、编号标题、提示框、跨页重复表头长表格、TeX 数学公式、折线/柱状图与矢量 SVG。</li>' +
+          '<li><strong>原生 EPUB 3.3</strong>：自带 OCF/ZIP/Deflate 编码器、XHTML5 分章、弹窗脚注、内联 SVG 公式图表与自动暗黑主题适配。</li>' +
+          '</ul>',
+        footnote_html: 'v1.1.3 已专项加固命名页配合 <code class="ic">@page :left / :right</code> 镜像装订线宽度与百分比内边距计算。'
+      },
+      {
+        title_html: '纯 C99 字体子集与矢量内核',
+        body_html:
+          '<h2 class="sec-h">全部从零写出的排版引擎</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>TrueType 子集化与真文本</strong>：内存解析系统 <code class="ic">.ttf</code> / <code class="ic">.ttc</code>（含复合字形拆解与校验和重算），以 CIDFontType2 + ToUnicode 嵌入，26 MB 中文字体在样书中仅占 ~130 KB，复制搜索 100% 准确。</li>' +
+          '<li><strong>全矢量彩色 Emoji 与中文禁则</strong>：支持 COLR v1 原生渐变着色、COLR v0 矢量图层及 CBDT/sbix 位图，全部包裹 <code class="ic">/ActualText</code>；默认开启中文避头尾、中西文 1/4 间距与孤寡行保护。</li>' +
+          '<li><strong>零 libm 与零外部依赖</strong>：CLI 仅链接系统 C 库（Linux 仅 <code class="ic">libc.so.6</code>），连 <code class="ic">libm</code> 都不链；默认优先选用霞鹜文楷屏幕阅读版，也可用 <code class="ic">--no-system-fonts</code> 完全锁死字体。</li>' +
+          '</ul>',
+        footnote_html: '详见仓库 <code class="ic">docs/ARCHITECTURE.md</code> 与面向人类/智能体作者的 <code class="ic">skills/acuens-press/SKILL.md</code>。'
+      },
+      {
+        title_html: '构建、发版与校验',
+        body_html:
+          '<p class="p-body">Windows、Linux 与 macOS arm64 正式版 CLI 与预览台均由 GitHub Actions 从 <code class="ic">v1.1.3</code> 公开标签直接编译，并签发 GitHub SLSA 构建溯源证明。</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-press-v1.1.3-linux-x86_64 --repo acuens/press\n./acuens-press-v1.1.3-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<h2 class="sec-h">自动审计门禁</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li>CI 每次自动执行独立 PDF 与 EPUB 审计器、畸形书稿/CSS Fuzz、Linux ASan + UBSan、百页性能门禁（&lt; 70 ms / &lt; 16 MiB）以及体积与库白名单检查。</li>' +
+          '<li>每次发版附带 <code class="ic">SHA256SUMS.txt</code>、<code class="ic">acuens-release.json</code> 与源码归档。</li>' +
+          '<li>源码 MIT 开源，GCC / Clang + Bash 运行 <code class="ic">./build.sh</code> 即可独立复现全部测试与审计。</li>' +
+          '</ul>',
+        footnote_html: '源码仓库与 v1.1.3 三端程序请点击下方 github.com/acuens/press 或顶部 Releases 获取。'
+      }
+    ]
+  },
+  en: {
+    header_left: 'acuens/press · v1.1.3',
+    footer_left: 'acuens · MIT',
+    footer_right: 'github.com/acuens/press',
+    page_title: 'acuens/press v1.1.3 — Pure-C99 vector publishing (PDF 1.7 + EPUB 3.3)',
+    cards: [
+      {
+        title_html: 'press: Plain text to vector PDF &amp; EPUB',
+        body_html:
+          '<p class="p-lead">No browser, no TeX, no FreeType, no HarfBuzz, no zlib, no libpng, no PDF/ZIP/XML library — not even <code class="ic">libm</code>. Turn Markdown+ and W3C Print CSS into publication-ready books in milliseconds.</p>\n' +
+          '<table class="kv-tbl"><tbody>' +
+          '<tr><td class="kv-k">CLI binary</td><td class="kv-v">395,776 bytes (~387 KB) on Windows, 399,568 bytes (~390 KB) on Linux, 416,496 bytes (~407 KB) on macOS arm64</td></tr>' +
+          '<tr><td class="kv-k">60 FPS studio</td><td class="kv-v">465,408 bytes (~455 KB) on Windows, 477,416 bytes (~466 KB) on Linux, 486,864 bytes (~476 KB) on macOS, drawn by <a href="../ui/">Acuens UI 1.0.0</a></td></tr>' +
+          '<tr><td class="kv-k">Dual native output</td><td class="kv-v">True vector <code class="ic">PDF 1.7</code> (selectable text, bookmarks, repeating table headers) and reflowable <code class="ic">EPUB 3.3</code> (KDP / Apple Books / Kobo)</td></tr>' +
+          '<tr><td class="kv-k">Speed &amp; RAM</td><td class="kv-v">101-page CJK + Latin + math book laid out and written in ~45 ms with ~12 MiB peak RAM; inputs up to 256 MB</td></tr>' +
+          '<tr><td class="kv-k">Deterministic</td><td class="kv-v"><code class="ic">--deterministic</code> writes byte-identical PDF and EPUB files across runs and across GCC &amp; Clang</td></tr>' +
+          '</tbody></table>',
+        footnote_html: 'Also builds <code class="ic">libacuens_press.a</code> and a standalone zero-dep PDF writer (<code class="ic">include/apress_pdf.h</code>).'
+      },
+      {
+        title_html: 'Quick start',
+        body_html:
+          '<div class="code-wrap"><pre class="code-blk mono">acuens-press build book.md -o book.pdf --deterministic --json\nacuens-press build book.md -o book.pdf --style print.css\nacuens-press build book.md -o book.epub --publisher "Acuens"\nacuens-press render book.md -o pages/ --dpi 150 --pages 1-3\nacuens-press inspect book.md --json\nacuens-press-studio book.md             # live split-pane desk</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<h2 class="sec-h">Publisher-grade layout</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>Standard W3C Print CSS</strong>: <code class="ic">@page :first / :left / :right</code>, named pages &amp; mirrored gutters (Amazon KDP trade paperbacks out of the box), <code class="ic">flex</code> / <code class="ic">grid</code>, balanced columns, native PDF gradients/shadows and <code class="ic">@font-face</code>.</li>' +
+          '<li><strong>Markdown+ &amp; vector graphics</strong>: covers, back-filled TOC links, numbered headings, callouts, multi-page tables with repeating headers, TeX math, charts and SVG paths.</li>' +
+          '<li><strong>Native EPUB 3.3</strong>: built-in OCF/ZIP/Deflate writer, chapter-split XHTML5, pop-up footnotes, inline SVG formulas/charts and dark-mode styles.</li>' +
+          '</ul>',
+        footnote_html: 'v1.1.3 hardens named pages combined with <code class="ic">@page :left / :right</code> mirrored gutters and percentage margins/padding.'
+      },
+      {
+        title_html: 'Pure C99 typography &amp; vector core',
+        body_html:
+          '<h2 class="sec-h">Written from scratch</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>TrueType subsetting</strong>: parses system <code class="ic">.ttf</code> / <code class="ic">.ttc</code> collections, subsets used glyphs (including compound components) into CIDFontType2 + ToUnicode so a 26 MB CJK font shrinks to ~130 KB while staying fully copyable.</li>' +
+          '<li><strong>Color Emoji &amp; CJK rules</strong>: renders COLR v1 native shadings, COLR v0 vectors and CBDT/sbix bitmaps inside <code class="ic">/ActualText</code> spans; built-in CJK kinsoku punctuation, 1/4-em CJK/Latin spacing and widow/orphan control.</li>' +
+          '<li><strong>Zero libm, zero deps</strong>: CLI links only the OS C library (<code class="ic">libc.so.6</code> on Linux); prefers LXGW WenKai GB Screen or locks fonts completely via <code class="ic">--no-system-fonts</code>.</li>' +
+          '</ul>',
+        footnote_html: 'See <code class="ic">docs/ARCHITECTURE.md</code> and the authoring handbook <code class="ic">skills/acuens-press/SKILL.md</code>.'
+      },
+      {
+        title_html: 'Build, release &amp; verification',
+        body_html:
+          '<p class="p-body">Release CLIs and studios for Linux, macOS arm64 and Windows are compiled on GitHub Actions from tagged public source (<code class="ic">v1.1.3</code>) with GitHub SLSA build provenance attestations.</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-press-v1.1.3-linux-x86_64 --repo acuens/press\n./acuens-press-v1.1.3-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<h2 class="sec-h">Automated release gates</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li>CI runs independent PDF &amp; EPUB auditors, manuscript/CSS fuzzing, Linux ASan + UBSan, 100-page speed/RAM gates (&lt; 70 ms / &lt; 16 MiB), binary size limits and linkage allow-lists.</li>' +
+          '<li>Every release includes <code class="ic">SHA256SUMS.txt</code>, <code class="ic">acuens-release.json</code> and a tagged source tarball.</li>' +
+          '<li>MIT-licensed source — run <code class="ic">./build.sh</code> with GCC or Clang to reproduce all tests and audits.</li>' +
+          '</ul>',
+        footnote_html: 'Source code and v1.1.3 binaries are linked directly at github.com/acuens/press below.'
+      }
+    ]
+  }
+};
+const LANGS = Object.keys(DECK);
+
+function getInitState() {
+  const q = new URLSearchParams(location.search);
+  const qLang = q.get('lang');
+  const savedLang = localStorage.getItem('acuens_card_lang');
+  const navLang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  let lang = qLang || savedLang || navLang;
+  if (!DECK[lang]) lang = LANGS[0];
+
+  const qTheme = q.get('theme');
+  const savedTheme = localStorage.getItem('acuens_card_theme');
+  const theme = (qTheme === 'dark' || qTheme === 'light') ? qTheme : (savedTheme || 'light');
+
+  const n = DECK[lang].cards.length;
+  let card = parseInt(q.get('card') || '1', 10);
+  if (isNaN(card) || card < 1 || card > n) card = 1;
+  return { lang, theme, card };
+}
+
+const state = getInitState();
+
+function syncUrl() {
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set('lang', state.lang);
+    u.searchParams.set('theme', state.theme);
+    u.searchParams.set('card', String(state.card));
+    history.replaceState(null, '', u.toString());
+  } catch (_) {}
+}
+
+function render() {
+  const loc = DECK[state.lang];
+  const total = loc.cards.length;
+  if (state.card > total) state.card = total;
+  const c = loc.cards[state.card - 1];
+
+  document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.title = loc.page_title;
+
+  document.getElementById('btn-zh').classList.toggle('active', state.lang === 'zh');
+  document.getElementById('btn-en').classList.toggle('active', state.lang === 'en');
+  document.getElementById('btn-theme').textContent = state.theme === 'light'
+    ? (state.lang === 'zh' ? '深色' : 'Dark')
+    : (state.lang === 'zh' ? '浅色' : 'Light');
+
+  document.getElementById('hdr-left').textContent = loc.header_left;
+  document.getElementById('hdr-right').textContent =
+    String(state.card).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+  document.getElementById('card-title').innerHTML = c.title_html;
+  document.getElementById('card-flow').innerHTML = c.body_html;
+
+  const fnWrap = document.getElementById('foot-note-wrap');
+  if (c.footnote_html) {
+    fnWrap.style.display = '';
+    document.getElementById('card-footnote').innerHTML = c.footnote_html;
+  } else {
+    fnWrap.style.display = 'none';
+  }
+
+  document.getElementById('ftr-left').textContent = loc.footer_left;
+  document.getElementById('ftr-right').textContent = loc.footer_right;
+
+  const prevBtn = document.getElementById('btn-prev');
+  const nextBtn = document.getElementById('btn-next');
+  prevBtn.textContent = state.lang === 'zh' ? '← 上一页' : '← Prev';
+  nextBtn.textContent = state.lang === 'zh' ? '下一页 →' : 'Next →';
+  prevBtn.disabled = state.card <= 1;
+  nextBtn.disabled = state.card >= total;
+
+  const dots = document.getElementById('dots');
+  dots.innerHTML = '';
+  for (let i = 1; i <= total; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dot' + (i === state.card ? ' active' : '');
+    b.textContent = String(i).padStart(2, '0');
+    b.onclick = () => { state.card = i; render(); };
+    dots.appendChild(b);
+  }
+
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.textContent = state.lang === 'zh' ? '复制' : 'Copy';
+    btn.onclick = async () => {
+      const pre = btn.parentElement.querySelector('pre');
+      if (!pre) return;
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        btn.textContent = state.lang === 'zh' ? '已复制' : 'Copied';
+        setTimeout(() => { btn.textContent = state.lang === 'zh' ? '复制' : 'Copy'; }, 1400);
+      } catch (_) {}
+    };
+  });
+
+  localStorage.setItem('acuens_card_lang', state.lang);
+  localStorage.setItem('acuens_card_theme', state.theme);
+  syncUrl();
+}
+
+document.getElementById('btn-zh').onclick = () => { if (DECK.zh) { state.lang = 'zh'; render(); } };
+document.getElementById('btn-en').onclick = () => { if (DECK.en) { state.lang = 'en'; render(); } };
+document.getElementById('btn-theme').onclick = () => {
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
+  render();
+};
+document.getElementById('btn-prev').onclick = () => { if (state.card > 1) { state.card--; render(); } };
+document.getElementById('btn-next').onclick = () => {
+  const total = DECK[state.lang].cards.length;
+  if (state.card < total) { state.card++; render(); }
+};
+
+window.addEventListener('keydown', e => {
+  if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  const total = DECK[state.lang].cards.length;
+  if (e.key === 'ArrowLeft' && state.card > 1) { state.card--; render(); }
+  else if (e.key === 'ArrowRight' && state.card < total) { state.card++; render(); }
+});
+
+let touchX = null;
+const shell = document.getElementById('card-shell');
+shell.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+shell.addEventListener('touchend', e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  touchX = null;
+  const total = DECK[state.lang].cards.length;
+  if (dx < -45 && state.card < total) { state.card++; render(); }
+  else if (dx > 45 && state.card > 1) { state.card--; render(); }
+}, { passive: true });
+
+document.querySelectorAll('.home-link').forEach(a => {
+  if (location.protocol === 'file:' && a.getAttribute('href') === '../') {
+    a.setAttribute('href', '../index.html');
+  }
+});
+
+render();
+</script>
+</body>
+</html>

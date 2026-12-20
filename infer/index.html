@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="infer v1.0.0 — Pure-C99 zero-dependency local GGUF inference engine (~222–249 KB) for LLMs, embeddings, speech recognition and VAD on AVX2/NEON CPUs and Vulkan 1.1 GPUs.">
+<meta property="og:title" content="acuens/infer · v1.0.0">
+<meta property="og:description" content="infer v1.0.0 — Pure-C99 zero-dependency local GGUF inference engine (~222–249 KB) for LLMs, embeddings, speech recognition and VAD on AVX2/NEON CPUs and Vulkan 1.1 GPUs.">
+<link rel="canonical" href="https://acuens.dev/infer/">
+<title>acuens/infer · v1.0.0</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+  @font-face {
+    font-family: 'WenKaiLocal';
+    src: local('LXGW WenKai GB Screen'), local('霞鹜文楷 GB 屏幕阅读版'), url('../fonts/wenkai-screen.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'WenKaiMonoLocal';
+    src: local('LXGW WenKai Mono GB Screen'), local('霞鹜文楷等宽 GB 屏幕阅读版'), url('../fonts/wenkai-mono.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  :root, [data-theme="light"] {
+    --bg: #faf8f4;
+    --page-bg: #f1ede5;
+    --fg: #181715;
+    --fg-sub: #363430;
+    --fg-muted: #7e7970;
+    --line: #dcd6ca;
+    --line-soft: #e8e3d9;
+    --code-bg: #f2eee6;
+    --code-border: #dcd5c7;
+    --code-fg: #22211e;
+    --ic-bg: #efebe2;
+    --ic-border: #dfd9cc;
+    --ic-fg: #22201d;
+    --note-bg: #f3efe7;
+    --accent: #a84c12;
+    --em-bg: rgba(168, 76, 18, 0.10);
+    --ctrl-bg: #faf8f4;
+    --ctrl-hover: #efebe2;
+    --shadow: 0 10px 36px rgba(24, 23, 21, 0.07);
+  }
+  [data-theme="dark"] {
+    --bg: #111315;
+    --page-bg: #0b0d0e;
+    --fg: #f0eee8;
+    --fg-sub: #c5c3bb;
+    --fg-muted: #7b7a74;
+    --line: #282c32;
+    --line-soft: #1f2328;
+    --code-bg: #171a1e;
+    --code-border: #2a2f36;
+    --code-fg: #e0ddd5;
+    --ic-bg: #1d2126;
+    --ic-border: #2c323a;
+    --ic-fg: #eae7df;
+    --note-bg: #171a1e;
+    --accent: #d68a50;
+    --em-bg: rgba(214, 138, 80, 0.15);
+    --ctrl-bg: #171a1e;
+    --ctrl-hover: #22262c;
+    --shadow: 0 14px 44px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-synthesis: none; }
+  button, input, select, textarea { font-family: inherit; }
+  body {
+    min-height: 100dvh;
+    background: var(--page-bg);
+    color: var(--fg);
+    font-family: 'WenKaiLocal', 'LXGW WenKai Screen', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px 14px 28px;
+    gap: 14px;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+  .mono {
+    font-family: 'WenKaiMonoLocal', 'WenKaiLocal', 'LXGW WenKai Screen', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  .topbar {
+    width: 100%; max-width: 660px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .topbar-links {
+    display: flex; align-items: center; gap: 10px; font-size: 13.5px;
+  }
+  .topbar-links a {
+    color: var(--fg-muted); text-decoration: none; border-bottom: 1px solid transparent;
+    padding-bottom: 1px; transition: color 0.14s ease, border-color 0.14s ease;
+  }
+  .topbar-links a.home-link { color: var(--fg); }
+  .topbar-links .sep { color: var(--line); user-select: none; }
+  .topbar-links a:hover { color: var(--fg); border-color: var(--line); }
+
+  .controls { display: flex; align-items: center; gap: 8px; }
+  .seg {
+    display: inline-flex; background: var(--ctrl-bg);
+    border: 1px solid var(--line); border-radius: 7px; padding: 2px;
+  }
+  .seg button, .icon-btn {
+    border: 0; background: transparent; color: var(--fg-muted);
+    font-size: 12.5px; padding: 5px 10px; border-radius: 5px;
+    cursor: pointer; transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .seg button.active {
+    background: var(--ctrl-hover); color: var(--fg); font-weight: 700;
+  }
+  .icon-btn {
+    background: var(--ctrl-bg); border: 1px solid var(--line); border-radius: 7px;
+    padding: 6px 11px;
+  }
+  .icon-btn:hover, .seg button:hover { color: var(--fg); }
+
+  .card-shell {
+    width: 100%; max-width: 660px;
+    min-height: 780px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 36px 44px 30px;
+    display: flex; flex-direction: column;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .hdr {
+    flex: 0 0 auto; height: 30px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px; color: var(--fg-muted); letter-spacing: 0.2px;
+  }
+
+  .title-rail {
+    flex: 0 0 auto;
+    margin-top: 28px; margin-bottom: 22px; min-height: 40px;
+    display: flex; align-items: flex-start;
+  }
+  .card-title {
+    font-size: 28px; font-weight: 700; line-height: 1.26;
+    color: var(--fg); letter-spacing: -0.2px;
+  }
+
+  .flow {
+    flex: 0 0 auto;
+    display: flex; flex-direction: column; gap: 19px;
+  }
+  .flow a, .quiet-note a {
+    color: var(--accent); text-decoration: none;
+    border-bottom: 1px solid var(--accent); padding-bottom: 1px;
+  }
+
+  .sec-h {
+    font-size: 18px; font-weight: 700; color: var(--fg);
+    margin-top: 6px; padding-left: 11px;
+    border-left: 3px solid var(--accent); line-height: 1.35;
+  }
+  .flow > .sec-h:first-child { margin-top: 0; }
+
+  .p-lead { font-size: 18px; line-height: 1.66; color: var(--fg-sub); }
+  .p-body { font-size: 17px; line-height: 1.66; color: var(--fg-sub); }
+
+  strong { font-weight: 700; color: var(--fg); }
+  .em { background: var(--em-bg); color: var(--fg); padding: 1px 5px; border-radius: 4px; font-weight: 700; }
+  .ic {
+    font-family: 'WenKaiMonoLocal', 'WenKaiLocal', 'LXGW WenKai Screen', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 0.86em; background: var(--ic-bg); color: var(--ic-fg);
+    border: 1px solid var(--ic-border); padding: 1px 5px; border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .kv-tbl { width: 100%; border-collapse: collapse; margin-top: 2px; }
+  .kv-tbl td {
+    padding: 15px 2px; vertical-align: top;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 16.5px; line-height: 1.56;
+  }
+  .kv-tbl tr:first-child td { border-top: 1px solid var(--line); }
+  .kv-tbl tr:last-child td { border-bottom: 1px solid var(--line); }
+  .kv-k {
+    width: 145px; font-weight: 700; color: var(--fg);
+    padding-right: 16px !important; white-space: nowrap;
+  }
+  .kv-v { color: var(--fg-sub); }
+
+  .plain-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .plain-list li {
+    font-size: 16.5px; line-height: 1.6; color: var(--fg-sub);
+    padding-left: 22px; position: relative;
+  }
+  .plain-list li::before {
+    content: "—"; position: absolute; left: 0; top: 0; color: var(--fg-muted);
+  }
+
+  .code-wrap { position: relative; }
+  .code-blk {
+    background: var(--code-bg); border: 1px solid var(--code-border);
+    border-radius: 8px; padding: 16px 18px; padding-right: 68px;
+    font-size: 13.5px; line-height: 1.72; color: var(--code-fg);
+    overflow-x: auto; white-space: pre;
+  }
+  .copy-btn {
+    position: absolute; top: 10px; right: 10px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--fg-muted);
+    font-size: 11.5px; padding: 4px 9px; border-radius: 5px; cursor: pointer;
+  }
+  .copy-btn:hover { color: var(--fg); border-color: var(--fg-muted); }
+
+  .foot-note { margin-top: auto; padding-top: 20px; }
+  .quiet-note {
+    background: var(--note-bg); border-left: 3px solid var(--accent);
+    padding: 13px 16px; border-radius: 0 6px 6px 0;
+    font-size: 15px; line-height: 1.54; color: var(--fg-sub);
+  }
+
+  .ftr {
+    flex: 0 0 auto; margin-top: 18px; padding-top: 14px;
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12.5px; color: var(--fg-muted);
+  }
+  .ftr a { color: var(--fg-muted); text-decoration: none; }
+  .ftr a:hover { color: var(--fg); }
+
+  .nav-bar {
+    width: 100%; max-width: 660px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .nav-btn {
+    border: 1px solid var(--line); background: var(--ctrl-bg); color: var(--fg-sub);
+    font-size: 13.5px; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--ctrl-hover); color: var(--fg); }
+  .nav-btn:disabled { opacity: 0.35; cursor: default; }
+
+  .dots { display: flex; gap: 8px; align-items: center; }
+  .dot {
+    border: 1px solid var(--line); background: var(--ctrl-bg); color: var(--fg-muted);
+    width: 30px; height: 30px; border-radius: 6px; font-size: 12px; cursor: pointer;
+  }
+  .dot.active { border-color: var(--accent); color: var(--fg); font-weight: 700; }
+
+  @media (max-width: 580px) {
+    body { padding: 12px 10px 22px; }
+    .card-shell { padding: 24px 20px 20px; min-height: 76dvh; border-radius: 10px; }
+    .card-title { font-size: 22px; }
+    .p-lead { font-size: 16px; }
+    .p-body, .plain-list li, .kv-tbl td { font-size: 15px; }
+    .kv-k { width: 112px; padding-right: 10px !important; }
+    .code-blk { font-size: 12px; padding: 13px 14px; }
+    .quiet-note { font-size: 13.5px; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-links">
+      <a class="home-link" href="../">← Acuens</a><span class="sep">·</span>
+      <a href="https://github.com/acuens/infer" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/acuens/infer/releases/tag/v1.0.0" target="_blank" rel="noopener">Releases</a>
+      <a href="https://huggingface.co/collections/acuens/acuens-infer-v10-verified-local-gguf-models-6b26d07ea20210a27c78a5bd" target="_blank" rel="noopener">Models</a>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" id="btn-zh">中文</button>
+        <button type="button" id="btn-en">EN</button>
+      </div>
+      <button type="button" class="icon-btn" id="btn-theme" aria-label="Toggle theme">深色</button>
+    </div>
+  </div>
+
+  <article class="card-shell" id="card-shell">
+    <header class="hdr">
+      <span id="hdr-left"></span>
+      <span class="tnum" id="hdr-right"></span>
+    </header>
+    <div class="title-rail"><h1 class="card-title" id="card-title"></h1></div>
+    <main class="flow" id="card-flow"></main>
+    <div class="foot-note" id="foot-note-wrap">
+      <div class="quiet-note" id="card-footnote"></div>
+    </div>
+    <footer class="ftr">
+      <span id="ftr-left"></span>
+      <a id="ftr-right" href="https://github.com/acuens/infer" target="_blank" rel="noopener"></a>
+    </footer>
+  </article>
+
+  <nav class="nav-bar" aria-label="Card navigation">
+    <button type="button" class="nav-btn" id="btn-prev">←</button>
+    <div class="dots tnum" id="dots"></div>
+    <button type="button" class="nav-btn" id="btn-next">→</button>
+  </nav>
+
+<script>
+const DECK = {
+  zh: {
+    header_left: 'acuens/infer · v1.0.0',
+    footer_left: 'acuens · MIT',
+    footer_right: 'github.com/acuens/infer',
+    page_title: 'acuens/infer v1.0.0 — 纯 C99 零依赖本地 GGUF 推理引擎',
+    cards: [
+      {
+        title_html: 'infer：纯 C99 零依赖本地 GGUF 推理内核',
+        body_html:
+          '<p class="p-lead">零 BLAS、零 CUDA、零 Vulkan SDK、零着色器编译器、零 Python，连 <code class="ic">libm</code> 都不用。单文件命令行与静态库在 CPU（AVX2/NEON）或任意 Vulkan 1.1 GPU 上运行本地大模型、嵌入与语音识别。</p>\n' +
+          '<table class="kv-tbl"><tbody>' +
+          '<tr><td class="kv-k">程序大小</td><td class="kv-v">Linux 227,544 字节（~222 KB）、Windows 229,888 字节（~225 KB）、macOS arm64 254,656 字节（~249 KB）</td></tr>' +
+          '<tr><td class="kv-k">三大架构族</td><td class="kv-v">Transformer 解码器（Llama / Mistral / Qwen2 / Qwen3）、语音 Conformer/AED（Whisper / Cohere Transcribe 2.0 / FireRedASR2）、DFSMN VAD + 声明式 <code class="ic">acuens.graph_ir</code></td></tr>' +
+          '<tr><td class="kv-k">九种权重格式</td><td class="kv-v"><code class="ic">F32</code>、<code class="ic">F16</code>、<code class="ic">BF16</code>、<code class="ic">Q8_0</code>、<code class="ic">Q4_0</code>、<code class="ic">Q5_0</code>、<code class="ic">Q4_K</code>、<code class="ic">Q5_K</code>、<code class="ic">Q6_K</code>，原样加载市面 Q4_K_M / Q5_K_M 混量化文件</td></tr>' +
+          '<tr><td class="kv-k">零堆分配</td><td class="kv-v"><code class="ic">ainfer_ctx_new()</code> 一次性划定显存/内存 Slab；文本生成与语音转写过程 0 次堆分配，0 网络连接</td></tr>' +
+          '<tr><td class="kv-k">官方模型合集</td><td class="kv-v"><a href="https://huggingface.co/collections/acuens/acuens-infer-v10-verified-local-gguf-models-6b26d07ea20210a27c78a5bd" target="_blank" rel="noopener">Hugging Face 9 枚实测 GGUF 模型合集</a>（LLM / ASR / VAD / 嵌入开箱即跑）</td></tr>' +
+          '</tbody></table>',
+        footnote_html: '独立零拷贝 GGUF 读取器（<code class="ic">ainfer_gguf.h</code>）与统一会话接口（<code class="ic">acuens_infer.h</code>）均可直接嵌入 C 项目。'
+      },
+      {
+        title_html: '怎么用与音视频配合',
+        body_html:
+          '<div class="code-wrap"><pre class="code-blk mono">acuens-infer devices\nacuens-infer inspect qwen3-4b-q4_k_m.gguf\nacuens-infer run model.gguf -p "写一首关于雨的俳句" --max-tokens 64\nacuens-infer embed model.gguf -p "一句话" --json\nacuens-infer vad vad.gguf meeting.wav --json\nacuens-infer transcribe asr.gguf meeting.wav --vad vad.gguf --timestamps --json</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<h2 class="sec-h">开箱细节与生态联动</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>任意视频/音频转写</strong>：内置 WAV 读取与 16 kHz 重采样 / Mel 前端；处理 MP4 / MKV / MP3 / AAC 时可直接搭配 <a href="../demux/">acuens/demux</a> 零中间文件直喂 16 kHz float PCM。</li>' +
+          '<li><strong>长音频与词级时间戳</strong>：自动按 DFSMN 停顿切分长录音，支持贪心/束搜索解码与 CTC 强制对齐词级时间戳；流式 UTF-8 输出绝不截断多字节字符。</li>' +
+          '<li><strong>结构化输出</strong>：除 <code class="ic">--help</code> / <code class="ic">--version</code> 外全部支持 <code class="ic">--json</code>（<code class="ic">acuens-infer/1</code>），可通过 <code class="ic">--backend auto|cpu|vulkan|scalar</code> 切换后端。</li>' +
+          '</ul>',
+        footnote_html: '已验证的 9 枚开箱模型见顶部 Models 链接或 Hugging Face <code class="ic">acuens</code> 组织主页。'
+      },
+      {
+        title_html: 'SIMD / Vulkan 内核与实测速度',
+        body_html:
+          '<p class="p-body">Windows 11（i5-12600KF 6 P 核 + RTX 3090 Ti，空闲冷启）实测市面原版 Q4_K_M / F16 GGUF：</p>\n' +
+          '<table class="kv-tbl"><tbody>' +
+          '<tr><td class="kv-k">Qwen3-4B Q4_K_M</td><td class="kv-v">Vulkan 预填充 <strong>725 tok/s</strong>、生成 <strong>88 tok/s</strong>；CPU AVX2 6 核 59 / 8.6 tok/s</td></tr>' +
+          '<tr><td class="kv-k">MiniCPM5-2B Q4_K_M</td><td class="kv-v">Vulkan 预填充 <strong>1,004 tok/s</strong>、生成 <strong>110 tok/s</strong>；CPU AVX2 6 核 107 / 15 tok/s</td></tr>' +
+          '<tr><td class="kv-k">Whisper large-v3-turbo</td><td class="kv-v">30 秒语音 Vulkan 编码 <strong>434 ms</strong>（含解码 <strong>RTFx 49</strong>）；316 秒多语种音频 6.2 秒完结</td></tr>' +
+          '</tbody></table>\n' +
+          '<h2 class="sec-h">零 SDK 异构计算与数值对拍</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>运行时硬加速</strong>：CPU 自动调度 AVX2/FMA/F16C 或 ARM64 NEON 寄存器分块 GEMM；GPU 运行时软加载 Vulkan 1.1 并直发手写 SPIR-V 分块 GEMM 与注意力着色器。</li>' +
+          '<li><strong>独立 FP64 对拍</strong>：全部九种量化与三大架构相对独立 Python FP64 参考误差 &lt; <code class="ic">1e-6</code>（余弦 1.000000000），CPU/Vulkan 相对标量 &lt; <code class="ic">1e-5</code>。</li>' +
+          '</ul>',
+        footnote_html: '详细内核架构与语音元数据规范见仓库 <code class="ic">docs/ARCHITECTURE.md</code>。'
+      },
+      {
+        title_html: '构建、发版与校验',
+        body_html:
+          '<p class="p-body">Windows、Linux 与 macOS arm64 正式版均由 GitHub Actions 从 <code class="ic">v1.0.0</code> 公开标签直接编译（含真实 Apple Silicon NEON 实测），同一次运行签发 GitHub SLSA 构建溯源证明。</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-infer-v1.0.0-linux-x86_64 --repo acuens/infer\n./acuens-infer-v1.0.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<h2 class="sec-h">自动审计门禁</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li>CI 自动跑 20,000 次 GGUF 变异 + 2,000 次 WAV 模糊测试、FP64 数值对拍、Linux ASan + UBSan、0 堆分配验证、单文件体积与 <code class="ic">libc.so.6</code> 独占检查。</li>' +
+          '<li>GCC 与 Clang 构建在 <code class="ic">--seed 42 --backend scalar</code> 下输出逐字节一致的 JSON。</li>' +
+          '<li>每次发版附带 <code class="ic">SHA256SUMS.txt</code>、<code class="ic">acuens-release.json</code> 与源码归档。</li>' +
+          '</ul>',
+        footnote_html: '源码仓库与 v1.0.0 三端程序请点击下方 github.com/acuens/infer 或顶部 Releases 获取。'
+      }
+    ]
+  },
+  en: {
+    header_left: 'acuens/infer · v1.0.0',
+    footer_left: 'acuens · MIT',
+    footer_right: 'github.com/acuens/infer',
+    page_title: 'acuens/infer v1.0.0 — Pure-C99 zero-dependency GGUF inference',
+    cards: [
+      {
+        title_html: 'infer: Zero-dep pure-C99 GGUF inference',
+        body_html:
+          '<p class="p-lead">No BLAS, no CUDA, no Vulkan SDK, no shader compiler, no Python — not even <code class="ic">libm</code>. One CLI and static library run local LLMs, embeddings, speech recognition and VAD on AVX2/NEON CPUs or any Vulkan 1.1 GPU.</p>\n' +
+          '<table class="kv-tbl"><tbody>' +
+          '<tr><td class="kv-k">Binary size</td><td class="kv-v">227,544 bytes (~222 KB) on Linux, 229,888 bytes (~225 KB) on Windows, 254,656 bytes (~249 KB) on macOS arm64</td></tr>' +
+          '<tr><td class="kv-k">Three families</td><td class="kv-v">Transformer decoders (Llama / Mistral / Qwen2 / Qwen3), speech Conformer/AED (Whisper / Cohere Transcribe 2.0 / FireRedASR2), DFSMN VAD + declarative <code class="ic">acuens.graph_ir</code></td></tr>' +
+          '<tr><td class="kv-k">Nine quant types</td><td class="kv-v"><code class="ic">F32</code>, <code class="ic">F16</code>, <code class="ic">BF16</code>, <code class="ic">Q8_0</code>, <code class="ic">Q4_0</code>, <code class="ic">Q5_0</code>, <code class="ic">Q4_K</code>, <code class="ic">Q5_K</code>, <code class="ic">Q6_K</code> — loads published mixed Q4_K_M / Q5_K_M files as-is</td></tr>' +
+          '<tr><td class="kv-k">Zero hot mallocs</td><td class="kv-v">One arena allocated up front by <code class="ic">ainfer_ctx_new()</code>; proven 0 heap allocations while generating or transcribing, 0 sockets</td></tr>' +
+          '<tr><td class="kv-k">Model collection</td><td class="kv-v"><a href="https://huggingface.co/collections/acuens/acuens-infer-v10-verified-local-gguf-models-6b26d07ea20210a27c78a5bd" target="_blank" rel="noopener">9 verified GGUF models on Hugging Face</a> (LLM / ASR / VAD / embeddings ready to run)</td></tr>' +
+          '</tbody></table>',
+        footnote_html: 'Ships with a standalone mmap GGUF reader (<code class="ic">ainfer_gguf.h</code>) and one-header C API (<code class="ic">acuens_infer.h</code>).'
+      },
+      {
+        title_html: 'Quick start &amp; media pipeline',
+        body_html:
+          '<div class="code-wrap"><pre class="code-blk mono">acuens-infer devices\nacuens-infer inspect qwen3-4b-q4_k_m.gguf\nacuens-infer run model.gguf -p "Write a haiku about rain" --max-tokens 64\nacuens-infer embed model.gguf -p "a sentence" --json\nacuens-infer vad vad.gguf meeting.wav --json\nacuens-infer transcribe asr.gguf meeting.wav --vad vad.gguf --timestamps --json</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<h2 class="sec-h">End-to-end local workflows</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>Transcribe any container</strong>: reads WAV natively with built-in 16 kHz resampling &amp; log-Mel front-ends; pair with <a href="../demux/">acuens/demux</a> to feed 16 kHz float PCM from MP4 / MKV / MP3 / AAC with zero temp files.</li>' +
+          '<li><strong>Long audio &amp; word timing</strong>: splits long recordings at DFSMN pauses, supports greedy/beam decoding and CTC word timestamps; streamed tokens never split a UTF-8 sequence.</li>' +
+          '<li><strong>Structured JSON</strong>: every command supports <code class="ic">--json</code> (<code class="ic">acuens-infer/1</code>) and <code class="ic">--backend auto|cpu|vulkan|scalar</code>.</li>' +
+          '</ul>',
+        footnote_html: 'Grab ready-to-run GGUF weights from the Hugging Face collection linked in the top bar.'
+      },
+      {
+        title_html: 'SIMD / Vulkan kernels &amp; measured speed',
+        body_html:
+          '<p class="p-body">Measured on Windows 11 (i5-12600KF 6 P-cores, RTX 3090 Ti, cold GPU start) with published Q4_K_M / F16 GGUF files:</p>\n' +
+          '<table class="kv-tbl"><tbody>' +
+          '<tr><td class="kv-k">Qwen3-4B Q4_K_M</td><td class="kv-v">Vulkan prefill <strong>725 tok/s</strong>, decode <strong>88 tok/s</strong>; CPU AVX2 (6T) 59 / 8.6 tok/s</td></tr>' +
+          '<tr><td class="kv-k">MiniCPM5-2B Q4_K_M</td><td class="kv-v">Vulkan prefill <strong>1,004 tok/s</strong>, decode <strong>110 tok/s</strong>; CPU AVX2 (6T) 107 / 15 tok/s</td></tr>' +
+          '<tr><td class="kv-k">Whisper large-v3-turbo</td><td class="kv-v">30 s speech encoder <strong>434 ms</strong> on GPU (<strong>RTFx 49</strong> incl. decode); 316 s multilingual audio in 6.2 s</td></tr>' +
+          '</tbody></table>\n' +
+          '<h2 class="sec-h">Zero-SDK compute &amp; parity</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>Runtime dispatch</strong>: register-blocked AVX2/FMA/F16C or ARM64 NEON GEMM on CPU; runtime-loaded Vulkan 1.1 with hand-written SPIR-V 64×128 tiled GEMM &amp; tiled attention shaders on GPU.</li>' +
+          '<li><strong>FP64 parity audit</strong>: all 9 weight types and 3 architectures match an independent FP64 Python reference within <code class="ic">1e-6</code> (cosine 1.000000000); CPU/Vulkan match scalar within <code class="ic">1e-5</code>.</li>' +
+          '</ul>',
+        footnote_html: 'See <code class="ic">docs/ARCHITECTURE.md</code> for kernel internals and speech metadata keys.'
+      },
+      {
+        title_html: 'Build, release &amp; verification',
+        body_html:
+          '<p class="p-body">Release binaries for Linux, macOS arm64 and Windows are compiled on GitHub Actions from tagged public source (<code class="ic">v1.0.0</code>, including real Apple Silicon NEON runs) with GitHub SLSA build provenance attestations.</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-infer-v1.0.0-linux-x86_64 --repo acuens/infer\n./acuens-infer-v1.0.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<h2 class="sec-h">Automated release gates</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li>CI runs 20,000 GGUF + 2,000 WAV fuzz vectors, FP64 parity audits, Linux ASan + UBSan, zero-malloc checks, binary size caps and <code class="ic">libc.so.6</code>-only linkage verification.</li>' +
+          '<li>GCC and Clang produce byte-identical <code class="ic">--json</code> output under <code class="ic">--seed 42 --backend scalar</code>.</li>' +
+          '<li>Every release includes <code class="ic">SHA256SUMS.txt</code>, <code class="ic">acuens-release.json</code> and a tagged source tarball.</li>' +
+          '</ul>',
+        footnote_html: 'Source code and v1.0.0 binaries are linked directly at github.com/acuens/infer below.'
+      }
+    ]
+  }
+};
+const LANGS = Object.keys(DECK);
+
+function getInitState() {
+  const q = new URLSearchParams(location.search);
+  const qLang = q.get('lang');
+  const savedLang = localStorage.getItem('acuens_card_lang');
+  const navLang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  let lang = qLang || savedLang || navLang;
+  if (!DECK[lang]) lang = LANGS[0];
+
+  const qTheme = q.get('theme');
+  const savedTheme = localStorage.getItem('acuens_card_theme');
+  const theme = (qTheme === 'dark' || qTheme === 'light') ? qTheme : (savedTheme || 'light');
+
+  const n = DECK[lang].cards.length;
+  let card = parseInt(q.get('card') || '1', 10);
+  if (isNaN(card) || card < 1 || card > n) card = 1;
+  return { lang, theme, card };
+}
+
+const state = getInitState();
+
+function syncUrl() {
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set('lang', state.lang);
+    u.searchParams.set('theme', state.theme);
+    u.searchParams.set('card', String(state.card));
+    history.replaceState(null, '', u.toString());
+  } catch (_) {}
+}
+
+function render() {
+  const loc = DECK[state.lang];
+  const total = loc.cards.length;
+  if (state.card > total) state.card = total;
+  const c = loc.cards[state.card - 1];
+
+  document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.title = loc.page_title;
+
+  document.getElementById('btn-zh').classList.toggle('active', state.lang === 'zh');
+  document.getElementById('btn-en').classList.toggle('active', state.lang === 'en');
+  document.getElementById('btn-theme').textContent = state.theme === 'light'
+    ? (state.lang === 'zh' ? '深色' : 'Dark')
+    : (state.lang === 'zh' ? '浅色' : 'Light');
+
+  document.getElementById('hdr-left').textContent = loc.header_left;
+  document.getElementById('hdr-right').textContent =
+    String(state.card).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+  document.getElementById('card-title').innerHTML = c.title_html;
+  document.getElementById('card-flow').innerHTML = c.body_html;
+
+  const fnWrap = document.getElementById('foot-note-wrap');
+  if (c.footnote_html) {
+    fnWrap.style.display = '';
+    document.getElementById('card-footnote').innerHTML = c.footnote_html;
+  } else {
+    fnWrap.style.display = 'none';
+  }
+
+  document.getElementById('ftr-left').textContent = loc.footer_left;
+  document.getElementById('ftr-right').textContent = loc.footer_right;
+
+  const prevBtn = document.getElementById('btn-prev');
+  const nextBtn = document.getElementById('btn-next');
+  prevBtn.textContent = state.lang === 'zh' ? '← 上一页' : '← Prev';
+  nextBtn.textContent = state.lang === 'zh' ? '下一页 →' : 'Next →';
+  prevBtn.disabled = state.card <= 1;
+  nextBtn.disabled = state.card >= total;
+
+  const dots = document.getElementById('dots');
+  dots.innerHTML = '';
+  for (let i = 1; i <= total; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dot' + (i === state.card ? ' active' : '');
+    b.textContent = String(i).padStart(2, '0');
+    b.onclick = () => { state.card = i; render(); };
+    dots.appendChild(b);
+  }
+
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.textContent = state.lang === 'zh' ? '复制' : 'Copy';
+    btn.onclick = async () => {
+      const pre = btn.parentElement.querySelector('pre');
+      if (!pre) return;
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        btn.textContent = state.lang === 'zh' ? '已复制' : 'Copied';
+        setTimeout(() => { btn.textContent = state.lang === 'zh' ? '复制' : 'Copy'; }, 1400);
+      } catch (_) {}
+    };
+  });
+
+  localStorage.setItem('acuens_card_lang', state.lang);
+  localStorage.setItem('acuens_card_theme', state.theme);
+  syncUrl();
+}
+
+document.getElementById('btn-zh').onclick = () => { if (DECK.zh) { state.lang = 'zh'; render(); } };
+document.getElementById('btn-en').onclick = () => { if (DECK.en) { state.lang = 'en'; render(); } };
+document.getElementById('btn-theme').onclick = () => {
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
+  render();
+};
+document.getElementById('btn-prev').onclick = () => { if (state.card > 1) { state.card--; render(); } };
+document.getElementById('btn-next').onclick = () => {
+  const total = DECK[state.lang].cards.length;
+  if (state.card < total) { state.card++; render(); }
+};
+
+window.addEventListener('keydown', e => {
+  if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  const total = DECK[state.lang].cards.length;
+  if (e.key === 'ArrowLeft' && state.card > 1) { state.card--; render(); }
+  else if (e.key === 'ArrowRight' && state.card < total) { state.card++; render(); }
+});
+
+let touchX = null;
+const shell = document.getElementById('card-shell');
+shell.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+shell.addEventListener('touchend', e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  touchX = null;
+  const total = DECK[state.lang].cards.length;
+  if (dx < -45 && state.card < total) { state.card++; render(); }
+  else if (dx > 45 && state.card > 1) { state.card--; render(); }
+}, { passive: true });
+
+document.querySelectorAll('.home-link').forEach(a => {
+  if (location.protocol === 'file:' && a.getAttribute('href') === '../') {
+    a.setAttribute('href', '../index.html');
+  }
+});
+
+render();
+</script>
+</body>
+</html>

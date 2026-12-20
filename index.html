@@ -212,7 +212,7 @@
     flex-wrap: wrap; gap: 10px;
     font-size: 13px; color: var(--fg-muted);
   }
-  .ftr-links { display: flex; align-items: center; gap: 14px; }
+  .ftr-links { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
   .ftr a { color: var(--fg-muted); text-decoration: none; }
   .ftr a:hover { color: var(--fg); }
 
@@ -223,7 +223,7 @@
     .tagline { font-size: 16.5px; }
     .intro, .proj-desc, .plain-list li { font-size: 15px; }
     .proj-list { display: flex; flex-direction: column; gap: 16px; }
-  .proj-item { padding: 18px 16px; }
+    .proj-item { padding: 18px 16px; }
   }
 </style>
 </head>
@@ -332,6 +332,102 @@
             <a id="ui-source-link" href="https://github.com/acuens/ui" target="_blank" rel="noopener"></a>
           </div>
         </article>
+        <article class="proj-item">
+          <div class="proj-head">
+            <a class="proj-name" id="synth-title-link" href="./synth/">synth</a>
+            <div class="proj-meta tnum">
+              <span class="pill">v1.0.0</span>
+              <span>Linux / macOS / Windows</span>
+              <span>·</span>
+              <span>C99</span>
+              <span>·</span>
+              <span>MIT</span>
+            </div>
+          </div>
+          <p class="proj-desc" id="synth-desc"></p>
+          <div class="proj-actions">
+            <a class="primary" id="synth-notes-link" href="./synth/"></a>
+            <a id="synth-release-link" href="https://github.com/acuens/synth/releases/tag/v1.0.0" target="_blank" rel="noopener"></a>
+            <a id="synth-source-link" href="https://github.com/acuens/synth" target="_blank" rel="noopener"></a>
+          </div>
+        </article>
+        <article class="proj-item">
+          <div class="proj-head">
+            <a class="proj-name" id="sys-title-link" href="./sys/">sys</a>
+            <div class="proj-meta tnum">
+              <span class="pill">v1.0.0</span>
+              <span>Linux / macOS / Windows</span>
+              <span>·</span>
+              <span>C99</span>
+              <span>·</span>
+              <span>MIT</span>
+            </div>
+          </div>
+          <p class="proj-desc" id="sys-desc"></p>
+          <div class="proj-actions">
+            <a class="primary" id="sys-notes-link" href="./sys/"></a>
+            <a id="sys-release-link" href="https://github.com/acuens/sys/releases/tag/v1.0.0" target="_blank" rel="noopener"></a>
+            <a id="sys-source-link" href="https://github.com/acuens/sys" target="_blank" rel="noopener"></a>
+          </div>
+        </article>
+        <article class="proj-item">
+          <div class="proj-head">
+            <a class="proj-name" id="press-title-link" href="./press/">press</a>
+            <div class="proj-meta tnum">
+              <span class="pill">v1.1.3</span>
+              <span>Linux / macOS / Windows</span>
+              <span>·</span>
+              <span>C99</span>
+              <span>·</span>
+              <span>MIT</span>
+            </div>
+          </div>
+          <p class="proj-desc" id="press-desc"></p>
+          <div class="proj-actions">
+            <a class="primary" id="press-notes-link" href="./press/"></a>
+            <a id="press-release-link" href="https://github.com/acuens/press/releases/tag/v1.1.3" target="_blank" rel="noopener"></a>
+            <a id="press-source-link" href="https://github.com/acuens/press" target="_blank" rel="noopener"></a>
+          </div>
+        </article>
+        <article class="proj-item">
+          <div class="proj-head">
+            <a class="proj-name" id="infer-title-link" href="./infer/">infer</a>
+            <div class="proj-meta tnum">
+              <span class="pill">v1.0.0</span>
+              <span>Linux / macOS / Windows</span>
+              <span>·</span>
+              <span>C99</span>
+              <span>·</span>
+              <span>MIT</span>
+            </div>
+          </div>
+          <p class="proj-desc" id="infer-desc"></p>
+          <div class="proj-actions">
+            <a class="primary" id="infer-notes-link" href="./infer/"></a>
+            <a id="infer-release-link" href="https://github.com/acuens/infer/releases/tag/v1.0.0" target="_blank" rel="noopener"></a>
+            <a id="infer-models-link" href="https://huggingface.co/collections/acuens/acuens-infer-v10-verified-local-gguf-models-6b26d07ea20210a27c78a5bd" target="_blank" rel="noopener"></a>
+            <a id="infer-source-link" href="https://github.com/acuens/infer" target="_blank" rel="noopener"></a>
+          </div>
+        </article>
+        <article class="proj-item">
+          <div class="proj-head">
+            <a class="proj-name" id="demux-title-link" href="./demux/">demux</a>
+            <div class="proj-meta tnum">
+              <span class="pill">v1.0.0</span>
+              <span>Linux / macOS / Windows</span>
+              <span>·</span>
+              <span>C99</span>
+              <span>·</span>
+              <span>MIT</span>
+            </div>
+          </div>
+          <p class="proj-desc" id="demux-desc"></p>
+          <div class="proj-actions">
+            <a class="primary" id="demux-notes-link" href="./demux/"></a>
+            <a id="demux-release-link" href="https://github.com/acuens/demux/releases/tag/v1.0.0" target="_blank" rel="noopener"></a>
+            <a id="demux-source-link" href="https://github.com/acuens/demux" target="_blank" rel="noopener"></a>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -344,6 +440,7 @@
       <span>acuens.dev</span>
       <div class="ftr-links">
         <a href="https://github.com/acuens" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://huggingface.co/acuens" target="_blank" rel="noopener">Hugging Face</a>
         <a href="https://x.com/rootdrift" target="_blank" rel="noopener">X (@rootdrift)</a>
         <a href="./llms.txt">llms.txt</a>
       </div>
@@ -373,6 +470,27 @@ const COPY = {
     uiNotes: '产品说明与截图 →',
     uiRelease: '下载 v1.0.0',
     uiSource: 'GitHub 源码',
+    synthDesc: '纯 C99 零依赖程序化配乐、交互音效与广播级母带引擎（CLI 约 158–167 KB，60 FPS 调音台约 319–368 KB，内嵌音效库 < 8 KB）。内置 Radix-2 FFT 卷积混响、BS.1770 响度母带与 0 样本延迟卡点，跨编译器逐字节一致。',
+    synthNotes: '产品说明与用法 →',
+    synthRelease: '下载 v1.0.0',
+    synthSource: 'GitHub 源码',
+    sysDesc: '纯 C99 零依赖硬件探针、实时遥测与本地 AI GGUF 适配评估引擎（三端单文件 CLI 约 100–138 KB + 单头文件静态库）。毫秒内仅读文件头判定全 GPU / 混合分层 / 纯 CPU 运行方案，默认隐私脱敏。',
+    sysNotes: '产品说明与用法 →',
+    sysRelease: '下载 v1.0.0',
+    sysSource: 'GitHub 源码',
+    pressDesc: '纯 C99 零依赖矢量出版引擎（CLI 约 387–407 KB，60 FPS 预览台约 455–476 KB，连 libm 都不用）。将 Markdown+、W3C 打印样式表、TeX 公式、图表与 SVG 毫秒级直出真矢量 PDF 1.7 与可重排 EPUB 3.3。',
+    pressNotes: '产品说明与用法 →',
+    pressRelease: '下载 v1.1.3',
+    pressSource: 'GitHub 源码',
+    inferDesc: '纯 C99 零依赖本地 GGUF 推理引擎（三端单文件约 222–249 KB + 静态库）。单核覆盖大语言模型、向量嵌入、语音转写（Whisper / Cohere / FireRed）与 VAD，支持 AVX2/NEON 多线程与 Vulkan 1.1 计算着色器，推理期 0 堆分配。',
+    inferNotes: '产品说明与用法 →',
+    inferRelease: '下载 v1.0.0',
+    inferModels: '9 枚官方验证 GGUF 模型',
+    inferSource: 'GitHub 源码',
+    demuxDesc: '纯 C99 零依赖音视频分离、音频解码与内封软字幕直抽引擎（三端约 158–182 KB + 静态库）。零视频帧读取，支持 MP4/MKV/WebM/WAV/FLAC/MP3/AAC-LC 与 SRT/ASS/WebVTT/tx3g，内置 Kaiser 窗 sinc 重采样直出 16 kHz PCM 喂给 infer。',
+    demuxNotes: '产品说明与用法 →',
+    demuxRelease: '下载 v1.0.0',
+    demuxSource: 'GitHub 源码',
     hPrinciples: '构建与发布方式',
     principles: [
       '尽量零第三方依赖，优先直接调用系统原生接口，保持安装包极小且易于审计。',
@@ -403,6 +521,27 @@ const COPY = {
     uiNotes: 'Notes & screenshots →',
     uiRelease: 'Release v1.0.0',
     uiSource: 'Source on GitHub',
+    synthDesc: 'Zero-dependency pure-C99 procedural music, SFX & broadcast mastering engine (~158–167 KB CLI, ~319–368 KB 60 FPS studio, <8 KB embeddable SFX). Radix-2 FFT convolution reverb, ITU-R BS.1770 loudness, 0-sample sync lag, bit-exact across compilers.',
+    synthNotes: 'Notes & usage →',
+    synthRelease: 'Release v1.0.0',
+    synthSource: 'Source on GitHub',
+    sysDesc: 'Zero-dependency pure-C99 hardware probe, live telemetry & local-AI GGUF fit engine (~100–138 KB CLI + single-header C library). Streams GGUF headers in under a millisecond to emit FULL_GPU / HYBRID / CPU_ONLY verdicts; private by default.',
+    sysNotes: 'Notes & usage →',
+    sysRelease: 'Release v1.0.0',
+    sysSource: 'Source on GitHub',
+    pressDesc: 'Zero-dependency pure-C99 vector publishing engine (~387–407 KB CLI, ~455–476 KB 60 FPS studio, not even libm). Compiles Markdown+, W3C Print CSS, TeX math, charts & SVG into true vector PDF 1.7 and reflowable EPUB 3.3 in milliseconds.',
+    pressNotes: 'Notes & usage →',
+    pressRelease: 'Release v1.1.3',
+    pressSource: 'Source on GitHub',
+    inferDesc: 'Zero-dependency pure-C99 local GGUF inference engine (~222–249 KB CLI + static library). Runs LLMs, embeddings, speech recognition (Whisper / Cohere / FireRed) & VAD on AVX2/NEON CPUs and Vulkan 1.1 GPUs with zero hot-path allocations.',
+    inferNotes: 'Notes & usage →',
+    inferRelease: 'Release v1.0.0',
+    inferModels: '9 verified GGUF models',
+    inferSource: 'Source on GitHub',
+    demuxDesc: 'Zero-dependency pure-C99 audio & subtitle demuxer/decoder (~158–182 KB CLI + static library). Reads 0 bytes of video frames across MP4/MKV/WebM/WAV/FLAC/MP3/AAC-LC and SRT/ASS/WebVTT/tx3g, with Kaiser-sinc 16 kHz PCM output straight to infer.',
+    demuxNotes: 'Notes & usage →',
+    demuxRelease: 'Release v1.0.0',
+    demuxSource: 'Source on GitHub',
     hPrinciples: 'How releases are built',
     principles: [
       'Minimal dependencies; rely directly on native system libraries so binaries stay small and auditable.',
@@ -428,18 +567,21 @@ function getInitState() {
 }
 
 const state = getInitState();
-const otpHref = location.protocol === 'file:' ? './otp/index.html' : './otp/';
-document.getElementById('otp-title-link').setAttribute('href', otpHref);
-document.getElementById('otp-notes-link').setAttribute('href', otpHref);
-const entHref = location.protocol === 'file:' ? './entropy/index.html' : './entropy/';
-document.getElementById('ent-title-link').setAttribute('href', entHref);
-document.getElementById('ent-open-link').setAttribute('href', entHref);
-const beamHref = location.protocol === 'file:' ? './beam/index.html' : './beam/';
-document.getElementById('beam-title-link').setAttribute('href', beamHref);
-document.getElementById('beam-notes-link').setAttribute('href', beamHref);
-const uiHref = location.protocol === 'file:' ? './ui/index.html' : './ui/';
-document.getElementById('ui-title-link').setAttribute('href', uiHref);
-document.getElementById('ui-notes-link').setAttribute('href', uiHref);
+[
+  ['otp', 'otp', 'otp-notes-link'],
+  ['ent', 'entropy', 'ent-open-link'],
+  ['beam', 'beam', 'beam-notes-link'],
+  ['ui', 'ui', 'ui-notes-link'],
+  ['synth', 'synth', 'synth-notes-link'],
+  ['sys', 'sys', 'sys-notes-link'],
+  ['press', 'press', 'press-notes-link'],
+  ['infer', 'infer', 'infer-notes-link'],
+  ['demux', 'demux', 'demux-notes-link']
+].forEach(([prefix, dir, actionId]) => {
+  const href = location.protocol === 'file:' ? ('./' + dir + '/index.html') : ('./' + dir + '/');
+  document.getElementById(prefix + '-title-link').setAttribute('href', href);
+  document.getElementById(actionId).setAttribute('href', href);
+});
 
 function syncUrl() {
   try {
@@ -479,6 +621,27 @@ function render() {
   document.getElementById('ui-notes-link').textContent = c.uiNotes;
   document.getElementById('ui-release-link').textContent = c.uiRelease;
   document.getElementById('ui-source-link').textContent = c.uiSource;
+  document.getElementById('synth-desc').textContent = c.synthDesc;
+  document.getElementById('synth-notes-link').textContent = c.synthNotes;
+  document.getElementById('synth-release-link').textContent = c.synthRelease;
+  document.getElementById('synth-source-link').textContent = c.synthSource;
+  document.getElementById('sys-desc').textContent = c.sysDesc;
+  document.getElementById('sys-notes-link').textContent = c.sysNotes;
+  document.getElementById('sys-release-link').textContent = c.sysRelease;
+  document.getElementById('sys-source-link').textContent = c.sysSource;
+  document.getElementById('press-desc').textContent = c.pressDesc;
+  document.getElementById('press-notes-link').textContent = c.pressNotes;
+  document.getElementById('press-release-link').textContent = c.pressRelease;
+  document.getElementById('press-source-link').textContent = c.pressSource;
+  document.getElementById('infer-desc').textContent = c.inferDesc;
+  document.getElementById('infer-notes-link').textContent = c.inferNotes;
+  document.getElementById('infer-release-link').textContent = c.inferRelease;
+  document.getElementById('infer-models-link').textContent = c.inferModels;
+  document.getElementById('infer-source-link').textContent = c.inferSource;
+  document.getElementById('demux-desc').textContent = c.demuxDesc;
+  document.getElementById('demux-notes-link').textContent = c.demuxNotes;
+  document.getElementById('demux-release-link').textContent = c.demuxRelease;
+  document.getElementById('demux-source-link').textContent = c.demuxSource;
   document.getElementById('h-principles').textContent = c.hPrinciples;
   document.getElementById('principles-list').innerHTML = c.principles.map(s => '<li>' + s + '</li>').join('');
 

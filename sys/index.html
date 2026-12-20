@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="sys v1.0.0 — Pure-C99 zero-dependency hardware probe, live telemetry and local-AI GGUF fit engine (~100–138 KB CLI + single-header C library).">
+<meta property="og:title" content="acuens/sys · v1.0.0">
+<meta property="og:description" content="sys v1.0.0 — Pure-C99 zero-dependency hardware probe, live telemetry and local-AI GGUF fit engine (~100–138 KB CLI + single-header C library).">
+<link rel="canonical" href="https://acuens.dev/sys/">
+<title>acuens/sys · v1.0.0</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+  @font-face {
+    font-family: 'WenKaiLocal';
+    src: local('LXGW WenKai GB Screen'), local('霞鹜文楷 GB 屏幕阅读版'), url('../fonts/wenkai-screen.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'WenKaiMonoLocal';
+    src: local('LXGW WenKai Mono GB Screen'), local('霞鹜文楷等宽 GB 屏幕阅读版'), url('../fonts/wenkai-mono.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  :root, [data-theme="light"] {
+    --bg: #faf8f4;
+    --page-bg: #f1ede5;
+    --fg: #181715;
+    --fg-sub: #363430;
+    --fg-muted: #7e7970;
+    --line: #dcd6ca;
+    --line-soft: #e8e3d9;
+    --code-bg: #f2eee6;
+    --code-border: #dcd5c7;
+    --code-fg: #22211e;
+    --ic-bg: #efebe2;
+    --ic-border: #dfd9cc;
+    --ic-fg: #22201d;
+    --note-bg: #f3efe7;
+    --accent: #a84c12;
+    --em-bg: rgba(168, 76, 18, 0.10);
+    --ctrl-bg: #faf8f4;
+    --ctrl-hover: #efebe2;
+    --shadow: 0 10px 36px rgba(24, 23, 21, 0.07);
+  }
+  [data-theme="dark"] {
+    --bg: #111315;
+    --page-bg: #0b0d0e;
+    --fg: #f0eee8;
+    --fg-sub: #c5c3bb;
+    --fg-muted: #7b7a74;
+    --line: #282c32;
+    --line-soft: #1f2328;
+    --code-bg: #171a1e;
+    --code-border: #2a2f36;
+    --code-fg: #e0ddd5;
+    --ic-bg: #1d2126;
+    --ic-border: #2c323a;
+    --ic-fg: #eae7df;
+    --note-bg: #171a1e;
+    --accent: #d68a50;
+    --em-bg: rgba(214, 138, 80, 0.15);
+    --ctrl-bg: #171a1e;
+    --ctrl-hover: #22262c;
+    --shadow: 0 14px 44px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-synthesis: none; }
+  button, input, select, textarea { font-family: inherit; }
+  body {
+    min-height: 100dvh;
+    background: var(--page-bg);
+    color: var(--fg);
+    font-family: 'WenKaiLocal', 'LXGW WenKai Screen', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px 14px 28px;
+    gap: 14px;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+  .mono {
+    font-family: 'WenKaiMonoLocal', 'WenKaiLocal', 'LXGW WenKai Screen', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  .topbar {
+    width: 100%; max-width: 660px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .topbar-links {
+    display: flex; align-items: center; gap: 10px; font-size: 13.5px;
+  }
+  .topbar-links a {
+    color: var(--fg-muted); text-decoration: none; border-bottom: 1px solid transparent;
+    padding-bottom: 1px; transition: color 0.14s ease, border-color 0.14s ease;
+  }
+  .topbar-links a.home-link { color: var(--fg); }
+  .topbar-links .sep { color: var(--line); user-select: none; }
+  .topbar-links a:hover { color: var(--fg); border-color: var(--line); }
+
+  .controls { display: flex; align-items: center; gap: 8px; }
+  .seg {
+    display: inline-flex; background: var(--ctrl-bg);
+    border: 1px solid var(--line); border-radius: 7px; padding: 2px;
+  }
+  .seg button, .icon-btn {
+    border: 0; background: transparent; color: var(--fg-muted);
+    font-size: 12.5px; padding: 5px 10px; border-radius: 5px;
+    cursor: pointer; transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .seg button.active {
+    background: var(--ctrl-hover); color: var(--fg); font-weight: 700;
+  }
+  .icon-btn {
+    background: var(--ctrl-bg); border: 1px solid var(--line); border-radius: 7px;
+    padding: 6px 11px;
+  }
+  .icon-btn:hover, .seg button:hover { color: var(--fg); }
+
+  .card-shell {
+    width: 100%; max-width: 660px;
+    min-height: 780px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 36px 44px 30px;
+    display: flex; flex-direction: column;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .hdr {
+    flex: 0 0 auto; height: 30px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px; color: var(--fg-muted); letter-spacing: 0.2px;
+  }
+
+  .title-rail {
+    flex: 0 0 auto;
+    margin-top: 28px; margin-bottom: 22px; min-height: 40px;
+    display: flex; align-items: flex-start;
+  }
+  .card-title {
+    font-size: 28px; font-weight: 700; line-height: 1.26;
+    color: var(--fg); letter-spacing: -0.2px;
+  }
+
+  .flow {
+    flex: 0 0 auto;
+    display: flex; flex-direction: column; gap: 19px;
+  }
+  .flow a, .quiet-note a {
+    color: var(--accent); text-decoration: none;
+    border-bottom: 1px solid var(--accent); padding-bottom: 1px;
+  }
+
+  .sec-h {
+    font-size: 18px; font-weight: 700; color: var(--fg);
+    margin-top: 6px; padding-left: 11px;
+    border-left: 3px solid var(--accent); line-height: 1.35;
+  }
+  .flow > .sec-h:first-child { margin-top: 0; }
+
+  .p-lead { font-size: 18px; line-height: 1.66; color: var(--fg-sub); }
+  .p-body { font-size: 17px; line-height: 1.66; color: var(--fg-sub); }
+
+  strong { font-weight: 700; color: var(--fg); }
+  .em { background: var(--em-bg); color: var(--fg); padding: 1px 5px; border-radius: 4px; font-weight: 700; }
+  .ic {
+    font-family: 'WenKaiMonoLocal', 'WenKaiLocal', 'LXGW WenKai Screen', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 0.86em; background: var(--ic-bg); color: var(--ic-fg);
+    border: 1px solid var(--ic-border); padding: 1px 5px; border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .kv-tbl { width: 100%; border-collapse: collapse; margin-top: 2px; }
+  .kv-tbl td {
+    padding: 15px 2px; vertical-align: top;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 16.5px; line-height: 1.56;
+  }
+  .kv-tbl tr:first-child td { border-top: 1px solid var(--line); }
+  .kv-tbl tr:last-child td { border-bottom: 1px solid var(--line); }
+  .kv-k {
+    width: 145px; font-weight: 700; color: var(--fg);
+    padding-right: 16px !important; white-space: nowrap;
+  }
+  .kv-v { color: var(--fg-sub); }
+
+  .plain-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .plain-list li {
+    font-size: 16.5px; line-height: 1.6; color: var(--fg-sub);
+    padding-left: 22px; position: relative;
+  }
+  .plain-list li::before {
+    content: "—"; position: absolute; left: 0; top: 0; color: var(--fg-muted);
+  }
+
+  .code-wrap { position: relative; }
+  .code-blk {
+    background: var(--code-bg); border: 1px solid var(--code-border);
+    border-radius: 8px; padding: 16px 18px; padding-right: 68px;
+    font-size: 13.5px; line-height: 1.72; color: var(--code-fg);
+    overflow-x: auto; white-space: pre;
+  }
+  .copy-btn {
+    position: absolute; top: 10px; right: 10px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--fg-muted);
+    font-size: 11.5px; padding: 4px 9px; border-radius: 5px; cursor: pointer;
+  }
+  .copy-btn:hover { color: var(--fg); border-color: var(--fg-muted); }
+
+  .foot-note { margin-top: auto; padding-top: 20px; }
+  .quiet-note {
+    background: var(--note-bg); border-left: 3px solid var(--accent);
+    padding: 13px 16px; border-radius: 0 6px 6px 0;
+    font-size: 15px; line-height: 1.54; color: var(--fg-sub);
+  }
+
+  .ftr {
+    flex: 0 0 auto; margin-top: 18px; padding-top: 14px;
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12.5px; color: var(--fg-muted);
+  }
+  .ftr a { color: var(--fg-muted); text-decoration: none; }
+  .ftr a:hover { color: var(--fg); }
+
+  .nav-bar {
+    width: 100%; max-width: 660px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .nav-btn {
+    border: 1px solid var(--line); background: var(--ctrl-bg); color: var(--fg-sub);
+    font-size: 13.5px; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--ctrl-hover); color: var(--fg); }
+  .nav-btn:disabled { opacity: 0.35; cursor: default; }
+
+  .dots { display: flex; gap: 8px; align-items: center; }
+  .dot {
+    border: 1px solid var(--line); background: var(--ctrl-bg); color: var(--fg-muted);
+    width: 30px; height: 30px; border-radius: 6px; font-size: 12px; cursor: pointer;
+  }
+  .dot.active { border-color: var(--accent); color: var(--fg); font-weight: 700; }
+
+  @media (max-width: 580px) {
+    body { padding: 12px 10px 22px; }
+    .card-shell { padding: 24px 20px 20px; min-height: 76dvh; border-radius: 10px; }
+    .card-title { font-size: 22px; }
+    .p-lead { font-size: 16px; }
+    .p-body, .plain-list li, .kv-tbl td { font-size: 15px; }
+    .kv-k { width: 112px; padding-right: 10px !important; }
+    .code-blk { font-size: 12px; padding: 13px 14px; }
+    .quiet-note { font-size: 13.5px; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-links">
+      <a class="home-link" href="../">← Acuens</a><span class="sep">·</span>
+      <a href="https://github.com/acuens/sys" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/acuens/sys/releases/tag/v1.0.0" target="_blank" rel="noopener">Releases</a>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" id="btn-zh">中文</button>
+        <button type="button" id="btn-en">EN</button>
+      </div>
+      <button type="button" class="icon-btn" id="btn-theme" aria-label="Toggle theme">深色</button>
+    </div>
+  </div>
+
+  <article class="card-shell" id="card-shell">
+    <header class="hdr">
+      <span id="hdr-left"></span>
+      <span class="tnum" id="hdr-right"></span>
+    </header>
+    <div class="title-rail"><h1 class="card-title" id="card-title"></h1></div>
+    <main class="flow" id="card-flow"></main>
+    <div class="foot-note" id="foot-note-wrap">
+      <div class="quiet-note" id="card-footnote"></div>
+    </div>
+    <footer class="ftr">
+      <span id="ftr-left"></span>
+      <a id="ftr-right" href="https://github.com/acuens/sys" target="_blank" rel="noopener"></a>
+    </footer>
+  </article>
+
+  <nav class="nav-bar" aria-label="Card navigation">
+    <button type="button" class="nav-btn" id="btn-prev">←</button>
+    <div class="dots tnum" id="dots"></div>
+    <button type="button" class="nav-btn" id="btn-next">→</button>
+  </nav>
+
+<script>
+const DECK = {
+  zh: {
+    header_left: 'acuens/sys · v1.0.0',
+    footer_left: 'acuens · MIT',
+    footer_right: 'github.com/acuens/sys',
+    page_title: 'acuens/sys v1.0.0 — 纯 C99 零依赖硬件探针与端侧 AI 适配引擎',
+    cards: [
+      {
+        title_html: 'sys：硬件探针、遥测与端侧 AI 适配',
+        body_html:
+          '<p class="p-lead">一颗纯 C99 零依赖的 Level-0 系统探针库（单头文件 <code class="ic">acuens_sys.h</code>）与单文件命令行，毫秒内查明本机真实硬件，并直接判断任意 GGUF 模型能否跑起来。</p>\n' +
+          '<table class="kv-tbl"><tbody>' +
+          '<tr><td class="kv-k">程序大小</td><td class="kv-v">Windows 101,888 字节（~100 KB）、Linux 108,752 字节（~106 KB）、macOS arm64 140,912 字节（~138 KB）</td></tr>' +
+          '<tr><td class="kv-k">外部依赖</td><td class="kv-v">0；Windows 仅链 <code class="ic">KERNEL32</code> + UCRT，Linux 仅链 <code class="ic">libc.so.6</code>，DXGI / NVML / CUDA / Vulkan 全部运行时软加载</td></tr>' +
+          '<tr><td class="kv-k">九大采集域</td><td class="kv-v">系统/虚拟化、CPU（含 P/E 大小核与 XGETBV 实启 SIMD）、负载、内存/DDR、最多 16 块 GPU、存储、网络、显示器、电源</td></tr>' +
+          '<tr><td class="kv-k">GGUF 秒判</td><td class="kv-v">仅流式读文件头（&lt; 1 ms，自动汇总多分片），精确计算 Dense / MoE / MLA KV 缓存，输出 <code class="ic">FULL_GPU</code> / <code class="ic">HYBRID</code> / <code class="ic">CPU_ONLY</code> / <code class="ic">INSUFFICIENT</code></td></tr>' +
+          '<tr><td class="kv-k">真实与隐私</td><td class="kv-v">系统未给的值返回 <code class="ic">null</code>/<code class="ic">N/A</code>，绝不造假；默认屏蔽序列号、MAC、机器 ID 与家目录名，<code class="ic">--redact</code> 一键深度脱敏</td></tr>' +
+          '</tbody></table>',
+        footnote_html: '软件光栅器（Microsoft Basic Render Driver / llvmpipe）与虚拟机显卡一律标为 <code class="ic">virtual</code>，永不计入 AI 算力。'
+      },
+      {
+        title_html: '怎么用',
+        body_html:
+          '<div class="code-wrap"><pre class="code-blk mono">acuens-sys                                         # 硬件总览与端侧 AI 档位\nacuens-sys --json --redact                         # 脱敏 JSON（供脚本/智能体消费）\nacuens-sys watch --interval 1000                   # 实时 CPU/GPU/磁盘/网络遥测\nacuens-sys ai-check                                # 评估 4B / 8–14B / 35B MoE / 32B / 70B\nacuens-sys ai-fit model.gguf --ctx 32768 --strict  # 准入门禁（跑不动退出码 3）</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<h2 class="sec-h">本地 AI 适配细节</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>多分片与稀疏文件</strong>：无论指定哪一片 <code class="ic">-0000N-of-0000M</code>，自动从第 1 片读取元数据并累加全部分片体积，30 GB 模型耗时不到 1 毫秒。</li>' +
+          '<li><strong>无文件预估</strong>：下载模型前可用 <code class="ic">ai-fit --params-b 32 --quant Q4_K_M --ctx 32768</code> 或指定层数/KV 头提前核算显存与可卸载层数（<code class="ic">-ngl</code>）。</li>' +
+          '<li><strong>精确退出码</strong>：0 成功、1 I/O 或解析错误、2 参数非法、3 <code class="ic">ai-fit --strict</code> 显存/内存不足，可直接作为模型启动器的准入门禁。</li>' +
+          '</ul>',
+        footnote_html: '搭配 <a href="../infer/">acuens/infer</a> 使用：先由 <code class="ic">sys</code> 给出后端与线程/卸载层数建议，再由 <code class="ic">infer</code> 零分配本地执行。'
+      },
+      {
+        title_html: '纯 C99 平台探针与库嵌入',
+        body_html:
+          '<h2 class="sec-h">直调操作系统原生接口</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>真实指令集探测</strong>：用 <code class="ic">CPUID + XGETBV</code> 同时验证硬件位与操作系统 YMM / ZMM / AMX 上下文开关，识别 Intel P/E 大小核与 Apple Silicon 性能核，给出最佳 AI 线程数。</li>' +
+          '<li><strong>真显存与多后端</strong>：Windows 用纯 C COM 调 DXGI + D3DKMT 读实时空闲预算，按需软加载 NVML、CUDA Driver、Vulkan（含 FP16/INT8/协作矩阵）、Linux DRM sysfs 与 macOS Metal。</li>' +
+          '<li><strong>可重入单头文件嵌入</strong>：<code class="ic">#include "acuens_sys.h"</code> 线程安全无全局可变状态，三行代码即可完成 <code class="ic">asys_snapshot</code> + <code class="ic">asys_gguf_inspect</code> + <code class="ic">asys_ai_fit</code>。</li>' +
+          '</ul>',
+        footnote_html: '静态库 <code class="ic">libacuens_sys.a</code> 所有导出符号统一以 <code class="ic">asys_</code> 为前缀，零符号污染，零额外链接库。'
+      },
+      {
+        title_html: '构建、发版与校验',
+        body_html:
+          '<p class="p-body">Windows、Linux 与 macOS arm64 正式版均由 GitHub Actions 从 <code class="ic">v1.0.0</code> 公开标签直接编译，同一次运行签发 GitHub SLSA 构建溯源证明。</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-sys-v1.0.0-linux-x86_64 --repo acuens/sys\n./acuens-sys-v1.0.0-linux-x86_64 ai-check</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<h2 class="sec-h">自动审计门禁</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li>CI 每次自动执行 10,000 次畸形 GGUF 变异模糊测试、多线程并发压测、Linux ASan + UBSan 体检、单文件体积 &lt; 150 KB 与 <code class="ic">libc.so.6</code> 独占检查。</li>' +
+          '<li>每次发版附带 <code class="ic">SHA256SUMS.txt</code>、<code class="ic">acuens-release.json</code> 与源码归档。</li>' +
+          '<li>源码 MIT 开源，GCC / Clang + Bash 运行 <code class="ic">./build.sh</code> 即可复现全部编译与审计。</li>' +
+          '</ul>',
+        footnote_html: '源码仓库与 v1.0.0 三端程序请点击下方 github.com/acuens/sys 或顶部 Releases 获取。'
+      }
+    ]
+  },
+  en: {
+    header_left: 'acuens/sys · v1.0.0',
+    footer_left: 'acuens · MIT',
+    footer_right: 'github.com/acuens/sys',
+    page_title: 'acuens/sys v1.0.0 — Pure-C99 hardware probe & local-AI GGUF fit',
+    cards: [
+      {
+        title_html: 'sys: Hardware facts, telemetry &amp; AI fit',
+        body_html:
+          '<p class="p-lead">A zero-dependency level-0 pure C99 library (one header <code class="ic">acuens_sys.h</code>) and single-file CLI that probes real hardware facts and decides in under a millisecond whether any GGUF model fits.</p>\n' +
+          '<table class="kv-tbl"><tbody>' +
+          '<tr><td class="kv-k">Binary size</td><td class="kv-v">101,888 bytes (~100 KB) on Windows, 108,752 bytes (~106 KB) on Linux, 140,912 bytes (~138 KB) on macOS arm64</td></tr>' +
+          '<tr><td class="kv-k">Dependencies</td><td class="kv-v">0; Windows links only <code class="ic">KERNEL32</code> + UCRT, Linux links only <code class="ic">libc.so.6</code>; DXGI / NVML / CUDA / Vulkan are loaded at run time</td></tr>' +
+          '<tr><td class="kv-k">Nine domains</td><td class="kv-v">OS/VM, CPU (P/E cores &amp; XGETBV-verified SIMD), live load, RAM/DDR, up to 16 GPUs, storage, network, displays, power</td></tr>' +
+          '<tr><td class="kv-k">Sub-ms GGUF fit</td><td class="kv-v">Streams metadata headers only (&lt; 1 ms across multi-shard models), models Dense / MoE / MLA KV cache, returns <code class="ic">FULL_GPU</code> / <code class="ic">HYBRID</code> / <code class="ic">CPU_ONLY</code> / <code class="ic">INSUFFICIENT</code></td></tr>' +
+          '<tr><td class="kv-k">Truthful &amp; private</td><td class="kv-v">Unknown fields are <code class="ic">null</code>/<code class="ic">N/A</code> (never fake 0); no serials, MACs, machine IDs or user paths; <code class="ic">--redact</code> scrubs hostnames &amp; mounts</td></tr>' +
+          '</tbody></table>',
+        footnote_html: 'Software rasterizers (Basic Render Driver, llvmpipe) and VM adapters are tagged <code class="ic">virtual</code> and never counted as AI compute.'
+      },
+      {
+        title_html: 'Quick start',
+        body_html:
+          '<div class="code-wrap"><pre class="code-blk mono">acuens-sys                                         # overview + local AI tier\nacuens-sys --json --redact                         # redacted JSON for scripts/agents\nacuens-sys watch --interval 1000                   # live CPU/GPU/disk/net telemetry\nacuens-sys ai-check                                # rate 4B / 8–14B / 35B MoE / 32B / 70B\nacuens-sys ai-fit model.gguf --ctx 32768 --strict  # admission gate (exit 3 if unfit)</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<h2 class="sec-h">Local-AI admission details</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>Sharded &amp; sparse GGUF</strong>: point at any shard <code class="ic">-0000N-of-0000M</code> — it reads metadata from shard 1 and sums all shards in under 1 ms using a 64 KiB sliding window.</li>' +
+          '<li><strong>Pre-download sizing</strong>: run <code class="ic">ai-fit --params-b 32 --quant Q4_K_M --ctx 32768</code> without a file to compute exact VRAM/RAM budgets and recommended offload layers (<code class="ic">-ngl</code>).</li>' +
+          '<li><strong>Strict exit codes</strong>: 0 OK, 1 I/O or parse failure, 2 invalid usage, 3 <code class="ic">ai-fit --strict</code> insufficient resources.</li>' +
+          '</ul>',
+        footnote_html: 'Pairs naturally with <a href="../infer/">acuens/infer</a>: probe hardware &amp; offload layers with <code class="ic">sys</code>, then run locally with <code class="ic">infer</code>.'
+      },
+      {
+        title_html: 'Native OS probes &amp; C embedding',
+        body_html:
+          '<h2 class="sec-h">Direct system interfaces</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>OS-verified ISA &amp; cores</strong>: <code class="ic">CPUID + XGETBV</code> confirms OS-enabled YMM/ZMM/AMX state, separates Intel P/E and Apple performance cores, and reports optimal AI thread count.</li>' +
+          '<li><strong>Live GPU memory &amp; backends</strong>: pure-C COM DXGI + D3DKMT live free-VRAM budgets on Windows, runtime-loaded NVML, CUDA Driver, Vulkan (FP16/INT8/cooperative matrix), Linux DRM sysfs and macOS Metal.</li>' +
+          '<li><strong>Thread-safe C library</strong>: <code class="ic">#include "acuens_sys.h"</code> is re-entrant with zero global mutable state — three calls give <code class="ic">asys_snapshot</code>, <code class="ic">asys_gguf_inspect</code> and <code class="ic">asys_ai_fit</code>.</li>' +
+          '</ul>',
+        footnote_html: 'Every exported symbol in <code class="ic">libacuens_sys.a</code> carries the <code class="ic">asys_</code> prefix with zero link-time bloat.'
+      },
+      {
+        title_html: 'Build, release &amp; verification',
+        body_html:
+          '<p class="p-body">Release binaries for Linux, macOS arm64 and Windows are compiled on GitHub Actions from tagged public source (<code class="ic">v1.0.0</code>) with GitHub SLSA build provenance attestations.</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-sys-v1.0.0-linux-x86_64 --repo acuens/sys\n./acuens-sys-v1.0.0-linux-x86_64 ai-check</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<h2 class="sec-h">Automated release gates</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li>CI runs 10,000 GGUF mutation fuzz tests, concurrency stress tests, Linux ASan + UBSan, binary size &lt; 150 KB and <code class="ic">libc.so.6</code>-only linkage verification.</li>' +
+          '<li>Every release ships with <code class="ic">SHA256SUMS.txt</code>, <code class="ic">acuens-release.json</code> and a tagged source tarball.</li>' +
+          '<li>MIT-licensed source — run <code class="ic">./build.sh</code> with GCC or Clang to reproduce all builds and audits.</li>' +
+          '</ul>',
+        footnote_html: 'Source code and v1.0.0 binaries are linked directly at github.com/acuens/sys below.'
+      }
+    ]
+  }
+};
+const LANGS = Object.keys(DECK);
+
+function getInitState() {
+  const q = new URLSearchParams(location.search);
+  const qLang = q.get('lang');
+  const savedLang = localStorage.getItem('acuens_card_lang');
+  const navLang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  let lang = qLang || savedLang || navLang;
+  if (!DECK[lang]) lang = LANGS[0];
+
+  const qTheme = q.get('theme');
+  const savedTheme = localStorage.getItem('acuens_card_theme');
+  const theme = (qTheme === 'dark' || qTheme === 'light') ? qTheme : (savedTheme || 'light');
+
+  const n = DECK[lang].cards.length;
+  let card = parseInt(q.get('card') || '1', 10);
+  if (isNaN(card) || card < 1 || card > n) card = 1;
+  return { lang, theme, card };
+}
+
+const state = getInitState();
+
+function syncUrl() {
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set('lang', state.lang);
+    u.searchParams.set('theme', state.theme);
+    u.searchParams.set('card', String(state.card));
+    history.replaceState(null, '', u.toString());
+  } catch (_) {}
+}
+
+function render() {
+  const loc = DECK[state.lang];
+  const total = loc.cards.length;
+  if (state.card > total) state.card = total;
+  const c = loc.cards[state.card - 1];
+
+  document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.title = loc.page_title;
+
+  document.getElementById('btn-zh').classList.toggle('active', state.lang === 'zh');
+  document.getElementById('btn-en').classList.toggle('active', state.lang === 'en');
+  document.getElementById('btn-theme').textContent = state.theme === 'light'
+    ? (state.lang === 'zh' ? '深色' : 'Dark')
+    : (state.lang === 'zh' ? '浅色' : 'Light');
+
+  document.getElementById('hdr-left').textContent = loc.header_left;
+  document.getElementById('hdr-right').textContent =
+    String(state.card).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+  document.getElementById('card-title').innerHTML = c.title_html;
+  document.getElementById('card-flow').innerHTML = c.body_html;
+
+  const fnWrap = document.getElementById('foot-note-wrap');
+  if (c.footnote_html) {
+    fnWrap.style.display = '';
+    document.getElementById('card-footnote').innerHTML = c.footnote_html;
+  } else {
+    fnWrap.style.display = 'none';
+  }
+
+  document.getElementById('ftr-left').textContent = loc.footer_left;
+  document.getElementById('ftr-right').textContent = loc.footer_right;
+
+  const prevBtn = document.getElementById('btn-prev');
+  const nextBtn = document.getElementById('btn-next');
+  prevBtn.textContent = state.lang === 'zh' ? '← 上一页' : '← Prev';
+  nextBtn.textContent = state.lang === 'zh' ? '下一页 →' : 'Next →';
+  prevBtn.disabled = state.card <= 1;
+  nextBtn.disabled = state.card >= total;
+
+  const dots = document.getElementById('dots');
+  dots.innerHTML = '';
+  for (let i = 1; i <= total; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dot' + (i === state.card ? ' active' : '');
+    b.textContent = String(i).padStart(2, '0');
+    b.onclick = () => { state.card = i; render(); };
+    dots.appendChild(b);
+  }
+
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.textContent = state.lang === 'zh' ? '复制' : 'Copy';
+    btn.onclick = async () => {
+      const pre = btn.parentElement.querySelector('pre');
+      if (!pre) return;
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        btn.textContent = state.lang === 'zh' ? '已复制' : 'Copied';
+        setTimeout(() => { btn.textContent = state.lang === 'zh' ? '复制' : 'Copy'; }, 1400);
+      } catch (_) {}
+    };
+  });
+
+  localStorage.setItem('acuens_card_lang', state.lang);
+  localStorage.setItem('acuens_card_theme', state.theme);
+  syncUrl();
+}
+
+document.getElementById('btn-zh').onclick = () => { if (DECK.zh) { state.lang = 'zh'; render(); } };
+document.getElementById('btn-en').onclick = () => { if (DECK.en) { state.lang = 'en'; render(); } };
+document.getElementById('btn-theme').onclick = () => {
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
+  render();
+};
+document.getElementById('btn-prev').onclick = () => { if (state.card > 1) { state.card--; render(); } };
+document.getElementById('btn-next').onclick = () => {
+  const total = DECK[state.lang].cards.length;
+  if (state.card < total) { state.card++; render(); }
+};
+
+window.addEventListener('keydown', e => {
+  if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  const total = DECK[state.lang].cards.length;
+  if (e.key === 'ArrowLeft' && state.card > 1) { state.card--; render(); }
+  else if (e.key === 'ArrowRight' && state.card < total) { state.card++; render(); }
+});
+
+let touchX = null;
+const shell = document.getElementById('card-shell');
+shell.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+shell.addEventListener('touchend', e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  touchX = null;
+  const total = DECK[state.lang].cards.length;
+  if (dx < -45 && state.card < total) { state.card++; render(); }
+  else if (dx > 45 && state.card > 1) { state.card--; render(); }
+}, { passive: true });
+
+document.querySelectorAll('.home-link').forEach(a => {
+  if (location.protocol === 'file:' && a.getAttribute('href') === '../') {
+    a.setAttribute('href', '../index.html');
+  }
+});
+
+render();
+</script>
+</body>
+</html>
