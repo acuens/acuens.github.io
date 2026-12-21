@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="press v1.1.4 — Pure-C99 zero-dependency vector publishing engine: Markdown+, Print CSS, TeX math, charts & SVG to true vector PDF 1.7 and reflowable EPUB 3.3.">
-<meta property="og:title" content="acuens/press · v1.1.4">
-<meta property="og:description" content="press v1.1.4 — Pure-C99 zero-dependency vector publishing engine: Markdown+, Print CSS, TeX math, charts & SVG to true vector PDF 1.7 and reflowable EPUB 3.3.">
+<meta name="description" content="press v1.1.5 — Pure-C99 zero-dependency vector publishing engine: Markdown+, Print CSS, TeX math, charts & SVG to true vector PDF 1.7 and reflowable EPUB 3.3.">
+<meta property="og:title" content="acuens/press · v1.1.5">
+<meta property="og:description" content="press v1.1.5 — Pure-C99 zero-dependency vector publishing engine: Markdown+, Print CSS, TeX math, charts & SVG to true vector PDF 1.7 and reflowable EPUB 3.3.">
 <link rel="canonical" href="https://acuens.dev/press/">
-<title>acuens/press · v1.1.4</title>
+<title>acuens/press · v1.1.5</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <style>
   @font-face {
@@ -265,7 +265,7 @@
     <div class="topbar-links">
       <a class="home-link" href="../">← Acuens</a><span class="sep">·</span>
       <a href="https://github.com/acuens/press" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/acuens/press/releases/tag/v1.1.4" target="_blank" rel="noopener">Releases</a>
+      <a href="https://github.com/acuens/press/releases/tag/v1.1.5" target="_blank" rel="noopener">Releases</a>
     </div>
     <div class="controls">
       <div class="seg" role="group" aria-label="Language">
@@ -301,18 +301,18 @@
 <script>
 const DECK = {
   zh: {
-    header_left: 'acuens/press · v1.1.4',
+    header_left: 'acuens/press · v1.1.5',
     footer_left: 'acuens · MIT',
     footer_right: 'github.com/acuens/press',
-    page_title: 'acuens/press v1.1.4 — 纯 C99 零依赖矢量出版引擎（PDF 1.7 + EPUB 3.3）',
+    page_title: 'acuens/press v1.1.5 — 纯 C99 零依赖矢量出版引擎（PDF 1.7 + EPUB 3.3）',
     cards: [
       {
         title_html: 'press：纯文本直出真矢量 PDF 与 EPUB',
         body_html:
           '<p class="p-lead">零浏览器、零 TeX、零 FreeType、零 HarfBuzz、零 zlib、零 libpng、零 PDF/ZIP/XML 库，连 <code class="ic">libm</code> 都不用。用纯文本 Markdown+ 与 W3C 打印样式表，毫秒级出版整本真矢量书。</p>\n' +
           '<table class="kv-tbl"><tbody>' +
-          '<tr><td class="kv-k">CLI 大小</td><td class="kv-v">Windows 396,288 字节（~387 KB）、Linux 403,664 字节（~394 KB）、macOS arm64 416,512 字节（~407 KB）</td></tr>' +
-          '<tr><td class="kv-k">60 FPS 预览台</td><td class="kv-v">Windows 464,896 字节（~454 KB）、Linux 477,416 字节（~466 KB）、macOS 486,880 字节（~475 KB），由 <a href="../ui/">Acuens UI 1.0.0</a> 绘制</td></tr>' +
+          '<tr><td class="kv-k">CLI 大小</td><td class="kv-v">Windows 400,896 字节（~391 KB）、Linux 404,920 字节（~395 KB）、macOS arm64 416,656 字节（~407 KB）</td></tr>' +
+          '<tr><td class="kv-k">60 FPS 预览台</td><td class="kv-v">Windows 465,920 字节（~455 KB）、Linux 477,416 字节（~466 KB）、macOS 486,992 字节（~476 KB），由 <a href="../ui/">Acuens UI</a> 绘制</td></tr>' +
           '<tr><td class="kv-k">双原生输出</td><td class="kv-v">真矢量 <code class="ic">PDF 1.7</code>（全文本可选中搜索 + 书签目录 + 跨页表头）与可重排 <code class="ic">EPUB 3.3</code>（Kindle / Apple Books / Kobo / 微信读书）</td></tr>' +
           '<tr><td class="kv-k">速度与内存</td><td class="kv-v">百页图文公式书约 45 ms 完成排版写盘，峰值内存约 12 MiB；支持最大 256 MB 书稿</td></tr>' +
           '<tr><td class="kv-k">确定性输出</td><td class="kv-v"><code class="ic">--deterministic</code> 保证同一书稿在 GCC / Clang 下写出逐字节一致的 PDF 与 EPUB</td></tr>' +
@@ -329,7 +329,7 @@ const DECK = {
           '<li><strong>Markdown+ 与矢量图表</strong>：内置封面、目录回填、编号标题、提示框、跨页重复表头长表格、TeX 数学公式、折线/柱状图与矢量 SVG。</li>' +
           '<li><strong>原生 EPUB 3.3</strong>：自带 OCF/ZIP/Deflate 编码器、XHTML5 分章、弹窗脚注、内联 SVG 公式图表与自动暗黑主题适配。</li>' +
           '</ul>',
-        footnote_html: 'v1.1.4 新增图片路径规范化去重、有效印前 PPI 告警（<code class="ic">--min-ppi</code>）、印前 CSS 诊断与长图表标题折行。'
+        footnote_html: 'v1.1.5 新增负 <code class="ic">z-index</code> 精确图层排序、13 万节点排版提速 14.9 倍、显式 <code class="ic">id=</code> 锚点、<code class="ic">--strict</code> 与流式 <code class="ic">--manifest</code> / <code class="ic">preflight</code> 诊断。'
       },
       {
         title_html: '纯 C99 字体子集与矢量内核',
@@ -345,31 +345,31 @@ const DECK = {
       {
         title_html: '构建、发版与校验',
         body_html:
-          '<p class="p-body">Windows、Linux 与 macOS arm64 正式版 CLI 与预览台均由 GitHub Actions 从 <code class="ic">v1.1.4</code> 公开标签直接编译，并签发 GitHub SLSA 构建溯源证明。</p>\n' +
-          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-press-v1.1.4-linux-x86_64 --repo acuens/press\n./acuens-press-v1.1.4-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<p class="p-body">Windows、Linux 与 macOS arm64 正式版 CLI 与预览台均由 GitHub Actions 从 <code class="ic">v1.1.5</code> 公开标签直接编译，并签发 GitHub SLSA 构建溯源证明。</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-press-v1.1.5-linux-x86_64 --repo acuens/press\n./acuens-press-v1.1.5-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
           '<h2 class="sec-h">自动审计门禁</h2>\n' +
           '<ul class="plain-list">' +
           '<li>CI 每次自动执行独立 PDF 与 EPUB 审计器、畸形书稿/CSS Fuzz、Linux ASan + UBSan、百页性能门禁（&lt; 70 ms / &lt; 16 MiB）以及体积与库白名单检查。</li>' +
           '<li>每次发版附带 <code class="ic">SHA256SUMS.txt</code>、<code class="ic">acuens-release.json</code> 与源码归档。</li>' +
           '<li>源码 MIT 开源，GCC / Clang + Bash 运行 <code class="ic">./build.sh</code> 即可独立复现全部测试与审计。</li>' +
           '</ul>',
-        footnote_html: '源码仓库与 v1.1.4 三端程序请点击下方 github.com/acuens/press 或顶部 Releases 获取。'
+        footnote_html: '源码仓库与 v1.1.5 三端程序请点击下方 github.com/acuens/press 或顶部 Releases 获取。'
       }
     ]
   },
   en: {
-    header_left: 'acuens/press · v1.1.4',
+    header_left: 'acuens/press · v1.1.5',
     footer_left: 'acuens · MIT',
     footer_right: 'github.com/acuens/press',
-    page_title: 'acuens/press v1.1.4 — Pure-C99 vector publishing (PDF 1.7 + EPUB 3.3)',
+    page_title: 'acuens/press v1.1.5 — Pure-C99 vector publishing (PDF 1.7 + EPUB 3.3)',
     cards: [
       {
         title_html: 'press: Plain text to vector PDF &amp; EPUB',
         body_html:
           '<p class="p-lead">No browser, no TeX, no FreeType, no HarfBuzz, no zlib, no libpng, no PDF/ZIP/XML library — not even <code class="ic">libm</code>. Turn Markdown+ and W3C Print CSS into publication-ready books in milliseconds.</p>\n' +
           '<table class="kv-tbl"><tbody>' +
-          '<tr><td class="kv-k">CLI binary</td><td class="kv-v">396,288 bytes (~387 KB) on Windows, 403,664 bytes (~394 KB) on Linux, 416,512 bytes (~407 KB) on macOS arm64</td></tr>' +
-          '<tr><td class="kv-k">60 FPS studio</td><td class="kv-v">464,896 bytes (~454 KB) on Windows, 477,416 bytes (~466 KB) on Linux, 486,880 bytes (~475 KB) on macOS, drawn by <a href="../ui/">Acuens UI 1.0.0</a></td></tr>' +
+          '<tr><td class="kv-k">CLI binary</td><td class="kv-v">400,896 bytes (~391 KB) on Windows, 404,920 bytes (~395 KB) on Linux, 416,656 bytes (~407 KB) on macOS arm64</td></tr>' +
+          '<tr><td class="kv-k">60 FPS studio</td><td class="kv-v">465,920 bytes (~455 KB) on Windows, 477,416 bytes (~466 KB) on Linux, 486,992 bytes (~476 KB) on macOS, drawn by <a href="../ui/">Acuens UI</a></td></tr>' +
           '<tr><td class="kv-k">Dual native output</td><td class="kv-v">True vector <code class="ic">PDF 1.7</code> (selectable text, bookmarks, repeating table headers) and reflowable <code class="ic">EPUB 3.3</code> (KDP / Apple Books / Kobo)</td></tr>' +
           '<tr><td class="kv-k">Speed &amp; RAM</td><td class="kv-v">101-page CJK + Latin + math book laid out and written in ~45 ms with ~12 MiB peak RAM; inputs up to 256 MB</td></tr>' +
           '<tr><td class="kv-k">Deterministic</td><td class="kv-v"><code class="ic">--deterministic</code> writes byte-identical PDF and EPUB files across runs and across GCC &amp; Clang</td></tr>' +
@@ -386,7 +386,7 @@ const DECK = {
           '<li><strong>Markdown+ &amp; vector graphics</strong>: covers, back-filled TOC links, numbered headings, callouts, multi-page tables with repeating headers, TeX math, charts and SVG paths.</li>' +
           '<li><strong>Native EPUB 3.3</strong>: built-in OCF/ZIP/Deflate writer, chapter-split XHTML5, pop-up footnotes, inline SVG formulas/charts and dark-mode styles.</li>' +
           '</ul>',
-        footnote_html: 'v1.1.4 adds canonical image path deduplication, effective print-resolution (<code class="ic">--min-ppi</code>) warnings, print CSS diagnostics and wrapped chart titles.'
+        footnote_html: 'v1.1.5 adds negative <code class="ic">z-index</code> stacking, 14.9x faster flat 131K-box layout, explicit <code class="ic">id=</code> anchors, <code class="ic">--strict</code>, and streaming <code class="ic">--manifest</code> / <code class="ic">preflight</code> diagnostics.'
       },
       {
         title_html: 'Pure C99 typography &amp; vector core',
@@ -402,15 +402,15 @@ const DECK = {
       {
         title_html: 'Build, release &amp; verification',
         body_html:
-          '<p class="p-body">Release CLIs and studios for Linux, macOS arm64 and Windows are compiled on GitHub Actions from tagged public source (<code class="ic">v1.1.4</code>) with GitHub SLSA build provenance attestations.</p>\n' +
-          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-press-v1.1.4-linux-x86_64 --repo acuens/press\n./acuens-press-v1.1.4-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<p class="p-body">Release CLIs and studios for Linux, macOS arm64 and Windows are compiled on GitHub Actions from tagged public source (<code class="ic">v1.1.5</code>) with GitHub SLSA build provenance attestations.</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-press-v1.1.5-linux-x86_64 --repo acuens/press\n./acuens-press-v1.1.5-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
           '<h2 class="sec-h">Automated release gates</h2>\n' +
           '<ul class="plain-list">' +
           '<li>CI runs independent PDF &amp; EPUB auditors, manuscript/CSS fuzzing, Linux ASan + UBSan, 100-page speed/RAM gates (&lt; 70 ms / &lt; 16 MiB), binary size limits and linkage allow-lists.</li>' +
           '<li>Every release includes <code class="ic">SHA256SUMS.txt</code>, <code class="ic">acuens-release.json</code> and a tagged source tarball.</li>' +
           '<li>MIT-licensed source — run <code class="ic">./build.sh</code> with GCC or Clang to reproduce all tests and audits.</li>' +
           '</ul>',
-        footnote_html: 'Source code and v1.1.4 binaries are linked directly at github.com/acuens/press below.'
+        footnote_html: 'Source code and v1.1.5 binaries are linked directly at github.com/acuens/press below.'
       }
     ]
   }

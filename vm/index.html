@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="vm v2.0.0 — Pure-C99 zero-dependency dual-backend micro-VM (~158–189 KB CLI & 81 KB 0-import WASM): Windows WHPX & Linux KVM 16-core x86_64 + deterministic RV64GC, Raw/VDI/QCOW2 CoW, 9P2000.L & sub-ms snapshots.">
+<meta property="og:title" content="acuens/vm · v2.0.0">
+<meta property="og:description" content="vm v2.0.0 — Pure-C99 zero-dependency dual-backend micro-VM (~158–189 KB CLI & 81 KB 0-import WASM): Windows WHPX & Linux KVM 16-core x86_64 + deterministic RV64GC, Raw/VDI/QCOW2 CoW, 9P2000.L & sub-ms snapshots.">
+<link rel="canonical" href="https://acuens.dev/vm/">
+<title>acuens/vm · v2.0.0</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+  @font-face {
+    font-family: 'WenKaiLocal';
+    src: local('LXGW WenKai GB Screen'), local('霞鹜文楷 GB 屏幕阅读版'), url('../fonts/wenkai-screen.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'WenKaiMonoLocal';
+    src: local('LXGW WenKai Mono GB Screen'), local('霞鹜文楷等宽 GB 屏幕阅读版'), url('../fonts/wenkai-mono.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  :root, [data-theme="light"] {
+    --bg: #faf8f4;
+    --page-bg: #f1ede5;
+    --fg: #181715;
+    --fg-sub: #363430;
+    --fg-muted: #7e7970;
+    --line: #dcd6ca;
+    --line-soft: #e8e3d9;
+    --code-bg: #f2eee6;
+    --code-border: #dcd5c7;
+    --code-fg: #22211e;
+    --ic-bg: #efebe2;
+    --ic-border: #dfd9cc;
+    --ic-fg: #22201d;
+    --note-bg: #f3efe7;
+    --accent: #a84c12;
+    --em-bg: rgba(168, 76, 18, 0.10);
+    --ctrl-bg: #faf8f4;
+    --ctrl-hover: #efebe2;
+    --shadow: 0 10px 36px rgba(24, 23, 21, 0.07);
+  }
+  [data-theme="dark"] {
+    --bg: #111315;
+    --page-bg: #0b0d0e;
+    --fg: #f0eee8;
+    --fg-sub: #c5c3bb;
+    --fg-muted: #7b7a74;
+    --line: #282c32;
+    --line-soft: #1f2328;
+    --code-bg: #171a1e;
+    --code-border: #2a2f36;
+    --code-fg: #e0ddd5;
+    --ic-bg: #1d2126;
+    --ic-border: #2c323a;
+    --ic-fg: #eae7df;
+    --note-bg: #171a1e;
+    --accent: #d68a50;
+    --em-bg: rgba(214, 138, 80, 0.15);
+    --ctrl-bg: #171a1e;
+    --ctrl-hover: #22262c;
+    --shadow: 0 14px 44px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-synthesis: none; }
+  button, input, select, textarea { font-family: inherit; }
+  body {
+    min-height: 100dvh;
+    background: var(--page-bg);
+    color: var(--fg);
+    font-family: 'WenKaiLocal', 'LXGW WenKai Screen', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px 14px 28px;
+    gap: 14px;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+  .mono {
+    font-family: 'WenKaiMonoLocal', 'WenKaiLocal', 'LXGW WenKai Screen', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  .topbar {
+    width: 100%; max-width: 660px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .topbar-links {
+    display: flex; align-items: center; gap: 10px; font-size: 13.5px;
+  }
+  .topbar-links a {
+    color: var(--fg-muted); text-decoration: none; border-bottom: 1px solid transparent;
+    padding-bottom: 1px; transition: color 0.14s ease, border-color 0.14s ease;
+  }
+  .topbar-links a.home-link { color: var(--fg); }
+  .topbar-links .sep { color: var(--line); user-select: none; }
+  .topbar-links a:hover { color: var(--fg); border-color: var(--line); }
+
+  .controls { display: flex; align-items: center; gap: 8px; }
+  .seg {
+    display: inline-flex; background: var(--ctrl-bg);
+    border: 1px solid var(--line); border-radius: 7px; padding: 2px;
+  }
+  .seg button, .icon-btn {
+    border: 0; background: transparent; color: var(--fg-muted);
+    font-size: 12.5px; padding: 5px 10px; border-radius: 5px;
+    cursor: pointer; transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .seg button.active {
+    background: var(--ctrl-hover); color: var(--fg); font-weight: 700;
+  }
+  .icon-btn {
+    background: var(--ctrl-bg); border: 1px solid var(--line); border-radius: 7px;
+    padding: 6px 11px;
+  }
+  .icon-btn:hover, .seg button:hover { color: var(--fg); }
+
+  .card-shell {
+    width: 100%; max-width: 660px;
+    min-height: 780px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 36px 44px 30px;
+    display: flex; flex-direction: column;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .hdr {
+    flex: 0 0 auto; height: 30px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px; color: var(--fg-muted); letter-spacing: 0.2px;
+  }
+
+  .title-rail {
+    flex: 0 0 auto;
+    margin-top: 28px; margin-bottom: 22px; min-height: 40px;
+    display: flex; align-items: flex-start;
+  }
+  .card-title {
+    font-size: 28px; font-weight: 700; line-height: 1.26;
+    color: var(--fg); letter-spacing: -0.2px;
+  }
+
+  .flow {
+    flex: 0 0 auto;
+    display: flex; flex-direction: column; gap: 19px;
+  }
+  .flow a, .quiet-note a {
+    color: var(--accent); text-decoration: none;
+    border-bottom: 1px solid var(--accent); padding-bottom: 1px;
+  }
+
+  .sec-h {
+    font-size: 18px; font-weight: 700; color: var(--fg);
+    margin-top: 6px; padding-left: 11px;
+    border-left: 3px solid var(--accent); line-height: 1.35;
+  }
+  .flow > .sec-h:first-child { margin-top: 0; }
+
+  .p-lead { font-size: 18px; line-height: 1.66; color: var(--fg-sub); }
+  .p-body { font-size: 17px; line-height: 1.66; color: var(--fg-sub); }
+
+  strong { font-weight: 700; color: var(--fg); }
+  .em { background: var(--em-bg); color: var(--fg); padding: 1px 5px; border-radius: 4px; font-weight: 700; }
+  .ic {
+    font-family: 'WenKaiMonoLocal', 'WenKaiLocal', 'LXGW WenKai Screen', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 0.86em; background: var(--ic-bg); color: var(--ic-fg);
+    border: 1px solid var(--ic-border); padding: 1px 5px; border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .kv-tbl { width: 100%; border-collapse: collapse; margin-top: 2px; }
+  .kv-tbl td {
+    padding: 15px 2px; vertical-align: top;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 16.5px; line-height: 1.56;
+  }
+  .kv-tbl tr:first-child td { border-top: 1px solid var(--line); }
+  .kv-tbl tr:last-child td { border-bottom: 1px solid var(--line); }
+  .kv-k {
+    width: 145px; font-weight: 700; color: var(--fg);
+    padding-right: 16px !important; white-space: nowrap;
+  }
+  .kv-v { color: var(--fg-sub); }
+
+  .plain-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .plain-list li {
+    font-size: 16.5px; line-height: 1.6; color: var(--fg-sub);
+    padding-left: 22px; position: relative;
+  }
+  .plain-list li::before {
+    content: "—"; position: absolute; left: 0; top: 0; color: var(--fg-muted);
+  }
+
+  .code-wrap { position: relative; }
+  .code-blk {
+    background: var(--code-bg); border: 1px solid var(--code-border);
+    border-radius: 8px; padding: 16px 18px; padding-right: 68px;
+    font-size: 13.5px; line-height: 1.72; color: var(--code-fg);
+    overflow-x: auto; white-space: pre;
+  }
+  .copy-btn {
+    position: absolute; top: 10px; right: 10px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--fg-muted);
+    font-size: 11.5px; padding: 4px 9px; border-radius: 5px; cursor: pointer;
+  }
+  .copy-btn:hover { color: var(--fg); border-color: var(--fg-muted); }
+
+  .foot-note { margin-top: auto; padding-top: 20px; }
+  .quiet-note {
+    background: var(--note-bg); border-left: 3px solid var(--accent);
+    padding: 13px 16px; border-radius: 0 6px 6px 0;
+    font-size: 15px; line-height: 1.54; color: var(--fg-sub);
+  }
+
+  .ftr {
+    flex: 0 0 auto; margin-top: 18px; padding-top: 14px;
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12.5px; color: var(--fg-muted);
+  }
+  .ftr a { color: var(--fg-muted); text-decoration: none; }
+  .ftr a:hover { color: var(--fg); }
+
+  .nav-bar {
+    width: 100%; max-width: 660px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .nav-btn {
+    border: 1px solid var(--line); background: var(--ctrl-bg); color: var(--fg-sub);
+    font-size: 13.5px; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--ctrl-hover); color: var(--fg); }
+  .nav-btn:disabled { opacity: 0.35; cursor: default; }
+
+  .dots { display: flex; gap: 8px; align-items: center; }
+  .dot {
+    border: 1px solid var(--line); background: var(--ctrl-bg); color: var(--fg-muted);
+    width: 30px; height: 30px; border-radius: 6px; font-size: 12px; cursor: pointer;
+  }
+  .dot.active { border-color: var(--accent); color: var(--fg); font-weight: 700; }
+
+  @media (max-width: 580px) {
+    body { padding: 12px 10px 22px; }
+    .card-shell { padding: 24px 20px 20px; min-height: 76dvh; border-radius: 10px; }
+    .card-title { font-size: 22px; }
+    .p-lead { font-size: 16px; }
+    .p-body, .plain-list li, .kv-tbl td { font-size: 15px; }
+    .kv-k { width: 112px; padding-right: 10px !important; }
+    .code-blk { font-size: 12px; padding: 13px 14px; }
+    .quiet-note { font-size: 13.5px; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-links">
+      <a class="home-link" href="../">← Acuens</a><span class="sep">·</span>
+      <a href="https://github.com/acuens/vm" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/acuens/vm/releases/tag/v2.0.0" target="_blank" rel="noopener">Releases</a>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" id="btn-zh">中文</button>
+        <button type="button" id="btn-en">EN</button>
+      </div>
+      <button type="button" class="icon-btn" id="btn-theme" aria-label="Toggle theme">深色</button>
+    </div>
+  </div>
+
+  <article class="card-shell" id="card-shell">
+    <header class="hdr">
+      <span id="hdr-left"></span>
+      <span class="tnum" id="hdr-right"></span>
+    </header>
+    <div class="title-rail"><h1 class="card-title" id="card-title"></h1></div>
+    <main class="flow" id="card-flow"></main>
+    <div class="foot-note" id="foot-note-wrap">
+      <div class="quiet-note" id="card-footnote"></div>
+    </div>
+    <footer class="ftr">
+      <span id="ftr-left"></span>
+      <a id="ftr-right" href="https://github.com/acuens/vm" target="_blank" rel="noopener"></a>
+    </footer>
+  </article>
+
+  <nav class="nav-bar" aria-label="Card navigation">
+    <button type="button" class="nav-btn" id="btn-prev">←</button>
+    <div class="dots tnum" id="dots"></div>
+    <button type="button" class="nav-btn" id="btn-next">→</button>
+  </nav>
+
+<script>
+const DECK = {
+  zh: {
+    header_left: 'acuens/vm · v2.0.0',
+    footer_left: 'acuens · MIT',
+    footer_right: 'github.com/acuens/vm',
+    page_title: 'acuens/vm v2.0.0 — 纯 C99 双后端微虚拟机（WHPX/KVM 原生虚拟化 + 81 KB WASM RV64GC）',
+    cards: [
+      {
+        title_html: 'vm v2.0：双后端微虚拟机与零导入浏览器 Linux',
+        body_html:
+          '<p class="p-lead">零第三方代码、零 SDK、零驱动、零 <code class="ic">libm</code>、零 Socket。一套共享设备核同时支撑 16 核原生硬件加速（Windows WHPX / Linux KVM）与随处可跑的确定性 RV64GC 解释器。</p>\n' +
+          '<table class="kv-tbl"><tbody>' +
+          '<tr><td class="kv-k">CLI 体积</td><td class="kv-v">Linux 162,000 字节（~158 KB）、macOS arm64 168,912 字节（~165 KB）、Windows 193,024 字节（~189 KB）</td></tr>' +
+          '<tr><td class="kv-k">零导入 WASM</td><td class="kv-v"><code class="ic">acuens-vm-rv64-v2.0.0.wasm</code> 仅 <strong>83,339 字节（~81 KB）</strong>，0 imports，浏览器内可直启真 Linux / OpenWrt / Alpine</td></tr>' +
+          '<tr><td class="kv-k">原生硬件核</td><td class="kv-v">Windows <code class="ic">WHPX</code>（动态加载，零驱动且与 VBS 兼容）+ Linux <code class="ic">/dev/kvm</code>，最高 16 核 SMP，单核 ~9,000 MIPS、1 ms 冷启</td></tr>' +
+          '<tr><td class="kv-k">磁盘与共享</td><td class="kv-v">直读 Raw / VirtualBox <code class="ic">.vdi</code> / QEMU <code class="ic">.qcow2</code>（内置 Deflate 解压）+ 内存写时复制 <code class="ic">--cow</code>；<code class="ic">9P2000.L</code> 路径囚笼禁逃逸</td></tr>' +
+          '<tr><td class="kv-k">亚毫秒快照</td><td class="kv-v">RV64GC 支持引用计数写时复制内存快照，仅回滚脏页（64 脏页约 0.03 ms），并支持压缩快照序列化保存与恢复</td></tr>' +
+          '</tbody></table>',
+        footnote_html: '天然为 AI Agent 与不可信代码沙箱设计：客体无法接触宿主内存、共享目录外文件或网络，支持指令燃料 <code class="ic">--fuel</code> 硬熔断。'
+      },
+      {
+        title_html: '怎么用',
+        body_html:
+          '<div class="code-wrap"><pre class="code-blk mono">acuens-vm info --json                                    # 查看宿主 CPU 与 whpx/kvm 能力\nacuens-vm run bzImage --backend native --cpus 4 --ram 4096 \\\n  --initrd initrd.img --disk debian.vdi --cow --share ./work:rw --stdin\nacuens-vm run Image --initrd openwrt.cpio.gz --cmdline "console=ttyS0"\nacuens-vm run program.elf --deterministic --fuel 100000000 --json\nacuens-vm inspect-disk disk.qcow2\nacuens-vm --bench --backend native</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<h2 class="sec-h">开箱直启真实发行版</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>标准 Linux 引导协议</strong>：NATIVE 后端直接生成 <code class="ic">boot_params</code>（E820）、ACPI 表（RSDP / XSDT / FADT / MADT / DSDT <code class="ic">LNRO0005</code>）与 MP 表，主流发行版内核的 <code class="ic">virtio_mmio</code> 驱动自动发现全部磁盘与 9P 共享。</li>' +
+          '<li><strong>零损试跑大镜像</strong>：挂载 <code class="ic">--cow</code> 后，几十 GB 的 VDI / QCOW2 镜像全程只读零字节落盘，关机即恢复原样。</li>' +
+          '<li><strong>默认自动分流</strong>：<code class="ic">--backend auto</code> 自动将 x86_64 <code class="ic">bzImage</code>/ELF 送交原生硬件加速，将 RISC-V 镜像送交确定性解释器。</li>' +
+          '</ul>',
+        footnote_html: '客体挂载宿主机目录仅需一行：<code class="ic">mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt</code>。'
+      },
+      {
+        title_html: '设备核、安全边界与 C / WASM 嵌入',
+        body_html:
+          '<div class="code-wrap"><pre class="code-blk mono">#include "acuens_vm.h"\navm_config cfg; avm_config_init(&amp;cfg); /* RV64GC + 内置 SBI v1.0 */\ncfg.cmdline = "console=ttyS0 root=/dev/vda";\ncfg.host = &amp;my_host;\navm_vm *vm; avm_create(&amp;vm, &amp;cfg);\navm_load_kernel(vm, image, image_len);\navm_disk *base, *cow;\navm_disk_open_auto(&amp;base, "debian.qcow2", 0);\navm_disk_wrap_cow(&amp;cow, base);\navm_attach_disk(vm, cow, 0);\navm_snapshot *snap; avm_snapshot_create(vm, &amp;snap);</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>完整自研软件核</strong>：RV64IMAFDC + Zicsr + Zifencei、纯整数 IEEE 754 浮点、Sv39 三级页表与分离 TLB、内置 SBI v1.0 固件与设备树生成器（DTB v17）。</li>' +
+          '<li><strong>硬核沙箱边界</strong>：VirtIO 描述符链防环防越界、9P 拒绝 <code class="ic">..</code> / 符号链接跟随 / Windows 设备名、只读共享严格返回 <code class="ic">EROFS</code>。</li>' +
+          '</ul>',
+        footnote_html: '详细架构与 100% 选项清单见仓库 <code class="ic">docs/ARCHITECTURE.md</code> 与 <code class="ic">skills/acuens-vm/SKILL.md</code>。'
+      },
+      {
+        title_html: '构建、发版与校验',
+        body_html:
+          '<p class="p-body">Linux、macOS arm64、Windows CLI 与 81 KB 零导入 WASM 模块均由 GitHub Actions 从 <code class="ic">v2.0.0</code> 公开标签自动编译，并签发 GitHub SLSA 构建溯源证明。</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-vm-v2.0.0-linux-x86_64 --repo acuens/vm\n./acuens-vm-v2.0.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<h2 class="sec-h">自动审计门禁</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li>CI 每次在真实 Linux <code class="ic">/dev/kvm</code>、Windows 与 macOS arm64 上运行 1,630+ 项单测、双微内核启动（RV64 + x86_64 bzImage/ELF/raw）、8 类解析器各 5,000 次变异模糊测试、ASan/UBSan/LSan 与 <code class="ic">wasm32</code> 零导入检查。</li>' +
+          '<li>每次发版附带 <code class="ic">SHA256SUMS.txt</code>、<code class="ic">acuens-release.json</code> 与源码归档。</li>' +
+          '<li>源码 MIT 开源，GCC / Clang + Bash 运行 <code class="ic">./build.sh</code> 即可独立复现全部测试与审计。</li>' +
+          '</ul>',
+        footnote_html: '源码仓库与 v2.0.0 全平台产物请点击下方 github.com/acuens/vm 或顶部 Releases 获取。'
+      }
+    ]
+  },
+  en: {
+    header_left: 'acuens/vm · v2.0.0',
+    footer_left: 'acuens · MIT',
+    footer_right: 'github.com/acuens/vm',
+    page_title: 'acuens/vm v2.0.0 — Pure-C99 dual-backend micro-VM (WHPX/KVM + 81 KB WASM RV64GC)',
+    cards: [
+      {
+        title_html: 'vm v2.0: Dual-backend micro-VM &amp; browser Linux',
+        body_html:
+          '<p class="p-lead">Zero third-party code, no SDK, no kernel drivers, no <code class="ic">libm</code>, no sockets. One shared device core powers 16-vCPU native hardware virtualization (Windows WHPX &amp; Linux KVM) and a deterministic RV64GC interpreter anywhere.</p>\n' +
+          '<table class="kv-tbl"><tbody>' +
+          '<tr><td class="kv-k">CLI binary</td><td class="kv-v">162,000 bytes (~158 KB) on Linux, 168,912 bytes (~165 KB) on macOS arm64, 193,024 bytes (~189 KB) on Windows</td></tr>' +
+          '<tr><td class="kv-k">0-import WASM</td><td class="kv-v"><code class="ic">acuens-vm-rv64-v2.0.0.wasm</code> is <strong>83,339 bytes (~81 KB)</strong> with 0 imports — boots real Linux, OpenWrt &amp; Alpine in a browser</td></tr>' +
+          '<tr><td class="kv-k">Native hypervisor</td><td class="kv-v">Windows <code class="ic">WHPX</code> (dynamically loaded, VBS-safe) &amp; Linux <code class="ic">/dev/kvm</code>, up to 16 vCPUs, ~9,000 MIPS, ~1 ms cold boot</td></tr>' +
+          '<tr><td class="kv-k">Disks &amp; shares</td><td class="kv-v">Raw, VirtualBox <code class="ic">.vdi</code> &amp; QEMU <code class="ic">.qcow2</code> (built-in Deflate) behind in-memory <code class="ic">--cow</code> overlays; jailed <code class="ic">9P2000.L</code> shares</td></tr>' +
+          '<tr><td class="kv-k">Sub-ms snapshots</td><td class="kv-v">Ref-counted CoW RAM snapshots on RV64GC roll back only dirty pages (~0.03 ms for 64 pages) with compressed save/load</td></tr>' +
+          '</tbody></table>',
+        footnote_html: 'Built for AI agent &amp; untrusted sandboxes: guests cannot touch host RAM, files outside their share, or the network, with hard <code class="ic">--fuel</code> cutoffs.'
+      },
+      {
+        title_html: 'Quick start',
+        body_html:
+          '<div class="code-wrap"><pre class="code-blk mono">acuens-vm info --json                                    # probe host CPUs &amp; whpx/kvm\nacuens-vm run bzImage --backend native --cpus 4 --ram 4096 \\\n  --initrd initrd.img --disk debian.vdi --cow --share ./work:rw --stdin\nacuens-vm run Image --initrd openwrt.cpio.gz --cmdline "console=ttyS0"\nacuens-vm run program.elf --deterministic --fuel 100000000 --json\nacuens-vm inspect-disk disk.qcow2\nacuens-vm --bench --backend native</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<h2 class="sec-h">Boots stock Linux kernels out of the box</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>Standard 64-bit boot protocol</strong>: the NATIVE backend emits <code class="ic">boot_params</code> (E820), ACPI tables (RSDP/XSDT/FADT/MADT/DSDT <code class="ic">LNRO0005</code>) and MP tables so distro kernels discover every VirtIO slot automatically.</li>' +
+          '<li><strong>Zero-write CoW overlays</strong>: wrap multi-gigabyte VDI or QCOW2 images with <code class="ic">--cow</code> so 0 bytes ever touch the base image.</li>' +
+          '<li><strong>Smart auto routing</strong>: <code class="ic">--backend auto</code> dispatches x86_64 <code class="ic">bzImage</code>/ELF to WHPX/KVM and RISC-V images to the deterministic interpreter.</li>' +
+          '</ul>',
+        footnote_html: 'Mount the host share inside Linux with <code class="ic">mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt</code>.'
+      },
+      {
+        title_html: 'Device core, sandbox edges &amp; C / WASM API',
+        body_html:
+          '<div class="code-wrap"><pre class="code-blk mono">#include "acuens_vm.h"\navm_config cfg; avm_config_init(&amp;cfg); /* RV64GC + built-in SBI v1.0 */\ncfg.cmdline = "console=ttyS0 root=/dev/vda";\ncfg.host = &amp;my_host;\navm_vm *vm; avm_create(&amp;vm, &amp;cfg);\navm_load_kernel(vm, image, image_len);\navm_disk *base, *cow;\navm_disk_open_auto(&amp;base, "debian.qcow2", 0);\navm_disk_wrap_cow(&amp;cow, base);\navm_attach_disk(vm, cow, 0);\navm_snapshot *snap; avm_snapshot_create(vm, &amp;snap);</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>Complete freestanding RV64GC</strong>: RV64IMAFDC + Zicsr/Zifencei, integer-exact IEEE 754 F/D, Sv39 MMU with split TLBs, built-in SBI v1.0 firmware and DTB v17 generator.</li>' +
+          '<li><strong>Hardened boundaries</strong>: bounded VirtIO descriptor chains, 9P jail blocking <code class="ic">..</code>, symlinks &amp; Windows device names, and read-only shares returning <code class="ic">EROFS</code>.</li>' +
+          '</ul>',
+        footnote_html: 'See <code class="ic">docs/ARCHITECTURE.md</code> and <code class="ic">skills/acuens-vm/SKILL.md</code> for full C/WASM reference.'
+      },
+      {
+        title_html: 'Build, release &amp; verification',
+        body_html:
+          '<p class="p-body">Release CLIs for Linux, macOS arm64, Windows and the 81 KB 0-import WASM module are compiled on GitHub Actions from tagged public source (<code class="ic">v2.0.0</code>) with SLSA build provenance attestations.</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-vm-v2.0.0-linux-x86_64 --repo acuens/vm\n./acuens-vm-v2.0.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<h2 class="sec-h">Automated release gates</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li>CI runs 1,630+ tests across live Linux <code class="ic">/dev/kvm</code>, Windows and macOS arm64, dual microkernel boots (RV64 + x86_64 bzImage/ELF/raw), 5,000 mutations per parser, ASan/UBSan/LSan and <code class="ic">wasm32</code> zero-import audits.</li>' +
+          '<li>Every release ships with <code class="ic">SHA256SUMS.txt</code>, <code class="ic">acuens-release.json</code> and a tagged source tarball.</li>' +
+          '<li>MIT-licensed source — run <code class="ic">./build.sh</code> with GCC or Clang to reproduce all tests and audits.</li>' +
+          '</ul>',
+        footnote_html: 'Source code and v2.0.0 binaries are linked directly at github.com/acuens/vm below.'
+      }
+    ]
+  }
+};
+const LANGS = Object.keys(DECK);
+
+function getInitState() {
+  const q = new URLSearchParams(location.search);
+  const qLang = q.get('lang');
+  const savedLang = localStorage.getItem('acuens_card_lang');
+  const navLang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  let lang = qLang || savedLang || navLang;
+  if (!DECK[lang]) lang = LANGS[0];
+
+  const qTheme = q.get('theme');
+  const savedTheme = localStorage.getItem('acuens_card_theme');
+  const theme = (qTheme === 'dark' || qTheme === 'light') ? qTheme : (savedTheme || 'light');
+
+  const n = DECK[lang].cards.length;
+  let card = parseInt(q.get('card') || '1', 10);
+  if (isNaN(card) || card < 1 || card > n) card = 1;
+  return { lang, theme, card };
+}
+
+const state = getInitState();
+
+function syncUrl() {
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set('lang', state.lang);
+    u.searchParams.set('theme', state.theme);
+    u.searchParams.set('card', String(state.card));
+    history.replaceState(null, '', u.toString());
+  } catch (_) {}
+}
+
+function render() {
+  const loc = DECK[state.lang];
+  const total = loc.cards.length;
+  if (state.card > total) state.card = total;
+  const c = loc.cards[state.card - 1];
+
+  document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.title = loc.page_title;
+
+  document.getElementById('btn-zh').classList.toggle('active', state.lang === 'zh');
+  document.getElementById('btn-en').classList.toggle('active', state.lang === 'en');
+  document.getElementById('btn-theme').textContent = state.theme === 'light'
+    ? (state.lang === 'zh' ? '深色' : 'Dark')
+    : (state.lang === 'zh' ? '浅色' : 'Light');
+
+  document.getElementById('hdr-left').textContent = loc.header_left;
+  document.getElementById('hdr-right').textContent =
+    String(state.card).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+  document.getElementById('card-title').innerHTML = c.title_html;
+  document.getElementById('card-flow').innerHTML = c.body_html;
+
+  const fnWrap = document.getElementById('foot-note-wrap');
+  if (c.footnote_html) {
+    fnWrap.style.display = '';
+    document.getElementById('card-footnote').innerHTML = c.footnote_html;
+  } else {
+    fnWrap.style.display = 'none';
+  }
+
+  document.getElementById('ftr-left').textContent = loc.footer_left;
+  document.getElementById('ftr-right').textContent = loc.footer_right;
+
+  const prevBtn = document.getElementById('btn-prev');
+  const nextBtn = document.getElementById('btn-next');
+  prevBtn.textContent = state.lang === 'zh' ? '← 上一页' : '← Prev';
+  nextBtn.textContent = state.lang === 'zh' ? '下一页 →' : 'Next →';
+  prevBtn.disabled = state.card <= 1;
+  nextBtn.disabled = state.card >= total;
+
+  const dots = document.getElementById('dots');
+  dots.innerHTML = '';
+  for (let i = 1; i <= total; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dot' + (i === state.card ? ' active' : '');
+    b.textContent = String(i).padStart(2, '0');
+    b.onclick = () => { state.card = i; render(); };
+    dots.appendChild(b);
+  }
+
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.textContent = state.lang === 'zh' ? '复制' : 'Copy';
+    btn.onclick = async () => {
+      const pre = btn.parentElement.querySelector('pre');
+      if (!pre) return;
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        btn.textContent = state.lang === 'zh' ? '已复制' : 'Copied';
+        setTimeout(() => { btn.textContent = state.lang === 'zh' ? '复制' : 'Copy'; }, 1400);
+      } catch (_) {}
+    };
+  });
+
+  localStorage.setItem('acuens_card_lang', state.lang);
+  localStorage.setItem('acuens_card_theme', state.theme);
+  syncUrl();
+}
+
+document.getElementById('btn-zh').onclick = () => { if (DECK.zh) { state.lang = 'zh'; render(); } };
+document.getElementById('btn-en').onclick = () => { if (DECK.en) { state.lang = 'en'; render(); } };
+document.getElementById('btn-theme').onclick = () => {
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
+  render();
+};
+document.getElementById('btn-prev').onclick = () => { if (state.card > 1) { state.card--; render(); } };
+document.getElementById('btn-next').onclick = () => {
+  const total = DECK[state.lang].cards.length;
+  if (state.card < total) { state.card++; render(); }
+};
+
+window.addEventListener('keydown', e => {
+  if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  const total = DECK[state.lang].cards.length;
+  if (e.key === 'ArrowLeft' && state.card > 1) { state.card--; render(); }
+  else if (e.key === 'ArrowRight' && state.card < total) { state.card++; render(); }
+});
+
+let touchX = null;
+const shell = document.getElementById('card-shell');
+shell.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+shell.addEventListener('touchend', e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  touchX = null;
+  const total = DECK[state.lang].cards.length;
+  if (dx < -45 && state.card < total) { state.card++; render(); }
+  else if (dx > 45 && state.card > 1) { state.card--; render(); }
+}, { passive: true });
+
+document.querySelectorAll('.home-link').forEach(a => {
+  if (location.protocol === 'file:' && a.getAttribute('href') === '../') {
+    a.setAttribute('href', '../index.html');
+  }
+});
+
+render();
+</script>
+</body>
+</html>
