@@ -263,9 +263,7 @@
 <body>
   <div class="topbar">
     <div class="topbar-links">
-      <a class="home-link" href="../">← Acuens</a><span class="sep">·</span>
-      <a href="https://github.com/acuens/vm" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/acuens/vm/releases/tag/v2.0.0" target="_blank" rel="noopener">Releases</a>
+      <a class="home-link" href="../">← Acuens</a>
     </div>
     <div class="controls">
       <div class="seg" role="group" aria-label="Language">
@@ -288,7 +286,7 @@
     </div>
     <footer class="ftr">
       <span id="ftr-left"></span>
-      <a id="ftr-right" href="https://github.com/acuens/vm" target="_blank" rel="noopener"></a>
+      <a id="ftr-right" class="home-link" href="../"></a>
     </footer>
   </article>
 
@@ -302,8 +300,8 @@
 const DECK = {
   zh: {
     header_left: 'acuens/vm · v2.0.0',
-    footer_left: 'acuens · MIT',
-    footer_right: 'github.com/acuens/vm',
+    footer_left: 'acuens · 私有核心引擎',
+    footer_right: 'acuens.dev',
     page_title: 'acuens/vm v2.0.0 — 纯 C99 双后端微虚拟机（WHPX/KVM 原生虚拟化 + 81 KB WASM RV64GC）',
     cards: [
       {
@@ -339,27 +337,27 @@ const DECK = {
           '<li><strong>完整自研软件核</strong>：RV64IMAFDC + Zicsr + Zifencei、纯整数 IEEE 754 浮点、Sv39 三级页表与分离 TLB、内置 SBI v1.0 固件与设备树生成器（DTB v17）。</li>' +
           '<li><strong>硬核沙箱边界</strong>：VirtIO 描述符链防环防越界、9P 拒绝 <code class="ic">..</code> / 符号链接跟随 / Windows 设备名、只读共享严格返回 <code class="ic">EROFS</code>。</li>' +
           '</ul>',
-        footnote_html: '详细架构与 100% 选项清单见仓库 <code class="ic">docs/ARCHITECTURE.md</code> 与 <code class="ic">skills/acuens-vm/SKILL.md</code>。'
+        footnote_html: '内部核心引擎：源码私有维护，驱动 Acuens 本地沙箱与浏览器 Linux 运行时产品。'
       },
       {
-        title_html: '构建、发版与校验',
+        title_html: '工程门禁与质量验证',
         body_html:
-          '<p class="p-body">Linux、macOS arm64、Windows CLI 与 81 KB 零导入 WASM 模块均由 GitHub Actions 从 <code class="ic">v2.0.0</code> 公开标签自动编译，并签发 GitHub SLSA 构建溯源证明。</p>\n' +
-          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-vm-v2.0.0-linux-x86_64 --repo acuens/vm\n./acuens-vm-v2.0.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<p class="p-body"><code class="ic">acuens/vm</code> 作为 Acuens 私有核心引擎维护，三端 CLI（Linux、macOS arm64、Windows）与 81 KB 零导入 WASM 模块均执行全自动化交叉验证门禁。</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">./acuens-vm --selftest\n./acuens-vm --bench --backend native\n./acuens-vm info --json</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
           '<h2 class="sec-h">自动审计门禁</h2>\n' +
           '<ul class="plain-list">' +
-          '<li>CI 每次在真实 Linux <code class="ic">/dev/kvm</code>、Windows 与 macOS arm64 上运行 1,630+ 项单测、双微内核启动（RV64 + x86_64 bzImage/ELF/raw）、8 类解析器各 5,000 次变异模糊测试、ASan/UBSan/LSan 与 <code class="ic">wasm32</code> 零导入检查。</li>' +
-          '<li>每次发版附带 <code class="ic">SHA256SUMS.txt</code>、<code class="ic">acuens-release.json</code> 与源码归档。</li>' +
-          '<li>源码 MIT 开源，GCC / Clang + Bash 运行 <code class="ic">./build.sh</code> 即可独立复现全部测试与审计。</li>' +
+          '<li>在真实 Linux <code class="ic">/dev/kvm</code>、Windows WHPX 与 macOS arm64 上运行 1,630+ 项单测、双微内核启动（RV64 + x86_64 bzImage/ELF/raw）、8 类解析器各 5,000 次变异模糊测试、ASan/UBSan/LSan 与 <code class="ic">wasm32</code> 零导入检查。</li>' +
+          '<li>二进制体积、系统库白名单（Linux 仅 <code class="ic">libc.so.6</code>，Windows 仅 <code class="ic">KERNEL32</code> + UCRT）与确定性输出全部自动校验。</li>' +
+          '<li>核心源码私有维护，相关桌面与浏览器沙箱成品将通过 <code class="ic">acuens.dev</code> 发布。</li>' +
           '</ul>',
-        footnote_html: '源码仓库与 v2.0.0 全平台产物请点击下方 github.com/acuens/vm 或顶部 Releases 获取。'
+        footnote_html: '返回 <a class="home-link" href="../">acuens.dev</a> 查看全部开源工具与核心引擎。'
       }
     ]
   },
   en: {
     header_left: 'acuens/vm · v2.0.0',
-    footer_left: 'acuens · MIT',
-    footer_right: 'github.com/acuens/vm',
+    footer_left: 'acuens · Private Core Engine',
+    footer_right: 'acuens.dev',
     page_title: 'acuens/vm v2.0.0 — Pure-C99 dual-backend micro-VM (WHPX/KVM + 81 KB WASM RV64GC)',
     cards: [
       {
@@ -395,20 +393,20 @@ const DECK = {
           '<li><strong>Complete freestanding RV64GC</strong>: RV64IMAFDC + Zicsr/Zifencei, integer-exact IEEE 754 F/D, Sv39 MMU with split TLBs, built-in SBI v1.0 firmware and DTB v17 generator.</li>' +
           '<li><strong>Hardened boundaries</strong>: bounded VirtIO descriptor chains, 9P jail blocking <code class="ic">..</code>, symlinks &amp; Windows device names, and read-only shares returning <code class="ic">EROFS</code>.</li>' +
           '</ul>',
-        footnote_html: 'See <code class="ic">docs/ARCHITECTURE.md</code> and <code class="ic">skills/acuens-vm/SKILL.md</code> for full C/WASM reference.'
+        footnote_html: 'Maintained privately as a core engine powering Acuens local sandboxes and browser Linux runtimes.'
       },
       {
-        title_html: 'Build, release &amp; verification',
+        title_html: 'Engineering gates &amp; verification',
         body_html:
-          '<p class="p-body">Release CLIs for Linux, macOS arm64, Windows and the 81 KB 0-import WASM module are compiled on GitHub Actions from tagged public source (<code class="ic">v2.0.0</code>) with SLSA build provenance attestations.</p>\n' +
-          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-vm-v2.0.0-linux-x86_64 --repo acuens/vm\n./acuens-vm-v2.0.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
-          '<h2 class="sec-h">Automated release gates</h2>\n' +
+          '<p class="p-body"><code class="ic">acuens/vm</code> is maintained privately as a core Acuens engine; Linux, macOS arm64, Windows CLIs and the 81 KB 0-import WASM module pass automated cross-platform verification gates.</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">./acuens-vm --selftest\n./acuens-vm --bench --backend native\n./acuens-vm info --json</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<h2 class="sec-h">Automated engineering gates</h2>\n' +
           '<ul class="plain-list">' +
-          '<li>CI runs 1,630+ tests across live Linux <code class="ic">/dev/kvm</code>, Windows and macOS arm64, dual microkernel boots (RV64 + x86_64 bzImage/ELF/raw), 5,000 mutations per parser, ASan/UBSan/LSan and <code class="ic">wasm32</code> zero-import audits.</li>' +
-          '<li>Every release ships with <code class="ic">SHA256SUMS.txt</code>, <code class="ic">acuens-release.json</code> and a tagged source tarball.</li>' +
-          '<li>MIT-licensed source — run <code class="ic">./build.sh</code> with GCC or Clang to reproduce all tests and audits.</li>' +
+          '<li>Runs 1,630+ tests across live Linux <code class="ic">/dev/kvm</code>, Windows WHPX and macOS arm64, dual microkernel boots (RV64 + x86_64 bzImage/ELF/raw), 5,000 mutations per parser, ASan/UBSan/LSan and <code class="ic">wasm32</code> zero-import audits.</li>' +
+          '<li>Enforces strict binary size caps, minimal OS linkage (<code class="ic">libc.so.6</code> only on Linux; <code class="ic">KERNEL32</code> + UCRT on Windows) and deterministic execution.</li>' +
+          '<li>Source is maintained privately; finished desktop and browser products will ship via <code class="ic">acuens.dev</code>.</li>' +
           '</ul>',
-        footnote_html: 'Source code and v2.0.0 binaries are linked directly at github.com/acuens/vm below.'
+        footnote_html: 'Return to <a class="home-link" href="../">acuens.dev</a> for all open-source tools and core engines.'
       }
     ]
   }

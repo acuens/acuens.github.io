@@ -264,8 +264,6 @@
   <div class="topbar">
     <div class="topbar-links">
       <a class="home-link" href="../">← Acuens</a><span class="sep">·</span>
-      <a href="https://github.com/acuens/infer" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/acuens/infer/releases/tag/v1.0.0" target="_blank" rel="noopener">Releases</a>
       <a href="https://huggingface.co/collections/acuens/acuens-infer-v10-verified-local-gguf-models-6b26d07ea20210a27c78a5bd" target="_blank" rel="noopener">Models</a>
     </div>
     <div class="controls">
@@ -289,7 +287,7 @@
     </div>
     <footer class="ftr">
       <span id="ftr-left"></span>
-      <a id="ftr-right" href="https://github.com/acuens/infer" target="_blank" rel="noopener"></a>
+      <a id="ftr-right" class="home-link" href="../"></a>
     </footer>
   </article>
 
@@ -303,8 +301,8 @@
 const DECK = {
   zh: {
     header_left: 'acuens/infer · v1.0.0',
-    footer_left: 'acuens · MIT',
-    footer_right: 'github.com/acuens/infer',
+    footer_left: 'acuens · 私有核心引擎',
+    footer_right: 'acuens.dev',
     page_title: 'acuens/infer v1.0.0 — 纯 C99 零依赖本地 GGUF 推理引擎',
     cards: [
       {
@@ -346,27 +344,27 @@ const DECK = {
           '<li><strong>运行时硬加速</strong>：CPU 自动调度 AVX2/FMA/F16C 或 ARM64 NEON 寄存器分块 GEMM；GPU 运行时软加载 Vulkan 1.1 并直发手写 SPIR-V 分块 GEMM 与注意力着色器。</li>' +
           '<li><strong>独立 FP64 对拍</strong>：全部九种量化与三大架构相对独立 Python FP64 参考误差 &lt; <code class="ic">1e-6</code>（余弦 1.000000000），CPU/Vulkan 相对标量 &lt; <code class="ic">1e-5</code>。</li>' +
           '</ul>',
-        footnote_html: '详细内核架构与语音元数据规范见仓库 <code class="ic">docs/ARCHITECTURE.md</code>。'
+        footnote_html: '核心引擎源码私有维护，配套 9 枚实测 GGUF 模型合集公开托管于 Hugging Face。'
       },
       {
-        title_html: '构建、发版与校验',
+        title_html: '工程门禁与质量验证',
         body_html:
-          '<p class="p-body">Windows、Linux 与 macOS arm64 正式版均由 GitHub Actions 从 <code class="ic">v1.0.0</code> 公开标签直接编译（含真实 Apple Silicon NEON 实测），同一次运行签发 GitHub SLSA 构建溯源证明。</p>\n' +
-          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-infer-v1.0.0-linux-x86_64 --repo acuens/infer\n./acuens-infer-v1.0.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<p class="p-body"><code class="ic">acuens/infer</code> 作为 Acuens 私有核心推理引擎维护，在 Windows、Linux 与 Apple Silicon macOS 上执行全自动数值与安全门禁。</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">./acuens-infer --selftest\n./acuens-infer --bench\n./acuens-infer devices --json</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
           '<h2 class="sec-h">自动审计门禁</h2>\n' +
           '<ul class="plain-list">' +
-          '<li>CI 自动跑 20,000 次 GGUF 变异 + 2,000 次 WAV 模糊测试、FP64 数值对拍、Linux ASan + UBSan、0 堆分配验证、单文件体积与 <code class="ic">libc.so.6</code> 独占检查。</li>' +
+          '<li>自动执行 20,000 次 GGUF 变异 + 2,000 次 WAV 模糊测试、FP64 数值对拍、Linux ASan + UBSan、0 堆分配验证、单文件体积与 <code class="ic">libc.so.6</code> 独占检查。</li>' +
           '<li>GCC 与 Clang 构建在 <code class="ic">--seed 42 --backend scalar</code> 下输出逐字节一致的 JSON。</li>' +
-          '<li>每次发版附带 <code class="ic">SHA256SUMS.txt</code>、<code class="ic">acuens-release.json</code> 与源码归档。</li>' +
+          '<li>核心引擎源码私有维护，驱动 Acuens 离线转写与本地 AI 系列产品；9 枚官方验证 GGUF 模型持续公开在 Hugging Face。</li>' +
           '</ul>',
-        footnote_html: '源码仓库与 v1.0.0 三端程序请点击下方 github.com/acuens/infer 或顶部 Releases 获取。'
+        footnote_html: '返回 <a class="home-link" href="../">acuens.dev</a> 查看全部开源工具与核心引擎。'
       }
     ]
   },
   en: {
     header_left: 'acuens/infer · v1.0.0',
-    footer_left: 'acuens · MIT',
-    footer_right: 'github.com/acuens/infer',
+    footer_left: 'acuens · Private Core Engine',
+    footer_right: 'acuens.dev',
     page_title: 'acuens/infer v1.0.0 — Pure-C99 zero-dependency GGUF inference',
     cards: [
       {
@@ -408,20 +406,20 @@ const DECK = {
           '<li><strong>Runtime dispatch</strong>: register-blocked AVX2/FMA/F16C or ARM64 NEON GEMM on CPU; runtime-loaded Vulkan 1.1 with hand-written SPIR-V 64×128 tiled GEMM &amp; tiled attention shaders on GPU.</li>' +
           '<li><strong>FP64 parity audit</strong>: all 9 weight types and 3 architectures match an independent FP64 Python reference within <code class="ic">1e-6</code> (cosine 1.000000000); CPU/Vulkan match scalar within <code class="ic">1e-5</code>.</li>' +
           '</ul>',
-        footnote_html: 'See <code class="ic">docs/ARCHITECTURE.md</code> for kernel internals and speech metadata keys.'
+        footnote_html: 'Core engine source is maintained privately; the 9 verified GGUF models remain public on Hugging Face.'
       },
       {
-        title_html: 'Build, release &amp; verification',
+        title_html: 'Engineering gates &amp; verification',
         body_html:
-          '<p class="p-body">Release binaries for Linux, macOS arm64 and Windows are compiled on GitHub Actions from tagged public source (<code class="ic">v1.0.0</code>, including real Apple Silicon NEON runs) with GitHub SLSA build provenance attestations.</p>\n' +
-          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-infer-v1.0.0-linux-x86_64 --repo acuens/infer\n./acuens-infer-v1.0.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
-          '<h2 class="sec-h">Automated release gates</h2>\n' +
+          '<p class="p-body"><code class="ic">acuens/infer</code> is maintained privately as a core Acuens inference engine, passing automated numerical and memory-safety gates across Linux, Windows and Apple Silicon macOS.</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">./acuens-infer --selftest\n./acuens-infer --bench\n./acuens-infer devices --json</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<h2 class="sec-h">Automated engineering gates</h2>\n' +
           '<ul class="plain-list">' +
-          '<li>CI runs 20,000 GGUF + 2,000 WAV fuzz vectors, FP64 parity audits, Linux ASan + UBSan, zero-malloc checks, binary size caps and <code class="ic">libc.so.6</code>-only linkage verification.</li>' +
+          '<li>Runs 20,000 GGUF + 2,000 WAV fuzz vectors, FP64 parity audits, Linux ASan + UBSan, zero-malloc checks, binary size caps and <code class="ic">libc.so.6</code>-only linkage verification.</li>' +
           '<li>GCC and Clang produce byte-identical <code class="ic">--json</code> output under <code class="ic">--seed 42 --backend scalar</code>.</li>' +
-          '<li>Every release includes <code class="ic">SHA256SUMS.txt</code>, <code class="ic">acuens-release.json</code> and a tagged source tarball.</li>' +
+          '<li>Source is maintained privately to power Acuens local-AI products; the 9 verified GGUF models remain publicly hosted on Hugging Face.</li>' +
           '</ul>',
-        footnote_html: 'Source code and v1.0.0 binaries are linked directly at github.com/acuens/infer below.'
+        footnote_html: 'Return to <a class="home-link" href="../">acuens.dev</a> for all open-source tools and core engines.'
       }
     ]
   }

@@ -263,9 +263,7 @@
 <body>
   <div class="topbar">
     <div class="topbar-links">
-      <a class="home-link" href="../">← Acuens</a><span class="sep">·</span>
-      <a href="https://github.com/acuens/press" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/acuens/press/releases/tag/v1.1.5" target="_blank" rel="noopener">Releases</a>
+      <a class="home-link" href="../">← Acuens</a>
     </div>
     <div class="controls">
       <div class="seg" role="group" aria-label="Language">
@@ -288,7 +286,7 @@
     </div>
     <footer class="ftr">
       <span id="ftr-left"></span>
-      <a id="ftr-right" href="https://github.com/acuens/press" target="_blank" rel="noopener"></a>
+      <a id="ftr-right" class="home-link" href="../"></a>
     </footer>
   </article>
 
@@ -302,8 +300,8 @@
 const DECK = {
   zh: {
     header_left: 'acuens/press · v1.1.5',
-    footer_left: 'acuens · MIT',
-    footer_right: 'github.com/acuens/press',
+    footer_left: 'acuens · 私有核心引擎',
+    footer_right: 'acuens.dev',
     page_title: 'acuens/press v1.1.5 — 纯 C99 零依赖矢量出版引擎（PDF 1.7 + EPUB 3.3）',
     cards: [
       {
@@ -340,27 +338,27 @@ const DECK = {
           '<li><strong>全矢量彩色 Emoji 与中文禁则</strong>：支持 COLR v1 原生渐变着色、COLR v0 矢量图层及 CBDT/sbix 位图，全部包裹 <code class="ic">/ActualText</code>；默认开启中文避头尾、中西文 1/4 间距与孤寡行保护。</li>' +
           '<li><strong>零 libm 与零外部依赖</strong>：CLI 仅链接系统 C 库（Linux 仅 <code class="ic">libc.so.6</code>），连 <code class="ic">libm</code> 都不链；默认优先选用霞鹜文楷屏幕阅读版，也可用 <code class="ic">--no-system-fonts</code> 完全锁死字体。</li>' +
           '</ul>',
-        footnote_html: '详见仓库 <code class="ic">docs/ARCHITECTURE.md</code> 与面向人类/智能体作者的 <code class="ic">skills/acuens-press/SKILL.md</code>。'
+        footnote_html: '作为 Acuens 私有核心出版引擎维护，驱动高精度 PDF / EPUB 出版工具与报告生成产品。'
       },
       {
-        title_html: '构建、发版与校验',
+        title_html: '工程门禁与质量验证',
         body_html:
-          '<p class="p-body">Windows、Linux 与 macOS arm64 正式版 CLI 与预览台均由 GitHub Actions 从 <code class="ic">v1.1.5</code> 公开标签直接编译，并签发 GitHub SLSA 构建溯源证明。</p>\n' +
-          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-press-v1.1.5-linux-x86_64 --repo acuens/press\n./acuens-press-v1.1.5-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<p class="p-body"><code class="ic">acuens/press</code> 作为 Acuens 私有核心出版引擎维护，跨 Windows、Linux 与 macOS arm64 执行全自动化排版、PDF/EPUB 审计与性能门禁。</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">./acuens-press --selftest\n./acuens-press build book.md -o book.pdf --deterministic --json</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
           '<h2 class="sec-h">自动审计门禁</h2>\n' +
           '<ul class="plain-list">' +
-          '<li>CI 每次自动执行独立 PDF 与 EPUB 审计器、畸形书稿/CSS Fuzz、Linux ASan + UBSan、百页性能门禁（&lt; 70 ms / &lt; 16 MiB）以及体积与库白名单检查。</li>' +
-          '<li>每次发版附带 <code class="ic">SHA256SUMS.txt</code>、<code class="ic">acuens-release.json</code> 与源码归档。</li>' +
-          '<li>源码 MIT 开源，GCC / Clang + Bash 运行 <code class="ic">./build.sh</code> 即可独立复现全部测试与审计。</li>' +
+          '<li>自动执行独立 PDF 与 EPUB 审计器、畸形书稿/CSS Fuzz、Linux ASan + UBSan、百页性能门禁（&lt; 70 ms / &lt; 16 MiB）以及体积与库白名单检查。</li>' +
+          '<li><code class="ic">--deterministic</code> 保证同一书稿跨编译器产出逐字节一致的真矢量 PDF 与 EPUB。</li>' +
+          '<li>核心源码私有维护，相关桌面出版与文档成品将通过 <code class="ic">acuens.dev</code> 发布。</li>' +
           '</ul>',
-        footnote_html: '源码仓库与 v1.1.5 三端程序请点击下方 github.com/acuens/press 或顶部 Releases 获取。'
+        footnote_html: '返回 <a class="home-link" href="../">acuens.dev</a> 查看全部开源工具与核心引擎。'
       }
     ]
   },
   en: {
     header_left: 'acuens/press · v1.1.5',
-    footer_left: 'acuens · MIT',
-    footer_right: 'github.com/acuens/press',
+    footer_left: 'acuens · Private Core Engine',
+    footer_right: 'acuens.dev',
     page_title: 'acuens/press v1.1.5 — Pure-C99 vector publishing (PDF 1.7 + EPUB 3.3)',
     cards: [
       {
@@ -397,20 +395,20 @@ const DECK = {
           '<li><strong>Color Emoji &amp; CJK rules</strong>: renders COLR v1 native shadings, COLR v0 vectors and CBDT/sbix bitmaps inside <code class="ic">/ActualText</code> spans; built-in CJK kinsoku punctuation, 1/4-em CJK/Latin spacing and widow/orphan control.</li>' +
           '<li><strong>Zero libm, zero deps</strong>: CLI links only the OS C library (<code class="ic">libc.so.6</code> on Linux); prefers LXGW WenKai GB Screen or locks fonts completely via <code class="ic">--no-system-fonts</code>.</li>' +
           '</ul>',
-        footnote_html: 'See <code class="ic">docs/ARCHITECTURE.md</code> and the authoring handbook <code class="ic">skills/acuens-press/SKILL.md</code>.'
+        footnote_html: 'Maintained privately as a core Acuens publishing engine for high-precision PDF &amp; EPUB products.'
       },
       {
-        title_html: 'Build, release &amp; verification',
+        title_html: 'Engineering gates &amp; verification',
         body_html:
-          '<p class="p-body">Release CLIs and studios for Linux, macOS arm64 and Windows are compiled on GitHub Actions from tagged public source (<code class="ic">v1.1.5</code>) with GitHub SLSA build provenance attestations.</p>\n' +
-          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-press-v1.1.5-linux-x86_64 --repo acuens/press\n./acuens-press-v1.1.5-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
-          '<h2 class="sec-h">Automated release gates</h2>\n' +
+          '<p class="p-body"><code class="ic">acuens/press</code> is maintained privately as a core Acuens publishing engine under automated PDF/EPUB auditing, fuzzing and performance gates across Linux, Windows and macOS arm64.</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">./acuens-press --selftest\n./acuens-press build book.md -o book.pdf --deterministic --json</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<h2 class="sec-h">Automated engineering gates</h2>\n' +
           '<ul class="plain-list">' +
-          '<li>CI runs independent PDF &amp; EPUB auditors, manuscript/CSS fuzzing, Linux ASan + UBSan, 100-page speed/RAM gates (&lt; 70 ms / &lt; 16 MiB), binary size limits and linkage allow-lists.</li>' +
-          '<li>Every release includes <code class="ic">SHA256SUMS.txt</code>, <code class="ic">acuens-release.json</code> and a tagged source tarball.</li>' +
-          '<li>MIT-licensed source — run <code class="ic">./build.sh</code> with GCC or Clang to reproduce all tests and audits.</li>' +
+          '<li>Runs independent PDF &amp; EPUB auditors, manuscript/CSS fuzzing, Linux ASan + UBSan, 100-page speed/RAM gates (&lt; 70 ms / &lt; 16 MiB), binary size limits and linkage allow-lists.</li>' +
+          '<li><code class="ic">--deterministic</code> guarantees byte-identical vector PDF and EPUB output across compilers.</li>' +
+          '<li>Source is maintained privately; finished publishing tools will ship via <code class="ic">acuens.dev</code>.</li>' +
           '</ul>',
-        footnote_html: 'Source code and v1.1.5 binaries are linked directly at github.com/acuens/press below.'
+        footnote_html: 'Return to <a class="home-link" href="../">acuens.dev</a> for all open-source tools and core engines.'
       }
     ]
   }

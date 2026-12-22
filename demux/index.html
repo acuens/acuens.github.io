@@ -263,9 +263,7 @@
 <body>
   <div class="topbar">
     <div class="topbar-links">
-      <a class="home-link" href="../">← Acuens</a><span class="sep">·</span>
-      <a href="https://github.com/acuens/demux" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/acuens/demux/releases/tag/v1.0.0" target="_blank" rel="noopener">Releases</a>
+      <a class="home-link" href="../">← Acuens</a>
     </div>
     <div class="controls">
       <div class="seg" role="group" aria-label="Language">
@@ -288,7 +286,7 @@
     </div>
     <footer class="ftr">
       <span id="ftr-left"></span>
-      <a id="ftr-right" href="https://github.com/acuens/demux" target="_blank" rel="noopener"></a>
+      <a id="ftr-right" class="home-link" href="../"></a>
     </footer>
   </article>
 
@@ -302,8 +300,8 @@
 const DECK = {
   zh: {
     header_left: 'acuens/demux · v1.0.0',
-    footer_left: 'acuens · MIT',
-    footer_right: 'github.com/acuens/demux',
+    footer_left: 'acuens · 私有核心引擎',
+    footer_right: 'acuens.dev',
     page_title: 'acuens/demux v1.0.0 — 纯 C99 零依赖音视频音频解码与软字幕直抽引擎',
     cards: [
       {
@@ -340,27 +338,27 @@ const DECK = {
           '<li><strong>单头文件直连 infer</strong>：<code class="ic">#include "acuens_demux.h"</code> + <code class="ic">libacuens_demux.a</code>，调用 <code class="ic">ademux_decode_audio_all()</code> 即可把 16 kHz float PCM 缓冲直接交给 <code class="ic">ainfer_transcribe_pcm()</code>。</li>' +
           '<li><strong>零依赖自给自足</strong>：自带 RFC 1950/1951 Inflate 解压器（解 MKV zlib 字幕与音轨）与 Kaiser-sinc 重采样器，无需外部 zlib 或 libm。</li>' +
           '</ul>',
-        footnote_html: '详细容器解析与解码架构见仓库 <code class="ic">docs/ARCHITECTURE.md</code> 与 <code class="ic">skills/acuens-demux/SKILL.md</code>。'
+        footnote_html: '作为 Acuens 私有核心音视频媒体底座维护，与 <a href="../infer/">acuens/infer</a> 协同驱动离线转写与媒体产品。'
       },
       {
-        title_html: '构建、发版与校验',
+        title_html: '工程门禁与质量验证',
         body_html:
-          '<p class="p-body">Windows、Linux 与 macOS arm64 正式版均由 GitHub Actions 从 <code class="ic">v1.0.0</code> 公开标签直接编译，同一次运行签发 GitHub SLSA 构建溯源证明。</p>\n' +
-          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-demux-v1.0.0-linux-x86_64 --repo acuens/demux\n./acuens-demux-v1.0.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<p class="p-body"><code class="ic">acuens/demux</code> 作为 Acuens 私有核心媒体引擎维护，跨 Windows、Linux 与 macOS arm64 执行全自动化模糊测试与参考对拍门禁。</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">./acuens-demux --selftest\n./acuens-demux inspect movie.mkv --json</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
           '<h2 class="sec-h">自动审计门禁</h2>\n' +
           '<ul class="plain-list">' +
-          '<li>CI 每次自动执行 6,000 个畸形/截断容器变异模糊测试、OOM 分配失败注入、61 项 FFmpeg 对拍、Linux ASan + UBSan、GCC/Clang 逐字节一致与 <code class="ic">libc.so.6</code> 独占检查。</li>' +
-          '<li>每次发版附带 <code class="ic">SHA256SUMS.txt</code>、<code class="ic">acuens-release.json</code> 与源码归档。</li>' +
-          '<li>源码 MIT 开源，GCC / Clang + Bash 运行 <code class="ic">./build.sh</code> 即可独立复现全部测试与审计。</li>' +
+          '<li>自动执行 6,000 个畸形/截断容器变异模糊测试、OOM 分配失败注入、61 项 FFmpeg 对拍、Linux ASan + UBSan、GCC/Clang 逐字节一致与 <code class="ic">libc.so.6</code> 独占检查。</li>' +
+          '<li>零第三方库与零系统媒体框架依赖，单文件体积与符号命名空间严格受控。</li>' +
+          '<li>核心源码私有维护，驱动 Acuens 离线语音转写与媒体播放产品，通过 <code class="ic">acuens.dev</code> 分发。</li>' +
           '</ul>',
-        footnote_html: '源码仓库与 v1.0.0 三端程序请点击下方 github.com/acuens/demux 或顶部 Releases 获取。'
+        footnote_html: '返回 <a class="home-link" href="../">acuens.dev</a> 查看全部开源工具与核心引擎。'
       }
     ]
   },
   en: {
     header_left: 'acuens/demux · v1.0.0',
-    footer_left: 'acuens · MIT',
-    footer_right: 'github.com/acuens/demux',
+    footer_left: 'acuens · Private Core Engine',
+    footer_right: 'acuens.dev',
     page_title: 'acuens/demux v1.0.0 — Pure-C99 audio & subtitle demuxer/decoder',
     cards: [
       {
@@ -397,20 +395,20 @@ const DECK = {
           '<li><strong>Direct C handoff to infer</strong>: link <code class="ic">libacuens_demux.a</code> (<code class="ic">include/acuens_demux.h</code>) and pass <code class="ic">ademux_decode_audio_all()</code> straight into <code class="ic">ainfer_transcribe_pcm()</code>.</li>' +
           '<li><strong>Self-contained core</strong>: includes its own Inflate decompressor (for zlib-compressed MKV tracks) and Kaiser-windowed sinc resampler — zero external zlib or libm.</li>' +
           '</ul>',
-        footnote_html: 'See <code class="ic">docs/ARCHITECTURE.md</code> and <code class="ic">skills/acuens-demux/SKILL.md</code> for container &amp; codec details.'
+        footnote_html: 'Maintained privately as a core Acuens media engine alongside <a href="../infer/">acuens/infer</a>.'
       },
       {
-        title_html: 'Build, release &amp; verification',
+        title_html: 'Engineering gates &amp; verification',
         body_html:
-          '<p class="p-body">Release binaries for Linux, macOS arm64 and Windows are compiled on GitHub Actions from tagged public source (<code class="ic">v1.0.0</code>) with GitHub SLSA build provenance attestations.</p>\n' +
-          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-demux-v1.0.0-linux-x86_64 --repo acuens/demux\n./acuens-demux-v1.0.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
-          '<h2 class="sec-h">Automated release gates</h2>\n' +
+          '<p class="p-body"><code class="ic">acuens/demux</code> is maintained privately as a core Acuens media engine under automated fuzzing and FFmpeg reference parity gates across Linux, Windows and macOS arm64.</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">./acuens-demux --selftest\n./acuens-demux inspect movie.mkv --json</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<h2 class="sec-h">Automated engineering gates</h2>\n' +
           '<ul class="plain-list">' +
-          '<li>CI runs 6,000 mutated container fuzz files, injected OOM allocation tests, 61 FFmpeg parity tests, Linux ASan + UBSan, GCC/Clang byte parity and <code class="ic">libc.so.6</code>-only linkage verification.</li>' +
-          '<li>Every release includes <code class="ic">SHA256SUMS.txt</code>, <code class="ic">acuens-release.json</code> and a tagged source tarball.</li>' +
-          '<li>MIT-licensed source — run <code class="ic">./build.sh</code> with GCC or Clang to reproduce all tests and audits.</li>' +
+          '<li>Runs 6,000 mutated container fuzz files, injected OOM allocation tests, 61 FFmpeg parity tests, Linux ASan + UBSan, GCC/Clang byte parity and <code class="ic">libc.so.6</code>-only linkage verification.</li>' +
+          '<li>Zero third-party libraries and zero OS media framework dependencies, with strict size and symbol-hygiene gates.</li>' +
+          '<li>Source is maintained privately; finished media &amp; transcription products will ship via <code class="ic">acuens.dev</code>.</li>' +
           '</ul>',
-        footnote_html: 'Source code and v1.0.0 binaries are linked directly at github.com/acuens/demux below.'
+        footnote_html: 'Return to <a class="home-link" href="../">acuens.dev</a> for all open-source tools and core engines.'
       }
     ]
   }
