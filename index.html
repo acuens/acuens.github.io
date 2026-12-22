@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var q=new URLSearchParams(location.search),t=q.get('theme')||localStorage.getItem('acuens_card_theme');if(t!=='dark'&&t!=='light')t='light';var d=document.documentElement;d.setAttribute('data-theme',t);d.classList.add('no-anim');}catch(_){}})();</script>
 <meta name="description" content="Acuens — Minimal software. Zero bloat. Verifiable builds.">
 <meta property="og:title" content="Acuens">
 <meta property="og:description" content="Minimal software. Zero bloat. Verifiable builds.">
@@ -60,7 +62,9 @@
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { font-synthesis: none; }
+  html { font-synthesis: none; background: var(--page-bg); color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+  html.no-anim, html.no-anim * { transition: none !important; }
   button, input, select, textarea { font-family: inherit; }
 
   body {
@@ -702,6 +706,7 @@ document.getElementById('btn-theme').onclick = () => {
 };
 
 render();
+requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('no-anim')));
 </script>
 </body>
 </html>

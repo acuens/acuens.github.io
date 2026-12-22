@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var q=new URLSearchParams(location.search),t=q.get('theme')||localStorage.getItem('acuens_card_theme');if(t!=='dark'&&t!=='light')t='light';var d=document.documentElement;d.setAttribute('data-theme',t);d.classList.add('no-anim');}catch(_){}})();</script>
 <meta name="description" content="vm v2.0.0 — Pure-C99 zero-dependency dual-backend micro-VM (~158–189 KB CLI & 81 KB 0-import WASM): Windows WHPX & Linux KVM 16-core x86_64 + deterministic RV64GC, Raw/VDI/QCOW2 CoW, 9P2000.L & sub-ms snapshots.">
 <meta property="og:title" content="acuens/vm · v2.0.0">
 <meta property="og:description" content="vm v2.0.0 — Pure-C99 zero-dependency dual-backend micro-VM (~158–189 KB CLI & 81 KB 0-import WASM): Windows WHPX & Linux KVM 16-core x86_64 + deterministic RV64GC, Raw/VDI/QCOW2 CoW, 9P2000.L & sub-ms snapshots.">
@@ -66,7 +68,9 @@
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { font-synthesis: none; }
+  html { font-synthesis: none; background: var(--page-bg); color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+  html.no-anim, html.no-anim * { transition: none !important; }
   button, input, select, textarea { font-family: inherit; }
   body {
     min-height: 100dvh;
@@ -550,6 +554,7 @@ document.querySelectorAll('.home-link').forEach(a => {
 });
 
 render();
+requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('no-anim')));
 </script>
 </body>
 </html>

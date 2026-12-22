@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var q=new URLSearchParams(location.search),t=q.get('theme')||localStorage.getItem('acuens_card_theme');if(t!=='dark'&&t!=='light')t='light';var d=document.documentElement;d.setAttribute('data-theme',t);d.classList.add('no-anim');}catch(_){}})();</script>
 <title>404 — Acuens</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
@@ -21,7 +23,9 @@
     --fg-sub: #c5c3bb; --fg-muted: #7b7a74; --line: #282c32; --accent: #d68a50;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { font-synthesis: none; }
+  html { font-synthesis: none; background: var(--page-bg); color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+  html.no-anim, html.no-anim * { transition: none !important; }
   body {
     min-height: 100dvh; background: var(--page-bg); color: var(--fg);
     font-family: 'WenKaiLocal', 'LXGW WenKai Screen', 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
