@@ -267,9 +267,7 @@
 <body>
   <div class="topbar">
     <div class="topbar-links">
-      <a class="home-link" href="../">← Acuens</a><span class="sep">·</span>
-      <a href="https://github.com/acuens/synth" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/acuens/synth/releases/tag/v1.0.0" target="_blank" rel="noopener">Releases</a>
+      <a class="home-link" href="../">← Acuens</a>
     </div>
     <div class="controls">
       <div class="seg" role="group" aria-label="Language">
@@ -292,7 +290,7 @@
     </div>
     <footer class="ftr">
       <span id="ftr-left"></span>
-      <a id="ftr-right" href="https://github.com/acuens/synth" target="_blank" rel="noopener"></a>
+      <a id="ftr-right" class="home-link" href="../"></a>
     </footer>
   </article>
 
@@ -306,8 +304,8 @@
 const DECK = {
   zh: {
     header_left: 'acuens/synth · v1.0.0',
-    footer_left: 'acuens · MIT',
-    footer_right: 'github.com/acuens/synth',
+    footer_left: 'acuens · 私有核心引擎',
+    footer_right: 'acuens.dev',
     page_title: 'acuens/synth v1.0.0 — 纯 C99 零依赖程序化配乐与广播母带引擎',
     cards: [
       {
@@ -321,7 +319,7 @@ const DECK = {
           '<tr><td class="kv-k">渲染与确定性</td><td class="kv-v">约 0.3 秒生成 23.2 秒母带；渲染路径不调 <code class="ic">libm</code> 超越函数，GCC / Clang 与任意线程数输出完全相同的 SHA-256</td></tr>' +
           '<tr><td class="kv-k">零延迟卡点</td><td class="kv-v">每个音符与交互音效精确落于 <code class="ic">round(t × 48000)</code>，零相位滤波整形，实测 0 样本偏移</td></tr>' +
           '</tbody></table>',
-        footnote_html: '以上每一项都由 <code class="ic">./build.sh audit</code> 自动核对，九首原创曲目（A1–A4、B1–B5）全部 MIT 开源。'
+        footnote_html: '以上每一项都由自动审计门禁严格核对，九首原创示范曲目（A1–A4、B1–B5）全部经逐字节跨编译器对拍。'
       },
       {
         title_html: '怎么用',
@@ -344,27 +342,27 @@ const DECK = {
           '<li><strong>物理与模拟声源</strong>：三模态军鼓（含响弦与 19 条早期反射）、底鼓、踩镲、桶鼓、脉冲音序器、电钢、FM 玻璃、铜管、分声部弦乐与 6 套主奏音色，全部纯代码合成，0 字节采样包。</li>' +
           '<li><strong>可复现数学与极简依赖</strong>：多项式求值替代 <code class="ic">libm</code> 超越函数 + SplitMix64 / xoshiro256** + <code class="ic">-ffp-contract=off</code>；Linux 调音台直讲 X11 套接字并在运行时 <code class="ic">dlopen</code> 加载 ALSA（无声卡环境亦可静默完整运行）。</li>' +
           '</ul>',
-        footnote_html: '详细 DSP 架构与总谱语法见仓库 <code class="ic">docs/ARCHITECTURE.md</code> 与 <code class="ic">docs/SCORE_FORMAT.md</code>。'
+        footnote_html: '作为 Acuens 私有核心音频合成与母带引擎维护，驱动音视频制作与交互音效产品。'
       },
       {
-        title_html: '构建、发版与校验',
+        title_html: '工程门禁与质量验证',
         body_html:
-          '<p class="p-body">Windows、Linux 与 macOS arm64 正式版 CLI 与调音台均由 GitHub Actions 从 <code class="ic">v1.0.0</code> 公开标签直接编译，并签发 GitHub SLSA 构建溯源证明。</p>\n' +
-          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-synth-v1.0.0-linux-x86_64 --repo acuens/synth\n./acuens-synth-v1.0.0-linux-x86_64 render A1 -o a1.wav --verify-sync</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<p class="p-body"><code class="ic">acuens/synth</code> 作为 Acuens 私有核心程序化音频与母带引擎维护，跨 Windows、Linux 与 macOS arm64 执行全自动化声学、响度与逐字节一致性门禁。</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">./acuens-synth list\n./acuens-synth render A1 -o a1.wav --verify-sync</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
           '<h2 class="sec-h">自动审计门禁</h2>\n' +
           '<ul class="plain-list">' +
-          '<li>CI 自动校验体积上限、系统库白名单（Linux 仅硬链 <code class="ic">libc.so.6</code> 与 <code class="ic">libm.so.6</code>）、PE/ELF 加固、ASan + UBSan 体检、0 样本卡点与跨编译器逐字节一致。</li>' +
-          '<li>调音台对 <code class="ic">acuens/ui 1.0.0</code> 的引用通过 <code class="ic">deps.lock</code> 锁定不可变 commit 与逐文件 SHA-256。</li>' +
-          '<li>每次发版附带 <code class="ic">SHA256SUMS.txt</code>、<code class="ic">acuens-release.json</code> 与源码归档。</li>' +
+          '<li>自动校验体积上限、系统库白名单（Linux 仅硬链 <code class="ic">libc.so.6</code> 与 <code class="ic">libm.so.6</code>）、PE/ELF 加固、ASan + UBSan 体检、0 样本卡点与跨编译器逐字节一致。</li>' +
+          '<li>调音台对 <code class="ic">acuens/ui</code> 的引用通过 <code class="ic">deps.lock</code> 锁定不可变 commit 与逐文件 SHA-256。</li>' +
+          '<li>核心源码私有维护，驱动 Acuens 系列音视频与桌面产品的原生声效管线。</li>' +
           '</ul>',
-        footnote_html: '源码仓库与 v1.0.0 三端安装包请点击下方 github.com/acuens/synth 或顶部 Releases 获取。'
+        footnote_html: '返回 <a class="home-link" href="../">acuens.dev</a> 查看全部开源工具与核心引擎。'
       }
     ]
   },
   en: {
     header_left: 'acuens/synth · v1.0.0',
-    footer_left: 'acuens · MIT',
-    footer_right: 'github.com/acuens/synth',
+    footer_left: 'acuens · Private Core Engine',
+    footer_right: 'acuens.dev',
     page_title: 'acuens/synth v1.0.0 — Pure-C99 procedural music & broadcast mastering',
     cards: [
       {
@@ -378,7 +376,7 @@ const DECK = {
           '<tr><td class="kv-k">Bit-exact speed</td><td class="kv-v">23.2 s studio master in ~0.3 s; no libm transcendents in render path — identical SHA-256 across GCC, Clang and thread counts</td></tr>' +
           '<tr><td class="kv-k">Zero-lag sync</td><td class="kv-v">Every hit lands on <code class="ic">round(t × 48000)</code> with zero-phase shaping filters; verified at 0 samples of lag</td></tr>' +
           '</tbody></table>',
-        footnote_html: 'Every invariant is checked by <code class="ic">./build.sh audit</code>; all nine original scores (A1–A4, B1–B5) are MIT licensed.'
+        footnote_html: 'Every invariant is enforced by automated audit gates; all nine original reference scores (A1–A4, B1–B5) match bit-for-bit across compilers.'
       },
       {
         title_html: 'Quick start',
@@ -401,20 +399,20 @@ const DECK = {
           '<li><strong>Physical &amp; analog voices</strong>: 3-mode snare with wires and 19 early reflections, kicks, hats, toms, pulse sequencer, felt EP, FM glass, low brass, divided strings and 6 leads — 0 bytes of external samples.</li>' +
           '<li><strong>Deterministic math &amp; thin OS shell</strong>: fixed-order polynomial math + SplitMix64/xoshiro256** + <code class="ic">-ffp-contract=off</code>; Linux studio speaks raw X11 sockets and loads ALSA via <code class="ic">dlopen</code> when present.</li>' +
           '</ul>',
-        footnote_html: 'Full DSP breakdown and score specification live in <code class="ic">docs/ARCHITECTURE.md</code> and <code class="ic">docs/SCORE_FORMAT.md</code>.'
+        footnote_html: 'Maintained privately as a core Acuens audio synthesis &amp; mastering engine powering Acuens media and desktop products.'
       },
       {
-        title_html: 'Build, release &amp; verification',
+        title_html: 'Engineering gates &amp; verification',
         body_html:
-          '<p class="p-body">Release CLIs and studios for Linux, macOS arm64 and Windows are compiled on GitHub Actions from tagged public source (<code class="ic">v1.0.0</code>) with GitHub SLSA build provenance attestations.</p>\n' +
-          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-synth-v1.0.0-linux-x86_64 --repo acuens/synth\n./acuens-synth-v1.0.0-linux-x86_64 render A1 -o a1.wav --verify-sync</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
-          '<h2 class="sec-h">Automated release gates</h2>\n' +
+          '<p class="p-body"><code class="ic">acuens/synth</code> is maintained privately as a core Acuens procedural audio &amp; mastering engine under automated loudness, zero-lag sync and bit-exactness gates across Linux, Windows and macOS arm64.</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">./acuens-synth list\n./acuens-synth render A1 -o a1.wav --verify-sync</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<h2 class="sec-h">Automated engineering gates</h2>\n' +
           '<ul class="plain-list">' +
-          '<li>CI enforces binary size limits, strict library allow-lists (Linux links only <code class="ic">libc.so.6</code> &amp; <code class="ic">libm.so.6</code>), PE/ELF hardening, ASan + UBSan, 0-sample sync, and GCC/Clang byte-identical output.</li>' +
-          '<li>The studio pins <code class="ic">acuens/ui 1.0.0</code> in <code class="ic">deps.lock</code> by immutable commit and per-file SHA-256.</li>' +
-          '<li>Every release includes <code class="ic">SHA256SUMS.txt</code>, <code class="ic">acuens-release.json</code> and a tagged source tarball.</li>' +
+          '<li>Enforces binary size limits, strict library allow-lists (Linux links only <code class="ic">libc.so.6</code> &amp; <code class="ic">libm.so.6</code>), PE/ELF hardening, ASan + UBSan, 0-sample sync, and GCC/Clang byte-identical output.</li>' +
+          '<li>The studio pins <code class="ic">acuens/ui</code> in <code class="ic">deps.lock</code> by immutable commit and per-file SHA-256.</li>' +
+          '<li>Source is maintained privately to power Acuens audio, video and native desktop products.</li>' +
           '</ul>',
-        footnote_html: 'Source code and v1.0.0 binaries are linked directly at github.com/acuens/synth below.'
+        footnote_html: 'Return to <a class="home-link" href="../">acuens.dev</a> for all open-source tools and core engines.'
       }
     ]
   }

@@ -287,9 +287,7 @@
 <body>
   <div class="topbar">
     <div class="topbar-links">
-      <a class="home-link" href="../">← Acuens</a><span class="sep">·</span>
-      <a href="https://github.com/acuens/ui" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/acuens/ui/releases/tag/v2.0.0" target="_blank" rel="noopener">Releases</a>
+      <a class="home-link" href="../">← Acuens</a>
     </div>
     <div class="controls">
       <div class="seg" role="group" aria-label="Language">
@@ -312,7 +310,7 @@
     </div>
     <footer class="ftr">
       <span id="ftr-left"></span>
-      <a id="ftr-right" href="https://github.com/acuens/ui" target="_blank" rel="noopener"></a>
+      <a id="ftr-right" class="home-link" href="../"></a>
     </footer>
   </article>
 
@@ -326,8 +324,8 @@
 const DECK = {
   zh: {
     header_left: 'acuens/ui · v2.0.0',
-    footer_left: 'acuens · MIT',
-    footer_right: 'github.com/acuens/ui',
+    footer_left: 'acuens · 私有核心引擎',
+    footer_right: 'acuens.dev',
     page_title: 'acuens/ui v2.0.0 — 纯 C99 零依赖 GPU + SIMD 矢量微 UI 引擎',
     cards: [
       {
@@ -379,24 +377,24 @@ const DECK = {
         footnote_html: '应用侧可离线用 <code class="ic">glslangValidator</code> 编 SPIR-V 再喂给 <code class="ic">aui_gpu_pipeline_new()</code>，运行时库本身依然零依赖。'
       },
       {
-        title_html: '构建、发版与校验',
+        title_html: '工程门禁与质量验证',
         body_html:
-          '<p class="p-body">Linux、macOS arm64 与 Windows 正式演示程序均由 GitHub Actions 从 <code class="ic">v2.0.0</code> 公开标签直接编译（含 Lavapipe Vulkan、Apple Metal 真机与 Windows），并签发 GitHub SLSA 构建溯源证明。</p>\n' +
-          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify aui-demo-v2.0.0-linux-x86_64 --repo acuens/ui\n./aui-demo-v2.0.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<p class="p-body"><code class="ic">acuens/ui</code> 作为 Acuens 私有核心图形与微 UI 引擎维护，跨 Windows、Linux 与 macOS arm64 执行全自动化像素对拍、着色器校验与性能门禁。</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">./aui_demo --selftest\n./aui_demo --gpu-parity\n./aui_demo --handoff-test</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
           '<h2 class="sec-h">自动审计门禁</h2>\n' +
           '<ul class="plain-list">' +
-          '<li>CI 自动校验单文件体积 &lt; 358 KB、Linux 仅硬链 <code class="ic">libc.so.6</code>（<code class="ic">GLIBC &lt;= 2.34</code>）、ASan + UBSan + TSan、<code class="ic">spirv-val</code>、Lavapipe &amp; Metal 真机 ≤ 1 LSB 对拍与 9 张 PNG 像素验收。</li>' +
-          '<li>每次发版附带 <code class="ic">SHA256SUMS.txt</code>、<code class="ic">acuens-release.json</code> 与源码归档。</li>' +
-          '<li>源码 MIT 开源（静态光标轮廓为 CC0 1.0），运行 <code class="ic">./build.sh</code> 即可复现全部构建与审计。</li>' +
+          '<li>自动校验单文件体积 &lt; 358 KB、Linux 仅硬链 <code class="ic">libc.so.6</code>（<code class="ic">GLIBC &lt;= 2.34</code>）、ASan + UBSan + TSan、<code class="ic">spirv-val</code>、Lavapipe &amp; Metal 真机 ≤ 1 LSB 对拍与 9 张 PNG 像素验收。</li>' +
+          '<li>5 条冻结原语与双后端逐像素误差 ≤ 1 LSB 保证高刷桌面工具与离线渲染视觉完全一致。</li>' +
+          '<li>核心源码私有维护，驱动 Acuens 系列原生桌面工具与交互成品。</li>' +
           '</ul>',
-        footnote_html: '源码仓库与 v2.0.0 三端程序请点击下方 github.com/acuens/ui 或顶部 Releases 获取。'
+        footnote_html: '返回 <a class="home-link" href="../">acuens.dev</a> 查看全部开源工具与核心引擎。'
       }
     ]
   },
   en: {
     header_left: 'acuens/ui · v2.0.0',
-    footer_left: 'acuens · MIT',
-    footer_right: 'github.com/acuens/ui',
+    footer_left: 'acuens · Private Core Engine',
+    footer_right: 'acuens.dev',
     page_title: 'acuens/ui v2.0.0 — Pure-C99 zero-dep GPU & SIMD vector micro UI',
     cards: [
       {
@@ -448,17 +446,17 @@ const DECK = {
         footnote_html: 'Compile external GLSL offline with <code class="ic">glslangValidator</code> and pass SPIR-V bytes to <code class="ic">aui_gpu_pipeline_new()</code> — zero runtime deps.'
       },
       {
-        title_html: 'Build, release &amp; verification',
+        title_html: 'Engineering gates &amp; verification',
         body_html:
-          '<p class="p-body">Demo binaries for Linux, macOS arm64 and Windows are compiled on GitHub Actions straight from tagged public source (<code class="ic">v2.0.0</code>, tested on Lavapipe Vulkan, Apple Silicon Metal and Windows) with GitHub SLSA provenance attestations.</p>\n' +
-          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify aui-demo-v2.0.0-linux-x86_64 --repo acuens/ui\n./aui-demo-v2.0.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
-          '<h2 class="sec-h">Automated release gates</h2>\n' +
+          '<p class="p-body"><code class="ic">acuens/ui</code> is maintained privately as a core Acuens vector &amp; GPU UI engine under automated pixel parity, SPIR-V validation and performance gates across Linux, Windows and macOS arm64.</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">./aui_demo --selftest\n./aui_demo --gpu-parity\n./aui_demo --handoff-test</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<h2 class="sec-h">Automated engineering gates</h2>\n' +
           '<ul class="plain-list">' +
-          '<li>CI verifies binary size &lt; 358 KB, Linux <code class="ic">libc.so.6</code>-only linkage (<code class="ic">GLIBC &lt;= 2.34</code>), ASan + UBSan + TSan, <code class="ic">spirv-val</code>, ≤ 1 LSB GPU parity on Lavapipe &amp; Metal, and 9 pixel-checked PNG snapshots.</li>' +
-          '<li>Every release ships with <code class="ic">SHA256SUMS.txt</code>, <code class="ic">acuens-release.json</code> and a tagged source tarball.</li>' +
-          '<li>MIT-licensed source (CC0 1.0 static cursor outlines) — run <code class="ic">./build.sh</code> to reproduce all tests and audits locally.</li>' +
+          '<li>Enforces binary size &lt; 358 KB, Linux <code class="ic">libc.so.6</code>-only linkage (<code class="ic">GLIBC &lt;= 2.34</code>), ASan + UBSan + TSan, <code class="ic">spirv-val</code>, ≤ 1 LSB GPU parity on Lavapipe &amp; Metal, and 9 pixel-checked PNG snapshots.</li>' +
+          '<li>Five frozen primitives match within ≤ 1 LSB across CPU SIMD and GPU backends for native apps and headless renders.</li>' +
+          '<li>Source is maintained privately to power Acuens native desktop applications.</li>' +
           '</ul>',
-        footnote_html: 'Source code and v2.0.0 demo binaries are linked directly at github.com/acuens/ui below.'
+        footnote_html: 'Return to <a class="home-link" href="../">acuens.dev</a> for all open-source tools and core engines.'
       }
     ]
   }

@@ -319,44 +319,6 @@
         </article>
         <article class="proj-item">
           <div class="proj-head">
-            <a class="proj-name" id="ui-title-link" href="./ui/">ui</a>
-            <div class="proj-meta tnum">
-              <span class="pill">v2.0.0</span>
-              <span>Linux / macOS / Windows</span>
-              <span>·</span>
-              <span>C99</span>
-              <span>·</span>
-              <span>MIT</span>
-            </div>
-          </div>
-          <p class="proj-desc" id="ui-desc"></p>
-          <div class="proj-actions">
-            <a class="primary" id="ui-notes-link" href="./ui/"></a>
-            <a id="ui-release-link" href="https://github.com/acuens/ui/releases/tag/v2.0.0" target="_blank" rel="noopener"></a>
-            <a id="ui-source-link" href="https://github.com/acuens/ui" target="_blank" rel="noopener"></a>
-          </div>
-        </article>
-        <article class="proj-item">
-          <div class="proj-head">
-            <a class="proj-name" id="synth-title-link" href="./synth/">synth</a>
-            <div class="proj-meta tnum">
-              <span class="pill">v1.0.0</span>
-              <span>Linux / macOS / Windows</span>
-              <span>·</span>
-              <span>C99</span>
-              <span>·</span>
-              <span>MIT</span>
-            </div>
-          </div>
-          <p class="proj-desc" id="synth-desc"></p>
-          <div class="proj-actions">
-            <a class="primary" id="synth-notes-link" href="./synth/"></a>
-            <a id="synth-release-link" href="https://github.com/acuens/synth/releases/tag/v1.0.0" target="_blank" rel="noopener"></a>
-            <a id="synth-source-link" href="https://github.com/acuens/synth" target="_blank" rel="noopener"></a>
-          </div>
-        </article>
-        <article class="proj-item">
-          <div class="proj-head">
             <a class="proj-name" id="sys-title-link" href="./sys/">sys</a>
             <div class="proj-meta tnum">
               <span class="pill">v1.0.0</span>
@@ -399,6 +361,40 @@
     <section class="sec">
       <h2 class="sec-h" id="h-engines"></h2>
       <div class="proj-list">
+        <article class="proj-item">
+          <div class="proj-head">
+            <a class="proj-name" id="ui-title-link" href="./ui/">ui</a>
+            <div class="proj-meta tnum">
+              <span class="pill">v2.0.0</span>
+              <span>Linux / macOS / Windows</span>
+              <span>·</span>
+              <span>C99</span>
+              <span>·</span>
+              <span class="core-badge">Core Engine</span>
+            </div>
+          </div>
+          <p class="proj-desc" id="ui-desc"></p>
+          <div class="proj-actions">
+            <a class="primary" id="ui-notes-link" href="./ui/"></a>
+          </div>
+        </article>
+        <article class="proj-item">
+          <div class="proj-head">
+            <a class="proj-name" id="synth-title-link" href="./synth/">synth</a>
+            <div class="proj-meta tnum">
+              <span class="pill">v1.0.0</span>
+              <span>Linux / macOS / Windows</span>
+              <span>·</span>
+              <span>C99</span>
+              <span>·</span>
+              <span class="core-badge">Core Engine</span>
+            </div>
+          </div>
+          <p class="proj-desc" id="synth-desc"></p>
+          <div class="proj-actions">
+            <a class="primary" id="synth-notes-link" href="./synth/"></a>
+          </div>
+        </article>
         <article class="proj-item">
           <div class="proj-head">
             <a class="proj-name" id="press-title-link" href="./press/">press</a>
@@ -509,13 +505,9 @@ const COPY = {
     beamRelease: '下载 v1.0.1',
     beamSource: 'GitHub 源码',
     uiDesc: '纯 C99 从零实现的跨平台矢量微 UI 引擎（v2.0.0 三端演示程序约 298–318 KB，零第三方依赖）。零 SDK 接入 Vulkan 1.1 与 Metal GPU 零黑帧热接管、内置 SPIR-V 1.3 与 Compute Shader，同时保留 AVX2/NEON 软件光栅、TrueType、COLR/CPAL 彩色 Emoji 与 61 枚 SVG 图标。',
-    uiNotes: '产品说明与截图 →',
-    uiRelease: '下载 v2.0.0',
-    uiSource: 'GitHub 源码',
+    uiNotes: '引擎介绍与截图 →',
     synthDesc: '纯 C99 零依赖程序化配乐、交互音效与广播级母带引擎（CLI 约 158–167 KB，60 FPS 调音台约 319–368 KB，内嵌音效库 < 8 KB）。内置 Radix-2 FFT 卷积混响、BS.1770 响度母带与 0 样本延迟卡点，跨编译器逐字节一致。',
-    synthNotes: '产品说明与用法 →',
-    synthRelease: '下载 v1.0.0',
-    synthSource: 'GitHub 源码',
+    synthNotes: '引擎介绍与规格 →',
     sysDesc: '纯 C99 零依赖硬件探针、实时遥测与本地 AI GGUF 适配评估引擎（三端单文件 CLI 约 100–138 KB + 单头文件静态库）。毫秒内仅读文件头判定全 GPU / 混合分层 / 纯 CPU 运行方案，默认隐私脱敏。',
     sysNotes: '产品说明与用法 →',
     sysRelease: '下载 v1.0.0',
@@ -537,7 +529,7 @@ const COPY = {
     principles: [
       '零第三方依赖，直接调用系统原生接口，保持体积极小、冷启极快且易于审计。',
       '开源工具由 GitHub Actions 从公开标签自动编译，附带 <code class="code">SHA256SUMS.txt</code> 与 GitHub SLSA 构建溯源证明。',
-      '核心引擎（press / infer / demux / vm）私有维护，全线通过跨平台自动化模糊测试、内存消毒与数值对拍门禁。'
+      '核心引擎（ui / synth / press / infer / demux / vm）私有维护，全线通过跨平台自动化模糊测试、内存消毒与数值对拍门禁。'
     ],
     themeLight: '浅色',
     themeDark: '深色'
@@ -562,13 +554,9 @@ const COPY = {
     beamRelease: 'Release v1.0.1',
     beamSource: 'Source on GitHub',
     uiDesc: 'Zero-dependency pure-C99 vector micro UI engine (~298–318 KB single-file demo across Linux/Win/macOS). Zero-SDK Vulkan 1.1 & Metal GPU with 0-black-frame takeover, built-in SPIR-V 1.3 & compute shaders, plus AVX2/NEON fallback, TrueType, COLR/CPAL Emoji and 61 SVG icons.',
-    uiNotes: 'Notes & screenshots →',
-    uiRelease: 'Release v2.0.0',
-    uiSource: 'Source on GitHub',
+    uiNotes: 'Engine overview & shots →',
     synthDesc: 'Zero-dependency pure-C99 procedural music, SFX & broadcast mastering engine (~158–167 KB CLI, ~319–368 KB 60 FPS studio, <8 KB embeddable SFX). Radix-2 FFT convolution reverb, ITU-R BS.1770 loudness, 0-sample sync lag, bit-exact across compilers.',
-    synthNotes: 'Notes & usage →',
-    synthRelease: 'Release v1.0.0',
-    synthSource: 'Source on GitHub',
+    synthNotes: 'Engine overview →',
     sysDesc: 'Zero-dependency pure-C99 hardware probe, live telemetry & local-AI GGUF fit engine (~100–138 KB CLI + single-header C library). Streams GGUF headers in under a millisecond to emit FULL_GPU / HYBRID / CPU_ONLY verdicts; private by default.',
     sysNotes: 'Notes & usage →',
     sysRelease: 'Release v1.0.0',
@@ -590,7 +578,7 @@ const COPY = {
     principles: [
       'Zero third-party dependencies; rely directly on native OS APIs so binaries stay tiny, instant and auditable.',
       'Open-source releases are compiled on GitHub Actions from public tags with <code class="code">SHA256SUMS.txt</code> and GitHub SLSA provenance attestations.',
-      'Core engines (press, infer, demux, vm) are maintained privately under the same automated fuzzing, sanitizer and parity gates.'
+      'Core engines (ui, synth, press, infer, demux, vm) are maintained privately under the same automated fuzzing, sanitizer and parity gates.'
     ],
     themeLight: 'Light',
     themeDark: 'Dark'
@@ -667,12 +655,8 @@ function render() {
   document.getElementById('beam-source-link').textContent = c.beamSource;
   document.getElementById('ui-desc').textContent = c.uiDesc;
   document.getElementById('ui-notes-link').textContent = c.uiNotes;
-  document.getElementById('ui-release-link').textContent = c.uiRelease;
-  document.getElementById('ui-source-link').textContent = c.uiSource;
   document.getElementById('synth-desc').textContent = c.synthDesc;
   document.getElementById('synth-notes-link').textContent = c.synthNotes;
-  document.getElementById('synth-release-link').textContent = c.synthRelease;
-  document.getElementById('synth-source-link').textContent = c.synthSource;
   document.getElementById('sys-desc').textContent = c.sysDesc;
   document.getElementById('sys-notes-link').textContent = c.sysNotes;
   document.getElementById('sys-release-link').textContent = c.sysRelease;
