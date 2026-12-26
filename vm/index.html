@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <script>(function(){try{var q=new URLSearchParams(location.search),t=q.get('theme')||localStorage.getItem('acuens_card_theme');if(t!=='dark'&&t!=='light')t='light';var d=document.documentElement;d.setAttribute('data-theme',t);d.classList.add('no-anim');}catch(_){}})();</script>
-<meta name="description" content="vm v2.0.0 — Pure-C99 zero-dependency dual-backend micro-VM (~158–189 KB CLI & 81 KB 0-import WASM): Windows WHPX & Linux KVM 16-core x86_64 + deterministic RV64GC, Raw/VDI/QCOW2 CoW, 9P2000.L & sub-ms snapshots.">
-<meta property="og:title" content="acuens/vm · v2.0.0">
-<meta property="og:description" content="vm v2.0.0 — Pure-C99 zero-dependency dual-backend micro-VM (~158–189 KB CLI & 81 KB 0-import WASM): Windows WHPX & Linux KVM 16-core x86_64 + deterministic RV64GC, Raw/VDI/QCOW2 CoW, 9P2000.L & sub-ms snapshots.">
+<meta name="description" content="vm v2.2.0 — Pure-C99 zero-dependency dual-backend micro-VM (~210–243 KB CLI & 91 KB 0-import WASM): Windows WHPX & Linux KVM 16-core x86_64 + deterministic RV64GC, multi-disk/share, user NAT, AVMCOW1, host seccomp/Job sandbox & snapshots.">
+<meta property="og:title" content="acuens/vm · v2.2.0">
+<meta property="og:description" content="vm v2.2.0 — Pure-C99 zero-dependency dual-backend micro-VM (~210–243 KB CLI & 91 KB 0-import WASM): Windows WHPX & Linux KVM 16-core x86_64 + deterministic RV64GC, multi-disk/share, user NAT, AVMCOW1, host seccomp/Job sandbox & snapshots.">
 <link rel="canonical" href="https://acuens.dev/vm/">
-<title>acuens/vm · v2.0.0</title>
+<title>acuens/vm · v2.2.0</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <style>
   @font-face {
@@ -303,21 +303,21 @@
 <script>
 const DECK = {
   zh: {
-    header_left: 'acuens/vm · v2.0.0',
+    header_left: 'acuens/vm · v2.2.0',
     footer_left: 'acuens · 私有核心引擎',
     footer_right: 'acuens.dev',
-    page_title: 'acuens/vm v2.0.0 — 纯 C99 双后端微虚拟机（WHPX/KVM 原生虚拟化 + 81 KB WASM RV64GC）',
+    page_title: 'acuens/vm v2.2.0 — 纯 C99 双后端微虚拟机（WHPX/KVM 原生虚拟化 + 91 KB WASM RV64GC）',
     cards: [
       {
-        title_html: 'vm v2.0：双后端微虚拟机与零导入浏览器 Linux',
+        title_html: 'vm v2.2：双后端微虚拟机、用户态 NAT 与宿主机沙箱',
         body_html:
-          '<p class="p-lead">零第三方代码、零 SDK、零驱动、零 <code class="ic">libm</code>、零 Socket。一套共享设备核同时支撑 16 核原生硬件加速（Windows WHPX / Linux KVM）与随处可跑的确定性 RV64GC 解释器。</p>\n' +
+          '<p class="p-lead">零第三方代码、零 SDK、零驱动、零 <code class="ic">libm</code>。一套共享设备核同时支撑 16 核原生硬件加速（Windows WHPX / Linux KVM）与随处可跑的确定性 RV64GC 解释器，内置用户态 NAT、持久化写时复制盘与宿主机沙箱。</p>\n' +
           '<table class="kv-tbl"><tbody>' +
-          '<tr><td class="kv-k">CLI 体积</td><td class="kv-v">Linux 162,000 字节（~158 KB）、macOS arm64 168,912 字节（~165 KB）、Windows 193,024 字节（~189 KB）</td></tr>' +
-          '<tr><td class="kv-k">零导入 WASM</td><td class="kv-v"><code class="ic">acuens-vm-rv64-v2.0.0.wasm</code> 仅 <strong>83,339 字节（~81 KB）</strong>，0 imports，浏览器内可直启真 Linux / OpenWrt / Alpine</td></tr>' +
+          '<tr><td class="kv-k">CLI 体积</td><td class="kv-v">Linux 215,248 字节（~210 KB）、Windows 248,320 字节（~243 KB）</td></tr>' +
+          '<tr><td class="kv-k">零导入 WASM</td><td class="kv-v"><code class="ic">acuens-vm-rv64-v2.2.0.wasm</code> 仅 <strong>92,834 字节（~91 KB）</strong>，0 imports，浏览器内可直启真 Linux / OpenWrt / Alpine</td></tr>' +
           '<tr><td class="kv-k">原生硬件核</td><td class="kv-v">Windows <code class="ic">WHPX</code>（动态加载，零驱动且与 VBS 兼容）+ Linux <code class="ic">/dev/kvm</code>，最高 16 核 SMP，单核 ~9,000 MIPS、1 ms 冷启</td></tr>' +
-          '<tr><td class="kv-k">磁盘与共享</td><td class="kv-v">直读 Raw / VirtualBox <code class="ic">.vdi</code> / QEMU <code class="ic">.qcow2</code>（内置 Deflate 解压）+ 内存写时复制 <code class="ic">--cow</code>；<code class="ic">9P2000.L</code> 路径囚笼禁逃逸</td></tr>' +
-          '<tr><td class="kv-k">亚毫秒快照</td><td class="kv-v">RV64GC 支持引用计数写时复制内存快照，仅回滚脏页（64 脏页约 0.03 ms），并支持压缩快照序列化保存与恢复</td></tr>' +
+          '<tr><td class="kv-k">多盘多共享</td><td class="kv-v">最多 4 盘（Raw/VDI/QCOW2 + 内存 <code class="ic">--cow</code> / 持久化 <code class="ic">AVMCOW1</code> <code class="ic">--cow-file</code> 配额）与 4 路 1 MiB <code class="ic">9P2000.L</code> 路径囚笼</td></tr>' +
+          '<tr><td class="kv-k">网络与沙箱</td><td class="kv-v">可选纯 C99 用户态 NAT（<code class="ic">--net user</code> + <code class="ic">--net-block-private</code>，免管理员权限）、<code class="ic">--sandbox</code>（Linux seccomp / Windows Job）、<code class="ic">--timeout</code> 与 <code class="ic">AVMSNAP2</code> 压缩快照</td></tr>' +
           '</tbody></table>',
         footnote_html: '天然为 AI Agent 与不可信代码沙箱设计：客体无法接触宿主内存、共享目录外文件或网络，支持指令燃料 <code class="ic">--fuel</code> 硬熔断。'
       },
@@ -346,7 +346,7 @@ const DECK = {
       {
         title_html: '工程门禁与质量验证',
         body_html:
-          '<p class="p-body"><code class="ic">acuens/vm</code> 作为 Acuens 私有核心引擎维护，三端 CLI（Linux、macOS arm64、Windows）与 81 KB 零导入 WASM 模块均执行全自动化交叉验证门禁。</p>\n' +
+          '<p class="p-body"><code class="ic">acuens/vm</code> 作为 Acuens 私有核心引擎维护，双端 CLI（Linux、Windows）与 91 KB 零导入 WASM 模块均执行全自动化交叉验证门禁。</p>\n' +
           '<div class="code-wrap"><pre class="code-blk mono">./acuens-vm --selftest\n./acuens-vm --bench --backend native\n./acuens-vm info --json</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
           '<h2 class="sec-h">自动审计门禁</h2>\n' +
           '<ul class="plain-list">' +
@@ -359,21 +359,21 @@ const DECK = {
     ]
   },
   en: {
-    header_left: 'acuens/vm · v2.0.0',
+    header_left: 'acuens/vm · v2.2.0',
     footer_left: 'acuens · Private Core Engine',
     footer_right: 'acuens.dev',
-    page_title: 'acuens/vm v2.0.0 — Pure-C99 dual-backend micro-VM (WHPX/KVM + 81 KB WASM RV64GC)',
+    page_title: 'acuens/vm v2.2.0 — Pure-C99 dual-backend micro-VM (WHPX/KVM + 91 KB WASM RV64GC)',
     cards: [
       {
-        title_html: 'vm v2.0: Dual-backend micro-VM &amp; browser Linux',
+        title_html: 'vm v2.2: Dual-backend micro-VM, user NAT &amp; sandbox',
         body_html:
-          '<p class="p-lead">Zero third-party code, no SDK, no kernel drivers, no <code class="ic">libm</code>, no sockets. One shared device core powers 16-vCPU native hardware virtualization (Windows WHPX &amp; Linux KVM) and a deterministic RV64GC interpreter anywhere.</p>\n' +
+          '<p class="p-lead">Zero third-party code, no SDK, no kernel drivers, no <code class="ic">libm</code>. One shared device core powers 16-vCPU hardware virtualization (Windows WHPX &amp; Linux KVM) and a deterministic RV64GC interpreter with user-mode NAT, persistent CoW overlays and host sandboxing.</p>\n' +
           '<table class="kv-tbl"><tbody>' +
-          '<tr><td class="kv-k">CLI binary</td><td class="kv-v">162,000 bytes (~158 KB) on Linux, 168,912 bytes (~165 KB) on macOS arm64, 193,024 bytes (~189 KB) on Windows</td></tr>' +
-          '<tr><td class="kv-k">0-import WASM</td><td class="kv-v"><code class="ic">acuens-vm-rv64-v2.0.0.wasm</code> is <strong>83,339 bytes (~81 KB)</strong> with 0 imports — boots real Linux, OpenWrt &amp; Alpine in a browser</td></tr>' +
+          '<tr><td class="kv-k">CLI binary</td><td class="kv-v">215,248 bytes (~210 KB) on Linux, 248,320 bytes (~243 KB) on Windows</td></tr>' +
+          '<tr><td class="kv-k">0-import WASM</td><td class="kv-v"><code class="ic">acuens-vm-rv64-v2.2.0.wasm</code> is <strong>92,834 bytes (~91 KB)</strong> with 0 imports — boots real Linux, OpenWrt &amp; Alpine in a browser</td></tr>' +
           '<tr><td class="kv-k">Native hypervisor</td><td class="kv-v">Windows <code class="ic">WHPX</code> (dynamically loaded, VBS-safe) &amp; Linux <code class="ic">/dev/kvm</code>, up to 16 vCPUs, ~9,000 MIPS, ~1 ms cold boot</td></tr>' +
-          '<tr><td class="kv-k">Disks &amp; shares</td><td class="kv-v">Raw, VirtualBox <code class="ic">.vdi</code> &amp; QEMU <code class="ic">.qcow2</code> (built-in Deflate) behind in-memory <code class="ic">--cow</code> overlays; jailed <code class="ic">9P2000.L</code> shares</td></tr>' +
-          '<tr><td class="kv-k">Sub-ms snapshots</td><td class="kv-v">Ref-counted CoW RAM snapshots on RV64GC roll back only dirty pages (~0.03 ms for 64 pages) with compressed save/load</td></tr>' +
+          '<tr><td class="kv-k">Multi-disk &amp; 9P</td><td class="kv-v">Up to 4 disks (Raw/VDI/QCOW2, in-memory <code class="ic">--cow</code> or persistent <code class="ic">AVMCOW1</code> <code class="ic">--cow-file</code> with quotas) &amp; 4 tagged 1 MiB <code class="ic">9P2000.L</code> jails</td></tr>' +
+          '<tr><td class="kv-k">Net &amp; sandbox</td><td class="kv-v">Opt-in C99 user NAT (<code class="ic">--net user</code> + <code class="ic">--net-block-private</code>, zero admin), <code class="ic">--sandbox</code> (seccomp / Windows Job), <code class="ic">--timeout</code> &amp; compressed <code class="ic">AVMSNAP2</code> snapshots</td></tr>' +
           '</tbody></table>',
         footnote_html: 'Built for AI agent &amp; untrusted sandboxes: guests cannot touch host RAM, files outside their share, or the network, with hard <code class="ic">--fuel</code> cutoffs.'
       },
@@ -402,7 +402,7 @@ const DECK = {
       {
         title_html: 'Engineering gates &amp; verification',
         body_html:
-          '<p class="p-body"><code class="ic">acuens/vm</code> is maintained privately as a core Acuens engine; Linux, macOS arm64, Windows CLIs and the 81 KB 0-import WASM module pass automated cross-platform verification gates.</p>\n' +
+          '<p class="p-body"><code class="ic">acuens/vm</code> is maintained privately as a core Acuens engine; Linux &amp; Windows CLIs and the 91 KB 0-import WASM module pass automated cross-platform verification gates.</p>\n' +
           '<div class="code-wrap"><pre class="code-blk mono">./acuens-vm --selftest\n./acuens-vm --bench --backend native\n./acuens-vm info --json</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
           '<h2 class="sec-h">Automated engineering gates</h2>\n' +
           '<ul class="plain-list">' +

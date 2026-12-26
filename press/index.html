@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <script>(function(){try{var q=new URLSearchParams(location.search),t=q.get('theme')||localStorage.getItem('acuens_card_theme');if(t!=='dark'&&t!=='light')t='light';var d=document.documentElement;d.setAttribute('data-theme',t);d.classList.add('no-anim');}catch(_){}})();</script>
-<meta name="description" content="press v1.1.5 — Pure-C99 zero-dependency vector publishing engine: Markdown+, Print CSS, TeX math, charts & SVG to true vector PDF 1.7 and reflowable EPUB 3.3.">
-<meta property="og:title" content="acuens/press · v1.1.5">
-<meta property="og:description" content="press v1.1.5 — Pure-C99 zero-dependency vector publishing engine: Markdown+, Print CSS, TeX math, charts & SVG to true vector PDF 1.7 and reflowable EPUB 3.3.">
+<meta name="description" content="press v1.1.6 — Pure-C99 zero-dependency vector publishing engine: Markdown+, Print CSS, TeX math, charts & SVG to true vector PDF 1.7 and reflowable EPUB 3.3.">
+<meta property="og:title" content="acuens/press · v1.1.6">
+<meta property="og:description" content="press v1.1.6 — Pure-C99 zero-dependency vector publishing engine: Markdown+, Print CSS, TeX math, charts & SVG to true vector PDF 1.7 and reflowable EPUB 3.3.">
 <link rel="canonical" href="https://acuens.dev/press/">
-<title>acuens/press · v1.1.5</title>
+<title>acuens/press · v1.1.6</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <style>
   @font-face {
@@ -303,18 +303,18 @@
 <script>
 const DECK = {
   zh: {
-    header_left: 'acuens/press · v1.1.5',
+    header_left: 'acuens/press · v1.1.6',
     footer_left: 'acuens · 私有核心引擎',
     footer_right: 'acuens.dev',
-    page_title: 'acuens/press v1.1.5 — 纯 C99 零依赖矢量出版引擎（PDF 1.7 + EPUB 3.3）',
+    page_title: 'acuens/press v1.1.6 — 纯 C99 零依赖矢量出版引擎（PDF 1.7 + EPUB 3.3）',
     cards: [
       {
         title_html: 'press：纯文本直出真矢量 PDF 与 EPUB',
         body_html:
           '<p class="p-lead">零浏览器、零 TeX、零 FreeType、零 HarfBuzz、零 zlib、零 libpng、零 PDF/ZIP/XML 库，连 <code class="ic">libm</code> 都不用。用纯文本 Markdown+ 与 W3C 打印样式表，毫秒级出版整本真矢量书。</p>\n' +
           '<table class="kv-tbl"><tbody>' +
-          '<tr><td class="kv-k">CLI 大小</td><td class="kv-v">Windows 400,896 字节（~391 KB）、Linux 404,920 字节（~395 KB）、macOS arm64 416,656 字节（~407 KB）</td></tr>' +
-          '<tr><td class="kv-k">60 FPS 预览台</td><td class="kv-v">Windows 465,920 字节（~455 KB）、Linux 477,416 字节（~466 KB）、macOS 486,992 字节（~476 KB），由 <a href="../ui/">Acuens UI</a> 绘制</td></tr>' +
+          '<tr><td class="kv-k">CLI 大小</td><td class="kv-v">Windows 402,944 字节（~394 KB）、Linux 409,016 字节（~399 KB）</td></tr>' +
+          '<tr><td class="kv-k">60 FPS 预览台</td><td class="kv-v">Windows 467,968 字节（~457 KB）、Linux 477,416 字节（~466 KB），由 <a href="../ui/">Acuens UI</a> 绘制</td></tr>' +
           '<tr><td class="kv-k">双原生输出</td><td class="kv-v">真矢量 <code class="ic">PDF 1.7</code>（全文本可选中搜索 + 书签目录 + 跨页表头）与可重排 <code class="ic">EPUB 3.3</code>（Kindle / Apple Books / Kobo / 微信读书）</td></tr>' +
           '<tr><td class="kv-k">速度与内存</td><td class="kv-v">百页图文公式书约 45 ms 完成排版写盘，峰值内存约 12 MiB；支持最大 256 MB 书稿</td></tr>' +
           '<tr><td class="kv-k">确定性输出</td><td class="kv-v"><code class="ic">--deterministic</code> 保证同一书稿在 GCC / Clang 下写出逐字节一致的 PDF 与 EPUB</td></tr>' +
@@ -331,7 +331,7 @@ const DECK = {
           '<li><strong>Markdown+ 与矢量图表</strong>：内置封面、目录回填、编号标题、提示框、跨页重复表头长表格、TeX 数学公式、折线/柱状图与矢量 SVG。</li>' +
           '<li><strong>原生 EPUB 3.3</strong>：自带 OCF/ZIP/Deflate 编码器、XHTML5 分章、弹窗脚注、内联 SVG 公式图表与自动暗黑主题适配。</li>' +
           '</ul>',
-        footnote_html: 'v1.1.5 新增负 <code class="ic">z-index</code> 精确图层排序、13 万节点排版提速 14.9 倍、显式 <code class="ic">id=</code> 锚点、<code class="ic">--strict</code> 与流式 <code class="ic">--manifest</code> / <code class="ic">preflight</code> 诊断。'
+        footnote_html: 'v1.1.6 新增窄列精确折行、无样式表 <code class="ic">widths=</code> 生效、跨行内联胶囊两端留白（<code class="ic">box-decoration-break: clone</code>）、直角提示栏与严格裁剪边界防护。'
       },
       {
         title_html: '纯 C99 字体子集与矢量内核',
@@ -360,18 +360,18 @@ const DECK = {
     ]
   },
   en: {
-    header_left: 'acuens/press · v1.1.5',
+    header_left: 'acuens/press · v1.1.6',
     footer_left: 'acuens · Private Core Engine',
     footer_right: 'acuens.dev',
-    page_title: 'acuens/press v1.1.5 — Pure-C99 vector publishing (PDF 1.7 + EPUB 3.3)',
+    page_title: 'acuens/press v1.1.6 — Pure-C99 vector publishing (PDF 1.7 + EPUB 3.3)',
     cards: [
       {
         title_html: 'press: Plain text to vector PDF &amp; EPUB',
         body_html:
           '<p class="p-lead">No browser, no TeX, no FreeType, no HarfBuzz, no zlib, no libpng, no PDF/ZIP/XML library — not even <code class="ic">libm</code>. Turn Markdown+ and W3C Print CSS into publication-ready books in milliseconds.</p>\n' +
           '<table class="kv-tbl"><tbody>' +
-          '<tr><td class="kv-k">CLI binary</td><td class="kv-v">400,896 bytes (~391 KB) on Windows, 404,920 bytes (~395 KB) on Linux, 416,656 bytes (~407 KB) on macOS arm64</td></tr>' +
-          '<tr><td class="kv-k">60 FPS studio</td><td class="kv-v">465,920 bytes (~455 KB) on Windows, 477,416 bytes (~466 KB) on Linux, 486,992 bytes (~476 KB) on macOS, drawn by <a href="../ui/">Acuens UI</a></td></tr>' +
+          '<tr><td class="kv-k">CLI binary</td><td class="kv-v">402,944 bytes (~394 KB) on Windows, 409,016 bytes (~399 KB) on Linux</td></tr>' +
+          '<tr><td class="kv-k">60 FPS studio</td><td class="kv-v">467,968 bytes (~457 KB) on Windows, 477,416 bytes (~466 KB) on Linux, drawn by <a href="../ui/">Acuens UI</a></td></tr>' +
           '<tr><td class="kv-k">Dual native output</td><td class="kv-v">True vector <code class="ic">PDF 1.7</code> (selectable text, bookmarks, repeating table headers) and reflowable <code class="ic">EPUB 3.3</code> (KDP / Apple Books / Kobo)</td></tr>' +
           '<tr><td class="kv-k">Speed &amp; RAM</td><td class="kv-v">101-page CJK + Latin + math book laid out and written in ~45 ms with ~12 MiB peak RAM; inputs up to 256 MB</td></tr>' +
           '<tr><td class="kv-k">Deterministic</td><td class="kv-v"><code class="ic">--deterministic</code> writes byte-identical PDF and EPUB files across runs and across GCC &amp; Clang</td></tr>' +
@@ -388,7 +388,7 @@ const DECK = {
           '<li><strong>Markdown+ &amp; vector graphics</strong>: covers, back-filled TOC links, numbered headings, callouts, multi-page tables with repeating headers, TeX math, charts and SVG paths.</li>' +
           '<li><strong>Native EPUB 3.3</strong>: built-in OCF/ZIP/Deflate writer, chapter-split XHTML5, pop-up footnotes, inline SVG formulas/charts and dark-mode styles.</li>' +
           '</ul>',
-        footnote_html: 'v1.1.5 adds negative <code class="ic">z-index</code> stacking, 14.9x faster flat 131K-box layout, explicit <code class="ic">id=</code> anchors, <code class="ic">--strict</code>, and streaming <code class="ic">--manifest</code> / <code class="ic">preflight</code> diagnostics.'
+        footnote_html: 'v1.1.6 adds exact narrow-column wrapping, stylesheet-free <code class="ic">widths=</code>, cloned inline chip padding (<code class="ic">box-decoration-break: clone</code>), square callout bars and strict off-page clip/bounds guards.'
       },
       {
         title_html: 'Pure C99 typography &amp; vector core',

@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <script>(function(){try{var q=new URLSearchParams(location.search),t=q.get('theme')||localStorage.getItem('acuens_card_theme');if(t!=='dark'&&t!=='light')t='light';var d=document.documentElement;d.setAttribute('data-theme',t);d.classList.add('no-anim');}catch(_){}})();</script>
-<meta name="description" content="infer v1.0.0 — Pure-C99 zero-dependency local GGUF inference engine (~222–249 KB) for LLMs, embeddings, speech recognition and VAD on AVX2/NEON CPUs and Vulkan 1.1 GPUs.">
-<meta property="og:title" content="acuens/infer · v1.0.0">
-<meta property="og:description" content="infer v1.0.0 — Pure-C99 zero-dependency local GGUF inference engine (~222–249 KB) for LLMs, embeddings, speech recognition and VAD on AVX2/NEON CPUs and Vulkan 1.1 GPUs.">
+<meta name="description" content="infer v1.1.1 — Pure-C99 zero-dependency local GGUF inference engine (~222–226 KB) for LLMs, embeddings, speech recognition and VAD on AVX2/NEON CPUs and Vulkan 1.1 GPUs.">
+<meta property="og:title" content="acuens/infer · v1.1.1">
+<meta property="og:description" content="infer v1.1.1 — Pure-C99 zero-dependency local GGUF inference engine (~222–226 KB) for LLMs, embeddings, speech recognition and VAD on AVX2/NEON CPUs and Vulkan 1.1 GPUs.">
 <link rel="canonical" href="https://acuens.dev/infer/">
-<title>acuens/infer · v1.0.0</title>
+<title>acuens/infer · v1.1.1</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <style>
   @font-face {
@@ -304,17 +304,17 @@
 <script>
 const DECK = {
   zh: {
-    header_left: 'acuens/infer · v1.0.0',
+    header_left: 'acuens/infer · v1.1.1',
     footer_left: 'acuens · 私有核心引擎',
     footer_right: 'acuens.dev',
-    page_title: 'acuens/infer v1.0.0 — 纯 C99 零依赖本地 GGUF 推理引擎',
+    page_title: 'acuens/infer v1.1.1 — 纯 C99 零依赖本地 GGUF 推理引擎',
     cards: [
       {
         title_html: 'infer：纯 C99 零依赖本地 GGUF 推理内核',
         body_html:
           '<p class="p-lead">零 BLAS、零 CUDA、零 Vulkan SDK、零着色器编译器、零 Python，连 <code class="ic">libm</code> 都不用。单文件命令行与静态库在 CPU（AVX2/NEON）或任意 Vulkan 1.1 GPU 上运行本地大模型、嵌入与语音识别。</p>\n' +
           '<table class="kv-tbl"><tbody>' +
-          '<tr><td class="kv-k">程序大小</td><td class="kv-v">Linux 227,544 字节（~222 KB）、Windows 229,888 字节（~225 KB）、macOS arm64 254,656 字节（~249 KB）</td></tr>' +
+          '<tr><td class="kv-k">程序大小</td><td class="kv-v">Linux 227,544 字节（~222 KB）、Windows 230,912 字节（~226 KB）</td></tr>' +
           '<tr><td class="kv-k">三大架构族</td><td class="kv-v">Transformer 解码器（Llama / Mistral / Qwen2 / Qwen3）、语音 Conformer/AED（Whisper / Cohere Transcribe 2.0 / FireRedASR2）、DFSMN VAD + 声明式 <code class="ic">acuens.graph_ir</code></td></tr>' +
           '<tr><td class="kv-k">九种权重格式</td><td class="kv-v"><code class="ic">F32</code>、<code class="ic">F16</code>、<code class="ic">BF16</code>、<code class="ic">Q8_0</code>、<code class="ic">Q4_0</code>、<code class="ic">Q5_0</code>、<code class="ic">Q4_K</code>、<code class="ic">Q5_K</code>、<code class="ic">Q6_K</code>，原样加载市面 Q4_K_M / Q5_K_M 混量化文件</td></tr>' +
           '<tr><td class="kv-k">零堆分配</td><td class="kv-v"><code class="ic">ainfer_ctx_new()</code> 一次性划定显存/内存 Slab；文本生成与语音转写过程 0 次堆分配，0 网络连接</td></tr>' +
@@ -345,7 +345,7 @@ const DECK = {
           '</tbody></table>\n' +
           '<h2 class="sec-h">零 SDK 异构计算与数值对拍</h2>\n' +
           '<ul class="plain-list">' +
-          '<li><strong>运行时硬加速</strong>：CPU 自动调度 AVX2/FMA/F16C 或 ARM64 NEON 寄存器分块 GEMM；GPU 运行时软加载 Vulkan 1.1 并直发手写 SPIR-V 分块 GEMM 与注意力着色器。</li>' +
+          '<li><strong>运行时硬加速</strong>：CPU 自动调度 AVX2/FMA/F16C 或 ARM64 NEON 寄存器分块 GEMM；GPU 运行时软加载 Vulkan 1.1（优先 <code class="ic">VK_EXT_shader_object</code> 彻底消除 NVIDIA 管线重编译卡顿）并支持低优先级后台队列 <code class="ic">--gpu-priority low</code> 与前缀 KV 回卷 <code class="ic">ainfer_ctx_rewind</code>。</li>' +
           '<li><strong>独立 FP64 对拍</strong>：全部九种量化与三大架构相对独立 Python FP64 参考误差 &lt; <code class="ic">1e-6</code>（余弦 1.000000000），CPU/Vulkan 相对标量 &lt; <code class="ic">1e-5</code>。</li>' +
           '</ul>',
         footnote_html: '核心引擎源码私有维护，配套 9 枚实测 GGUF 模型合集公开托管于 Hugging Face。'
@@ -366,17 +366,17 @@ const DECK = {
     ]
   },
   en: {
-    header_left: 'acuens/infer · v1.0.0',
+    header_left: 'acuens/infer · v1.1.1',
     footer_left: 'acuens · Private Core Engine',
     footer_right: 'acuens.dev',
-    page_title: 'acuens/infer v1.0.0 — Pure-C99 zero-dependency GGUF inference',
+    page_title: 'acuens/infer v1.1.1 — Pure-C99 zero-dependency GGUF inference',
     cards: [
       {
         title_html: 'infer: Zero-dep pure-C99 GGUF inference',
         body_html:
           '<p class="p-lead">No BLAS, no CUDA, no Vulkan SDK, no shader compiler, no Python — not even <code class="ic">libm</code>. One CLI and static library run local LLMs, embeddings, speech recognition and VAD on AVX2/NEON CPUs or any Vulkan 1.1 GPU.</p>\n' +
           '<table class="kv-tbl"><tbody>' +
-          '<tr><td class="kv-k">Binary size</td><td class="kv-v">227,544 bytes (~222 KB) on Linux, 229,888 bytes (~225 KB) on Windows, 254,656 bytes (~249 KB) on macOS arm64</td></tr>' +
+          '<tr><td class="kv-k">Binary size</td><td class="kv-v">227,544 bytes (~222 KB) on Linux, 230,912 bytes (~226 KB) on Windows</td></tr>' +
           '<tr><td class="kv-k">Three families</td><td class="kv-v">Transformer decoders (Llama / Mistral / Qwen2 / Qwen3), speech Conformer/AED (Whisper / Cohere Transcribe 2.0 / FireRedASR2), DFSMN VAD + declarative <code class="ic">acuens.graph_ir</code></td></tr>' +
           '<tr><td class="kv-k">Nine quant types</td><td class="kv-v"><code class="ic">F32</code>, <code class="ic">F16</code>, <code class="ic">BF16</code>, <code class="ic">Q8_0</code>, <code class="ic">Q4_0</code>, <code class="ic">Q5_0</code>, <code class="ic">Q4_K</code>, <code class="ic">Q5_K</code>, <code class="ic">Q6_K</code> — loads published mixed Q4_K_M / Q5_K_M files as-is</td></tr>' +
           '<tr><td class="kv-k">Zero hot mallocs</td><td class="kv-v">One arena allocated up front by <code class="ic">ainfer_ctx_new()</code>; proven 0 heap allocations while generating or transcribing, 0 sockets</td></tr>' +
@@ -407,7 +407,7 @@ const DECK = {
           '</tbody></table>\n' +
           '<h2 class="sec-h">Zero-SDK compute &amp; parity</h2>\n' +
           '<ul class="plain-list">' +
-          '<li><strong>Runtime dispatch</strong>: register-blocked AVX2/FMA/F16C or ARM64 NEON GEMM on CPU; runtime-loaded Vulkan 1.1 with hand-written SPIR-V 64×128 tiled GEMM &amp; tiled attention shaders on GPU.</li>' +
+          '<li><strong>Runtime dispatch</strong>: register-blocked AVX2/FMA/F16C or ARM64 NEON GEMM on CPU; runtime-loaded Vulkan 1.1 with <code class="ic">VK_EXT_shader_object</code> (eliminating NVIDIA pipeline recompile stalls), background <code class="ic">--gpu-priority low</code> and prompt-prefix KV rewind (<code class="ic">ainfer_ctx_rewind</code>).</li>' +
           '<li><strong>FP64 parity audit</strong>: all 9 weight types and 3 architectures match an independent FP64 Python reference within <code class="ic">1e-6</code> (cosine 1.000000000); CPU/Vulkan match scalar within <code class="ic">1e-5</code>.</li>' +
           '</ul>',
         footnote_html: 'Core engine source is maintained privately; the 9 verified GGUF models remain public on Hugging Face.'

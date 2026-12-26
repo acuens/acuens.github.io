@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var q=new URLSearchParams(location.search),t=q.get('theme')||localStorage.getItem('acuens_card_theme');if(t!=='dark'&&t!=='light')t='light';var d=document.documentElement;d.setAttribute('data-theme',t);d.classList.add('no-anim');}catch(_){}})();</script>
+<meta name="description" content="pty v1.0.0 — Pure-C99 zero-dependency pseudo terminals with process-tree control and DEC VT500/xterm virtual screen: ~62–100 KB CLI & 22 KB 0-import WASM.">
+<meta property="og:title" content="acuens/pty · v1.0.0">
+<meta property="og:description" content="pty v1.0.0 — Pure-C99 zero-dependency pseudo terminals with process-tree control and DEC VT500/xterm virtual screen: ~62–100 KB CLI & 22 KB 0-import WASM.">
+<link rel="canonical" href="https://acuens.dev/pty/">
+<title>acuens/pty · v1.0.0</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+  @font-face {
+    font-family: 'WenKaiLocal';
+    src: local('LXGW WenKai GB Screen'), local('霞鹜文楷 GB 屏幕阅读版'), url('../fonts/wenkai-screen.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'WenKaiMonoLocal';
+    src: local('LXGW WenKai Mono GB Screen'), local('霞鹜文楷等宽 GB 屏幕阅读版'), url('../fonts/wenkai-mono.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  :root, [data-theme="light"] {
+    --bg: #faf8f4;
+    --page-bg: #f1ede5;
+    --fg: #181715;
+    --fg-sub: #363430;
+    --fg-muted: #7e7970;
+    --line: #dcd6ca;
+    --line-soft: #e8e3d9;
+    --code-bg: #f2eee6;
+    --code-border: #dcd5c7;
+    --code-fg: #22211e;
+    --ic-bg: #efebe2;
+    --ic-border: #dfd9cc;
+    --ic-fg: #22201d;
+    --note-bg: #f3efe7;
+    --accent: #a84c12;
+    --em-bg: rgba(168, 76, 18, 0.10);
+    --ctrl-bg: #faf8f4;
+    --ctrl-hover: #efebe2;
+    --shadow: 0 10px 36px rgba(24, 23, 21, 0.07);
+  }
+  [data-theme="dark"] {
+    --bg: #111315;
+    --page-bg: #0b0d0e;
+    --fg: #f0eee8;
+    --fg-sub: #c5c3bb;
+    --fg-muted: #7b7a74;
+    --line: #282c32;
+    --line-soft: #1f2328;
+    --code-bg: #171a1e;
+    --code-border: #2a2f36;
+    --code-fg: #e0ddd5;
+    --ic-bg: #1d2126;
+    --ic-border: #2c323a;
+    --ic-fg: #eae7df;
+    --note-bg: #171a1e;
+    --accent: #d68a50;
+    --em-bg: rgba(214, 138, 80, 0.15);
+    --ctrl-bg: #171a1e;
+    --ctrl-hover: #22262c;
+    --shadow: 0 14px 44px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-synthesis: none; background: var(--page-bg); color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+  html.no-anim, html.no-anim * { transition: none !important; }
+  button, input, select, textarea { font-family: inherit; }
+  body {
+    min-height: 100dvh;
+    background: var(--page-bg);
+    color: var(--fg);
+    font-family: 'WenKaiLocal', 'LXGW WenKai Screen', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px 14px 28px;
+    gap: 14px;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+  .mono {
+    font-family: 'WenKaiMonoLocal', 'WenKaiLocal', 'LXGW WenKai Screen', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  .topbar {
+    width: 100%; max-width: 660px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .topbar-links {
+    display: flex; align-items: center; gap: 10px; font-size: 13.5px;
+  }
+  .topbar-links a {
+    color: var(--fg-muted); text-decoration: none; border-bottom: 1px solid transparent;
+    padding-bottom: 1px; transition: color 0.14s ease, border-color 0.14s ease;
+  }
+  .topbar-links a.home-link { color: var(--fg); }
+  .topbar-links .sep { color: var(--line); user-select: none; }
+  .topbar-links a:hover { color: var(--fg); border-color: var(--line); }
+
+  .controls { display: flex; align-items: center; gap: 8px; }
+  .seg {
+    display: inline-flex; background: var(--ctrl-bg);
+    border: 1px solid var(--line); border-radius: 7px; padding: 2px;
+  }
+  .seg button, .icon-btn {
+    border: 0; background: transparent; color: var(--fg-muted);
+    font-size: 12.5px; padding: 5px 10px; border-radius: 5px;
+    cursor: pointer; transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .seg button.active {
+    background: var(--ctrl-hover); color: var(--fg); font-weight: 700;
+  }
+  .icon-btn {
+    background: var(--ctrl-bg); border: 1px solid var(--line); border-radius: 7px;
+    padding: 6px 11px;
+  }
+  .icon-btn:hover, .seg button:hover { color: var(--fg); }
+
+  .card-shell {
+    width: 100%; max-width: 660px;
+    min-height: 780px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 36px 44px 30px;
+    display: flex; flex-direction: column;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .hdr {
+    flex: 0 0 auto; height: 30px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px; color: var(--fg-muted); letter-spacing: 0.2px;
+  }
+
+  .title-rail {
+    flex: 0 0 auto;
+    margin-top: 28px; margin-bottom: 22px; min-height: 40px;
+    display: flex; align-items: flex-start;
+  }
+  .card-title {
+    font-size: 28px; font-weight: 700; line-height: 1.26;
+    color: var(--fg); letter-spacing: -0.2px;
+  }
+
+  .flow {
+    flex: 0 0 auto;
+    display: flex; flex-direction: column; gap: 19px;
+  }
+  .flow a, .quiet-note a {
+    color: var(--accent); text-decoration: none;
+    border-bottom: 1px solid var(--accent); padding-bottom: 1px;
+  }
+
+  .sec-h {
+    font-size: 18px; font-weight: 700; color: var(--fg);
+    margin-top: 6px; padding-left: 11px;
+    border-left: 3px solid var(--accent); line-height: 1.35;
+  }
+  .flow > .sec-h:first-child { margin-top: 0; }
+
+  .p-lead { font-size: 18px; line-height: 1.66; color: var(--fg-sub); }
+  .p-body { font-size: 17px; line-height: 1.66; color: var(--fg-sub); }
+
+  strong { font-weight: 700; color: var(--fg); }
+  .em { background: var(--em-bg); color: var(--fg); padding: 1px 5px; border-radius: 4px; font-weight: 700; }
+  .ic {
+    font-family: 'WenKaiMonoLocal', 'WenKaiLocal', 'LXGW WenKai Screen', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 0.86em; background: var(--ic-bg); color: var(--ic-fg);
+    border: 1px solid var(--ic-border); padding: 1px 5px; border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .kv-tbl { width: 100%; border-collapse: collapse; margin-top: 2px; }
+  .kv-tbl td {
+    padding: 15px 2px; vertical-align: top;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 16.5px; line-height: 1.56;
+  }
+  .kv-tbl tr:first-child td { border-top: 1px solid var(--line); }
+  .kv-tbl tr:last-child td { border-bottom: 1px solid var(--line); }
+  .kv-k {
+    width: 145px; font-weight: 700; color: var(--fg);
+    padding-right: 16px !important; white-space: nowrap;
+  }
+  .kv-v { color: var(--fg-sub); }
+
+  .plain-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .plain-list li {
+    font-size: 16.5px; line-height: 1.6; color: var(--fg-sub);
+    padding-left: 22px; position: relative;
+  }
+  .plain-list li::before {
+    content: "—"; position: absolute; left: 0; top: 0; color: var(--fg-muted);
+  }
+
+  .code-wrap { position: relative; }
+  .code-blk {
+    background: var(--code-bg); border: 1px solid var(--code-border);
+    border-radius: 8px; padding: 16px 18px; padding-right: 68px;
+    font-size: 13.5px; line-height: 1.72; color: var(--code-fg);
+    overflow-x: auto; white-space: pre;
+  }
+  .copy-btn {
+    position: absolute; top: 10px; right: 10px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--fg-muted);
+    font-size: 11.5px; padding: 4px 9px; border-radius: 5px; cursor: pointer;
+  }
+  .copy-btn:hover { color: var(--fg); border-color: var(--fg-muted); }
+
+  .foot-note { margin-top: auto; padding-top: 20px; }
+  .quiet-note {
+    background: var(--note-bg); border-left: 3px solid var(--accent);
+    padding: 13px 16px; border-radius: 0 6px 6px 0;
+    font-size: 15px; line-height: 1.54; color: var(--fg-sub);
+  }
+
+  .ftr {
+    flex: 0 0 auto; margin-top: 18px; padding-top: 14px;
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12.5px; color: var(--fg-muted);
+  }
+  .ftr a { color: var(--fg-muted); text-decoration: none; }
+  .ftr a:hover { color: var(--fg); }
+
+  .nav-bar {
+    width: 100%; max-width: 660px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .nav-btn {
+    border: 1px solid var(--line); background: var(--ctrl-bg); color: var(--fg-sub);
+    font-size: 13.5px; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--ctrl-hover); color: var(--fg); }
+  .nav-btn:disabled { opacity: 0.35; cursor: default; }
+
+  .dots { display: flex; gap: 8px; align-items: center; }
+  .dot {
+    border: 1px solid var(--line); background: var(--ctrl-bg); color: var(--fg-muted);
+    width: 30px; height: 30px; border-radius: 6px; font-size: 12px; cursor: pointer;
+  }
+  .dot.active { border-color: var(--accent); color: var(--fg); font-weight: 700; }
+
+  @media (max-width: 580px) {
+    body { padding: 12px 10px 22px; }
+    .card-shell { padding: 24px 20px 20px; min-height: 76dvh; border-radius: 10px; }
+    .card-title { font-size: 22px; }
+    .p-lead { font-size: 16px; }
+    .p-body, .plain-list li, .kv-tbl td { font-size: 15px; }
+    .kv-k { width: 112px; padding-right: 10px !important; }
+    .code-blk { font-size: 12px; padding: 13px 14px; }
+    .quiet-note { font-size: 13.5px; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-links">
+      <a class="home-link" href="../">← Acuens</a><span class="sep">·</span>
+      <a href="https://github.com/acuens/pty" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/acuens/pty/releases/tag/v1.0.0" target="_blank" rel="noopener">Releases</a>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" id="btn-zh">中文</button>
+        <button type="button" id="btn-en">EN</button>
+      </div>
+      <button type="button" class="icon-btn" id="btn-theme" aria-label="Toggle theme">深色</button>
+    </div>
+  </div>
+
+  <article class="card-shell" id="card-shell">
+    <header class="hdr">
+      <span id="hdr-left"></span>
+      <span class="tnum" id="hdr-right"></span>
+    </header>
+    <div class="title-rail"><h1 class="card-title" id="card-title"></h1></div>
+    <main class="flow" id="card-flow"></main>
+    <div class="foot-note" id="foot-note-wrap">
+      <div class="quiet-note" id="card-footnote"></div>
+    </div>
+    <footer class="ftr">
+      <span id="ftr-left"></span>
+      <a id="ftr-right" href="https://github.com/acuens/pty" target="_blank" rel="noopener"></a>
+    </footer>
+  </article>
+
+  <nav class="nav-bar" aria-label="Card navigation">
+    <button type="button" class="nav-btn" id="btn-prev">←</button>
+    <div class="dots tnum" id="dots"></div>
+    <button type="button" class="nav-btn" id="btn-next">→</button>
+  </nav>
+
+<script>
+const DECK = {
+  zh: {
+    header_left: 'acuens/pty · v1.0.0',
+    footer_left: 'acuens · MIT',
+    footer_right: 'github.com/acuens/pty',
+    page_title: 'acuens/pty v1.0.0 — 纯 C99 零依赖伪终端与 VT100/xterm 虚拟屏幕',
+    cards: [
+      {
+        title_html: 'pty：伪终端进程树与 VT500/xterm 虚拟屏',
+        body_html:
+          '<p class="p-lead">零第三方代码、零 <code class="ic">libutil</code>、零独立读取线程、零轮询空转。分两层同时提供跨平台伪终端进程树管控，以及纯内存零系统调用的 VT100/xterm 虚拟屏幕引擎。</p>\n' +
+          '<table class="kv-tbl"><tbody>' +
+          '<tr><td class="kv-k">程序体积</td><td class="kv-v">Linux 63,752 字节（~62 KB）、Windows 71,168 字节（~70 KB）、macOS arm64 102,376 字节（~100 KB）</td></tr>' +
+          '<tr><td class="kv-k">零导入 WASM</td><td class="kv-v"><code class="ic">acuens-pty-vt-v1.0.0.wasm</code> 仅 <strong>22,612 字节（~22 KB）</strong>，0 imports，浏览器内直跑终端屏幕核</td></tr>' +
+          '<tr><td class="kv-k">Layer 0 伪终端</td><td class="kv-v">Windows 运行时解析 ConPTY + Job Object（<code class="ic">KILL_ON_JOB_CLOSE</code>）+ 重叠命名管道；Linux / macOS 原生 <code class="ic">posix_openpt</code> 新会话与进程组</td></tr>' +
+          '<tr><td class="kv-k">Layer 1 虚拟屏</td><td class="kv-v">DEC VT500 状态机 + 流式 UTF-8、16/256/24 位真彩、宽体中文与 Emoji、备用屏、<code class="ic">?2026</code> 同步帧、OSC 0/2/7/8/52、回滚环与脏行追踪</td></tr>' +
+          '<tr><td class="kv-k">进程树保证</td><td class="kv-v"><code class="ic">apty_close</code> 绝不在满管道上死锁（9 MiB 未读输出亚秒退出），关闭即彻底回收整棵子进程树</td></tr>' +
+          '</tbody></table>',
+        footnote_html: 'Layer 1 解析与屏幕更新全程 0 系统调用、0 热路径堆分配，可直接复用给终端、虚拟机控制台与浏览器。'
+      },
+      {
+        title_html: '怎么用',
+        body_html:
+          '<div class="code-wrap"><pre class="code-blk mono">acuens-pty run -- vim notes.txt\nacuens-pty exec --send \'ls\\r\' --wait \'$ \' --json -- bash\nacuens-pty exec --timeout-ms 5000 --json -- sh -i\nprintf \'\\033[31mred\\033[0m\' | acuens-pty render --json\nacuens-pty info --json\nacuens-pty --selftest</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<h2 class="sec-h">为交互程序与自动化代理打磨</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>尾帧完整不丢失</strong>：严格按“最后一帧完整画面 → EOF → 真实退出码”顺序交付，Windows 10 1809 至 Windows 11 24H2 均不丢尾字。</li>' +
+          '<li><strong>超时整树熔断</strong>：<code class="ic">exec --timeout-ms</code> 到点自动终止子进程及其派生出的全部孙进程，不留僵尸后台进程。</li>' +
+          '<li><strong>契约稳定</strong>：<code class="ic">--json</code> 统一输出单行 <code class="ic">acuens-pty/1</code> 结构化屏幕快照（含错误），非法参数返回退出码 2。</li>' +
+          '</ul>',
+        footnote_html: '支持 64 条独立 OSC 8 超链接槽位；所有畸形 UTF-8、超长 CSI/OSC 与并发缩放均保证光标与宽字符边界不越界。'
+      },
+      {
+        title_html: '嵌入 C 与零导入 WebAssembly',
+        body_html:
+          '<div class="code-wrap"><pre class="code-blk mono">#include "acuens_pty.h"\n\nconst char *argv[] = {"sh", "-l", 0};\napty_spawn_opts o = {0}; o.argv = argv; o.cols = 120; o.rows = 40;\napty_proc *p; apty_screen *s;\napty_spawn(&amp;o, &amp;p, 0); apty_screen_new(0, &amp;s);\nfor (;;) {\n    char buf[4096]; size_t got; unsigned ev; int rc;\n    apty_poll(p, -1, &amp;ev);\n    while ((rc = apty_read(p, buf, sizeof buf, &amp;got)) == APTY_OK)\n        apty_screen_feed(s, buf, got);\n    if (rc == APTY_EOF) break;\n}\napty_close(p);</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>紧凑单元布局</strong>：每格为 16 字节 <code class="ic">apty_cell</code>（码点、前景色、背景色、属性、超链接 ID），支持 <code class="ic">apty_screen_is_dirty</code> 按脏行增量重绘。</li>' +
+          '<li><strong>浏览器 22 KB WASM</strong>：零导入实例化后调用 <code class="ic">apty_wasm_feed</code> 喂字节流，通过 <code class="ic">apty_wasm_take_reply</code> 取回 DSR/DA 终端应答。</li>' +
+          '</ul>',
+        footnote_html: '链接 <code class="ic">libacuens_pty.a</code> 即可嵌入；Windows 仅链 KERNEL32 与 UCRT，Linux 仅链 <code class="ic">libc.so.6</code>。'
+      },
+      {
+        title_html: '构建、发版与校验',
+        body_html:
+          '<p class="p-body">Linux、macOS arm64、Windows 单文件命令行与 22 KB 零导入 WASM 模块均由 GitHub Actions 从 <code class="ic">v1.0.0</code> 公开标签自动编译，附带 GitHub SLSA 构建溯源证明。</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-pty-v1.0.0-linux-x86_64 --repo acuens/pty\n./acuens-pty-v1.0.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<h2 class="sec-h">自动审计门禁</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li>CI 每次自动运行 10,000 次解析器/屏幕变异模糊测试、满管道防挂死压测、进程树回收实测、Linux ASan / UBSan 与 <code class="ic">wasm32</code> 零导入校验。</li>' +
+          '<li>每次发版附带 <code class="ic">SHA256SUMS.txt</code>、<code class="ic">acuens-release.json</code> 与源码归档。</li>' +
+          '<li>MIT 开源，GCC / Clang 运行 <code class="ic">./build.sh</code> 即可独立复现全部测试与审计。</li>' +
+          '</ul>',
+        footnote_html: '源码仓库与 v1.0.0 全平台产物请点击下方 github.com/acuens/pty 或顶部 Releases 获取。'
+      }
+    ]
+  },
+  en: {
+    header_left: 'acuens/pty · v1.0.0',
+    footer_left: 'acuens · MIT',
+    footer_right: 'github.com/acuens/pty',
+    page_title: 'acuens/pty v1.0.0 — Pure-C99 pseudo terminals & VT100/xterm screen',
+    cards: [
+      {
+        title_html: 'pty: Pseudo terminals &amp; VT500/xterm screen',
+        body_html:
+          '<p class="p-lead">Zero third-party code, no <code class="ic">libutil</code>, no background reader threads, no busy loops. Combines cross-platform PTY process-tree control with an allocation-free DEC VT500/xterm virtual screen.</p>\n' +
+          '<table class="kv-tbl"><tbody>' +
+          '<tr><td class="kv-k">CLI binary</td><td class="kv-v">63,752 bytes (~62 KB) on Linux, 71,168 bytes (~70 KB) on Windows, 102,376 bytes (~100 KB) on macOS arm64</td></tr>' +
+          '<tr><td class="kv-k">0-import WASM</td><td class="kv-v"><code class="ic">acuens-pty-vt-v1.0.0.wasm</code> is <strong>22,612 bytes (~22 KB)</strong> with 0 imports for browser terminals</td></tr>' +
+          '<tr><td class="kv-k">Layer 0 PTY</td><td class="kv-v">Runtime-resolved Windows ConPTY + Job Object (<code class="ic">KILL_ON_JOB_CLOSE</code>) + overlapped pipes; POSIX <code class="ic">posix_openpt</code> sessions &amp; process groups</td></tr>' +
+          '<tr><td class="kv-k">Layer 1 screen</td><td class="kv-v">DEC VT500 parser, streaming UTF-8, 16/256/24-bit color, wide CJK &amp; emoji, alt screen, <code class="ic">?2026</code> sync output, OSC 0/2/7/8/52, scrollback &amp; dirty rows</td></tr>' +
+          '<tr><td class="kv-k">Tree safety</td><td class="kv-v"><code class="ic">apty_close</code> never deadlocks on a full pipe (tested with 9 MiB unread) and tears down every descendant process</td></tr>' +
+          '</tbody></table>',
+        footnote_html: 'Layer 1 makes zero syscalls and zero heap allocations while feeding bytes, sharing the exact core across native apps, VM consoles and browsers.'
+      },
+      {
+        title_html: 'Quick start',
+        body_html:
+          '<div class="code-wrap"><pre class="code-blk mono">acuens-pty run -- vim notes.txt\nacuens-pty exec --send \'ls\\r\' --wait \'$ \' --json -- bash\nacuens-pty exec --timeout-ms 5000 --json -- sh -i\nprintf \'\\033[31mred\\033[0m\' | acuens-pty render --json\nacuens-pty info --json\nacuens-pty --selftest</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<h2 class="sec-h">Built for terminals &amp; headless automation</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>Complete final frames</strong>: delivers the last screen frame, then EOF, then the real exit code across Windows 10 1809 through Windows 11 24H2 and POSIX.</li>' +
+          '<li><strong>Bounded timeouts</strong>: <code class="ic">exec --timeout-ms</code> ends the entire spawned process tree cleanly without leaving orphan daemons behind.</li>' +
+          '<li><strong>Strict JSON output</strong>: <code class="ic">--json</code> prints a single <code class="ic">acuens-pty/1</code> JSON object on stdout (errors too) and exit code 2 on invalid arguments.</li>' +
+          '</ul>',
+        footnote_html: 'Supports up to 64 active OSC 8 hyperlinks and keeps cursor/wide-cell invariants under malformed UTF-8, overlong CSI/OSC and concurrent resizes.'
+      },
+      {
+        title_html: 'C &amp; WebAssembly embedding',
+        body_html:
+          '<div class="code-wrap"><pre class="code-blk mono">#include "acuens_pty.h"\n\nconst char *argv[] = {"sh", "-l", 0};\napty_spawn_opts o = {0}; o.argv = argv; o.cols = 120; o.rows = 40;\napty_proc *p; apty_screen *s;\napty_spawn(&amp;o, &amp;p, 0); apty_screen_new(0, &amp;s);\nfor (;;) {\n    char buf[4096]; size_t got; unsigned ev; int rc;\n    apty_poll(p, -1, &amp;ev);\n    while ((rc = apty_read(p, buf, sizeof buf, &amp;got)) == APTY_OK)\n        apty_screen_feed(s, buf, got);\n    if (rc == APTY_EOF) break;\n}\napty_close(p);</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>Compact 16-byte cells</strong>: each row is an array of <code class="ic">apty_cell</code> (codepoint, fg, bg, attrs, link) with per-row dirty tracking (<code class="ic">apty_screen_is_dirty</code>).</li>' +
+          '<li><strong>22 KB browser WASM</strong>: instantiate with <code class="ic">{}</code>, feed bytes via <code class="ic">apty_wasm_feed</code> and drain whole DSR/DA replies via <code class="ic">apty_wasm_take_reply</code>.</li>' +
+          '</ul>',
+        footnote_html: 'Link <code class="ic">libacuens_pty.a</code>: Windows needs only KERNEL32 &amp; UCRT; Linux needs only <code class="ic">libc.so.6</code>.'
+      },
+      {
+        title_html: 'Build, release &amp; verification',
+        body_html:
+          '<p class="p-body">Release CLIs for Linux, macOS arm64, Windows and the 22 KB 0-import WASM module are built on GitHub Actions from tagged public source (<code class="ic">v1.0.0</code>) with SLSA build provenance attestations.</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-pty-v1.0.0-linux-x86_64 --repo acuens/pty\n./acuens-pty-v1.0.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<h2 class="sec-h">Automated release gates</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li>CI runs 10,000 mutated VT/screen fuzz inputs, 9 MiB full-pipe close stress tests, process-tree teardown checks, Linux ASan + UBSan and <code class="ic">wasm32</code> zero-import audits.</li>' +
+          '<li>Every release includes <code class="ic">SHA256SUMS.txt</code>, <code class="ic">acuens-release.json</code> and a tagged source tarball.</li>' +
+          '<li>MIT-licensed source — run <code class="ic">./build.sh</code> with GCC or Clang to reproduce every test and audit.</li>' +
+          '</ul>',
+        footnote_html: 'Source code and v1.0.0 binaries are linked directly at github.com/acuens/pty below.'
+      }
+    ]
+  }
+};
+const LANGS = Object.keys(DECK);
+
+function getInitState() {
+  const q = new URLSearchParams(location.search);
+  const qLang = q.get('lang');
+  const savedLang = localStorage.getItem('acuens_card_lang');
+  const navLang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  let lang = qLang || savedLang || navLang;
+  if (!DECK[lang]) lang = LANGS[0];
+
+  const qTheme = q.get('theme');
+  const savedTheme = localStorage.getItem('acuens_card_theme');
+  const theme = (qTheme === 'dark' || qTheme === 'light') ? qTheme : (savedTheme || 'light');
+
+  const n = DECK[lang].cards.length;
+  let card = parseInt(q.get('card') || '1', 10);
+  if (isNaN(card) || card < 1 || card > n) card = 1;
+  return { lang, theme, card };
+}
+
+const state = getInitState();
+
+function syncUrl() {
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set('lang', state.lang);
+    u.searchParams.set('theme', state.theme);
+    u.searchParams.set('card', String(state.card));
+    history.replaceState(null, '', u.toString());
+  } catch (_) {}
+}
+
+function render() {
+  const loc = DECK[state.lang];
+  const total = loc.cards.length;
+  if (state.card > total) state.card = total;
+  const c = loc.cards[state.card - 1];
+
+  document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.title = loc.page_title;
+
+  document.getElementById('btn-zh').classList.toggle('active', state.lang === 'zh');
+  document.getElementById('btn-en').classList.toggle('active', state.lang === 'en');
+  document.getElementById('btn-theme').textContent = state.theme === 'light'
+    ? (state.lang === 'zh' ? '深色' : 'Dark')
+    : (state.lang === 'zh' ? '浅色' : 'Light');
+
+  document.getElementById('hdr-left').textContent = loc.header_left;
+  document.getElementById('hdr-right').textContent =
+    String(state.card).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+  document.getElementById('card-title').innerHTML = c.title_html;
+  document.getElementById('card-flow').innerHTML = c.body_html;
+
+  const fnWrap = document.getElementById('foot-note-wrap');
+  if (c.footnote_html) {
+    fnWrap.style.display = '';
+    document.getElementById('card-footnote').innerHTML = c.footnote_html;
+  } else {
+    fnWrap.style.display = 'none';
+  }
+
+  document.getElementById('ftr-left').textContent = loc.footer_left;
+  document.getElementById('ftr-right').textContent = loc.footer_right;
+
+  const prevBtn = document.getElementById('btn-prev');
+  const nextBtn = document.getElementById('btn-next');
+  prevBtn.textContent = state.lang === 'zh' ? '← 上一页' : '← Prev';
+  nextBtn.textContent = state.lang === 'zh' ? '下一页 →' : 'Next →';
+  prevBtn.disabled = state.card <= 1;
+  nextBtn.disabled = state.card >= total;
+
+  const dots = document.getElementById('dots');
+  dots.innerHTML = '';
+  for (let i = 1; i <= total; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dot' + (i === state.card ? ' active' : '');
+    b.textContent = String(i).padStart(2, '0');
+    b.onclick = () => { state.card = i; render(); };
+    dots.appendChild(b);
+  }
+
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.textContent = state.lang === 'zh' ? '复制' : 'Copy';
+    btn.onclick = async () => {
+      const pre = btn.parentElement.querySelector('pre');
+      if (!pre) return;
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        btn.textContent = state.lang === 'zh' ? '已复制' : 'Copied';
+        setTimeout(() => { btn.textContent = state.lang === 'zh' ? '复制' : 'Copy'; }, 1400);
+      } catch (_) {}
+    };
+  });
+
+  localStorage.setItem('acuens_card_lang', state.lang);
+  localStorage.setItem('acuens_card_theme', state.theme);
+  syncUrl();
+}
+
+document.getElementById('btn-zh').onclick = () => { if (DECK.zh) { state.lang = 'zh'; render(); } };
+document.getElementById('btn-en').onclick = () => { if (DECK.en) { state.lang = 'en'; render(); } };
+document.getElementById('btn-theme').onclick = () => {
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
+  render();
+};
+document.getElementById('btn-prev').onclick = () => { if (state.card > 1) { state.card--; render(); } };
+document.getElementById('btn-next').onclick = () => {
+  const total = DECK[state.lang].cards.length;
+  if (state.card < total) { state.card++; render(); }
+};
+
+window.addEventListener('keydown', e => {
+  if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  const total = DECK[state.lang].cards.length;
+  if (e.key === 'ArrowLeft' && state.card > 1) { state.card--; render(); }
+  else if (e.key === 'ArrowRight' && state.card < total) { state.card++; render(); }
+});
+
+let touchX = null;
+const shell = document.getElementById('card-shell');
+shell.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+shell.addEventListener('touchend', e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  touchX = null;
+  const total = DECK[state.lang].cards.length;
+  if (dx < -45 && state.card < total) { state.card++; render(); }
+  else if (dx > 45 && state.card > 1) { state.card--; render(); }
+}, { passive: true });
+
+document.querySelectorAll('.home-link').forEach(a => {
+  if (location.protocol === 'file:' && a.getAttribute('href') === '../') {
+    a.setAttribute('href', '../index.html');
+  }
+});
+
+render();
+requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('no-anim')));
+</script>
+</body>
+</html>

@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var q=new URLSearchParams(location.search),t=q.get('theme')||localStorage.getItem('acuens_card_theme');if(t!=='dark'&&t!=='light')t='light';var d=document.documentElement;d.setAttribute('data-theme',t);d.classList.add('no-anim');}catch(_){}})();</script>
+<meta name="description" content="sh v1.1.0 — Pure-C99 forkless POSIX/Bash shell with ~70 built-in Unix tools (find, grep, rg, jq, sed, awk, tar, unzip, zstd) & interactive terminal: ~386–395 KB single binary.">
+<meta property="og:title" content="acuens/sh · v1.1.0">
+<meta property="og:description" content="sh v1.1.0 — Pure-C99 forkless POSIX/Bash shell with ~70 built-in Unix tools (find, grep, rg, jq, sed, awk, tar, unzip, zstd) & interactive terminal: ~386–395 KB single binary.">
+<link rel="canonical" href="https://acuens.dev/sh/">
+<title>acuens/sh · v1.1.0</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+  @font-face {
+    font-family: 'WenKaiLocal';
+    src: local('LXGW WenKai GB Screen'), local('霞鹜文楷 GB 屏幕阅读版'), url('../fonts/wenkai-screen.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'WenKaiMonoLocal';
+    src: local('LXGW WenKai Mono GB Screen'), local('霞鹜文楷等宽 GB 屏幕阅读版'), url('../fonts/wenkai-mono.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  :root, [data-theme="light"] {
+    --bg: #faf8f4;
+    --page-bg: #f1ede5;
+    --fg: #181715;
+    --fg-sub: #363430;
+    --fg-muted: #7e7970;
+    --line: #dcd6ca;
+    --line-soft: #e8e3d9;
+    --code-bg: #f2eee6;
+    --code-border: #dcd5c7;
+    --code-fg: #22211e;
+    --ic-bg: #efebe2;
+    --ic-border: #dfd9cc;
+    --ic-fg: #22201d;
+    --note-bg: #f3efe7;
+    --accent: #a84c12;
+    --em-bg: rgba(168, 76, 18, 0.10);
+    --ctrl-bg: #faf8f4;
+    --ctrl-hover: #efebe2;
+    --shadow: 0 10px 36px rgba(24, 23, 21, 0.07);
+  }
+  [data-theme="dark"] {
+    --bg: #111315;
+    --page-bg: #0b0d0e;
+    --fg: #f0eee8;
+    --fg-sub: #c5c3bb;
+    --fg-muted: #7b7a74;
+    --line: #282c32;
+    --line-soft: #1f2328;
+    --code-bg: #171a1e;
+    --code-border: #2a2f36;
+    --code-fg: #e0ddd5;
+    --ic-bg: #1d2126;
+    --ic-border: #2c323a;
+    --ic-fg: #eae7df;
+    --note-bg: #171a1e;
+    --accent: #d68a50;
+    --em-bg: rgba(214, 138, 80, 0.15);
+    --ctrl-bg: #171a1e;
+    --ctrl-hover: #22262c;
+    --shadow: 0 14px 44px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-synthesis: none; background: var(--page-bg); color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+  html.no-anim, html.no-anim * { transition: none !important; }
+  button, input, select, textarea { font-family: inherit; }
+  body {
+    min-height: 100dvh;
+    background: var(--page-bg);
+    color: var(--fg);
+    font-family: 'WenKaiLocal', 'LXGW WenKai Screen', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px 14px 28px;
+    gap: 14px;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+  .mono {
+    font-family: 'WenKaiMonoLocal', 'WenKaiLocal', 'LXGW WenKai Screen', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  .topbar {
+    width: 100%; max-width: 660px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .topbar-links {
+    display: flex; align-items: center; gap: 10px; font-size: 13.5px;
+  }
+  .topbar-links a {
+    color: var(--fg-muted); text-decoration: none; border-bottom: 1px solid transparent;
+    padding-bottom: 1px; transition: color 0.14s ease, border-color 0.14s ease;
+  }
+  .topbar-links a.home-link { color: var(--fg); }
+  .topbar-links .sep { color: var(--line); user-select: none; }
+  .topbar-links a:hover { color: var(--fg); border-color: var(--line); }
+
+  .controls { display: flex; align-items: center; gap: 8px; }
+  .seg {
+    display: inline-flex; background: var(--ctrl-bg);
+    border: 1px solid var(--line); border-radius: 7px; padding: 2px;
+  }
+  .seg button, .icon-btn {
+    border: 0; background: transparent; color: var(--fg-muted);
+    font-size: 12.5px; padding: 5px 10px; border-radius: 5px;
+    cursor: pointer; transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .seg button.active {
+    background: var(--ctrl-hover); color: var(--fg); font-weight: 700;
+  }
+  .icon-btn {
+    background: var(--ctrl-bg); border: 1px solid var(--line); border-radius: 7px;
+    padding: 6px 11px;
+  }
+  .icon-btn:hover, .seg button:hover { color: var(--fg); }
+
+  .card-shell {
+    width: 100%; max-width: 660px;
+    min-height: 780px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 36px 44px 30px;
+    display: flex; flex-direction: column;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .hdr {
+    flex: 0 0 auto; height: 30px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px; color: var(--fg-muted); letter-spacing: 0.2px;
+  }
+
+  .title-rail {
+    flex: 0 0 auto;
+    margin-top: 28px; margin-bottom: 22px; min-height: 40px;
+    display: flex; align-items: flex-start;
+  }
+  .card-title {
+    font-size: 28px; font-weight: 700; line-height: 1.26;
+    color: var(--fg); letter-spacing: -0.2px;
+  }
+
+  .flow {
+    flex: 0 0 auto;
+    display: flex; flex-direction: column; gap: 19px;
+  }
+  .flow a, .quiet-note a {
+    color: var(--accent); text-decoration: none;
+    border-bottom: 1px solid var(--accent); padding-bottom: 1px;
+  }
+
+  .sec-h {
+    font-size: 18px; font-weight: 700; color: var(--fg);
+    margin-top: 6px; padding-left: 11px;
+    border-left: 3px solid var(--accent); line-height: 1.35;
+  }
+  .flow > .sec-h:first-child { margin-top: 0; }
+
+  .p-lead { font-size: 18px; line-height: 1.66; color: var(--fg-sub); }
+  .p-body { font-size: 17px; line-height: 1.66; color: var(--fg-sub); }
+
+  strong { font-weight: 700; color: var(--fg); }
+  .em { background: var(--em-bg); color: var(--fg); padding: 1px 5px; border-radius: 4px; font-weight: 700; }
+  .ic {
+    font-family: 'WenKaiMonoLocal', 'WenKaiLocal', 'LXGW WenKai Screen', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 0.86em; background: var(--ic-bg); color: var(--ic-fg);
+    border: 1px solid var(--ic-border); padding: 1px 5px; border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .kv-tbl { width: 100%; border-collapse: collapse; margin-top: 2px; }
+  .kv-tbl td {
+    padding: 15px 2px; vertical-align: top;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 16.5px; line-height: 1.56;
+  }
+  .kv-tbl tr:first-child td { border-top: 1px solid var(--line); }
+  .kv-tbl tr:last-child td { border-bottom: 1px solid var(--line); }
+  .kv-k {
+    width: 145px; font-weight: 700; color: var(--fg);
+    padding-right: 16px !important; white-space: nowrap;
+  }
+  .kv-v { color: var(--fg-sub); }
+
+  .plain-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .plain-list li {
+    font-size: 16.5px; line-height: 1.6; color: var(--fg-sub);
+    padding-left: 22px; position: relative;
+  }
+  .plain-list li::before {
+    content: "—"; position: absolute; left: 0; top: 0; color: var(--fg-muted);
+  }
+
+  .code-wrap { position: relative; }
+  .code-blk {
+    background: var(--code-bg); border: 1px solid var(--code-border);
+    border-radius: 8px; padding: 16px 18px; padding-right: 68px;
+    font-size: 13.5px; line-height: 1.72; color: var(--code-fg);
+    overflow-x: auto; white-space: pre;
+  }
+  .copy-btn {
+    position: absolute; top: 10px; right: 10px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--fg-muted);
+    font-size: 11.5px; padding: 4px 9px; border-radius: 5px; cursor: pointer;
+  }
+  .copy-btn:hover { color: var(--fg); border-color: var(--fg-muted); }
+
+  .foot-note { margin-top: auto; padding-top: 20px; }
+  .quiet-note {
+    background: var(--note-bg); border-left: 3px solid var(--accent);
+    padding: 13px 16px; border-radius: 0 6px 6px 0;
+    font-size: 15px; line-height: 1.54; color: var(--fg-sub);
+  }
+
+  .ftr {
+    flex: 0 0 auto; margin-top: 18px; padding-top: 14px;
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12.5px; color: var(--fg-muted);
+  }
+  .ftr a { color: var(--fg-muted); text-decoration: none; }
+  .ftr a:hover { color: var(--fg); }
+
+  .nav-bar {
+    width: 100%; max-width: 660px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .nav-btn {
+    border: 1px solid var(--line); background: var(--ctrl-bg); color: var(--fg-sub);
+    font-size: 13.5px; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--ctrl-hover); color: var(--fg); }
+  .nav-btn:disabled { opacity: 0.35; cursor: default; }
+
+  .dots { display: flex; gap: 8px; align-items: center; }
+  .dot {
+    border: 1px solid var(--line); background: var(--ctrl-bg); color: var(--fg-muted);
+    width: 30px; height: 30px; border-radius: 6px; font-size: 12px; cursor: pointer;
+  }
+  .dot.active { border-color: var(--accent); color: var(--fg); font-weight: 700; }
+
+  @media (max-width: 580px) {
+    body { padding: 12px 10px 22px; }
+    .card-shell { padding: 24px 20px 20px; min-height: 76dvh; border-radius: 10px; }
+    .card-title { font-size: 22px; }
+    .p-lead { font-size: 16px; }
+    .p-body, .plain-list li, .kv-tbl td { font-size: 15px; }
+    .kv-k { width: 112px; padding-right: 10px !important; }
+    .code-blk { font-size: 12px; padding: 13px 14px; }
+    .quiet-note { font-size: 13.5px; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-links">
+      <a class="home-link" href="../">← Acuens</a><span class="sep">·</span>
+      <a href="https://github.com/acuens/sh" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/acuens/sh/releases/tag/v1.1.0" target="_blank" rel="noopener">Releases</a>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" id="btn-zh">中文</button>
+        <button type="button" id="btn-en">EN</button>
+      </div>
+      <button type="button" class="icon-btn" id="btn-theme" aria-label="Toggle theme">深色</button>
+    </div>
+  </div>
+
+  <article class="card-shell" id="card-shell">
+    <header class="hdr">
+      <span id="hdr-left"></span>
+      <span class="tnum" id="hdr-right"></span>
+    </header>
+    <div class="title-rail"><h1 class="card-title" id="card-title"></h1></div>
+    <main class="flow" id="card-flow"></main>
+    <div class="foot-note" id="foot-note-wrap">
+      <div class="quiet-note" id="card-footnote"></div>
+    </div>
+    <footer class="ftr">
+      <span id="ftr-left"></span>
+      <a id="ftr-right" href="https://github.com/acuens/sh" target="_blank" rel="noopener"></a>
+    </footer>
+  </article>
+
+  <nav class="nav-bar" aria-label="Card navigation">
+    <button type="button" class="nav-btn" id="btn-prev">←</button>
+    <div class="dots tnum" id="dots"></div>
+    <button type="button" class="nav-btn" id="btn-next">→</button>
+  </nav>
+
+<script>
+const DECK = {
+  zh: {
+    header_left: 'acuens/sh · v1.1.0',
+    footer_left: 'acuens · MIT',
+    footer_right: 'github.com/acuens/sh',
+    page_title: 'acuens/sh v1.1.0 — 纯 C99 无 fork POSIX/Bash Shell 与 70 枚内置工具',
+    cards: [
+      {
+        title_html: 'sh：单文件 POSIX/Bash Shell 与 70 枚内置工具',
+        body_html:
+          '<p class="p-lead">告别 MSYS2、Cygwin、BusyBox 与 WSL。纯 C99 从零实现，单文件集成完整 POSIX + 常用 Bash 语法、约 70 枚 GNU 兼容工具与开箱即用的现代交互终端。</p>\n' +
+          '<table class="kv-tbl"><tbody>' +
+          '<tr><td class="kv-k">程序体积</td><td class="kv-v">Linux 395,248 字节（~386 KB）、Windows 404,480 字节（~395 KB），零第三方库、零 <code class="ic">libm</code></td></tr>' +
+          '<tr><td class="kv-k">无 fork 管线</td><td class="kv-v">内置命令管线在进程内以线程 + 内存环形缓冲直连；Windows 11 跑四段管道仅 <strong>~10 ms</strong>（脚本内 <strong>1.1 ms</strong>），对比 MSYS2 Bash 约 100 ms</td></tr>' +
+          '<tr><td class="kv-k">70 枚内置工具</td><td class="kv-v"><code class="ic">find</code>、<code class="ic">grep</code>、<code class="ic">rg</code>、<code class="ic">jq</code>、<code class="ic">sed</code>、<code class="ic">awk</code>、<code class="ic">sort</code>、<code class="ic">diff</code>、<code class="ic">xargs</code>、<code class="ic">tar</code>、<code class="ic">unzip</code>、<code class="ic">gzip</code>、<code class="ic">zstd</code>、<code class="ic">sha256sum</code> 等全部内建</td></tr>' +
+          '<tr><td class="kv-k">现代交互终端</td><td class="kv-v">零配置自带灰色历史幽灵补全、命令语法着色、Tab 菜单、<code class="ic">^R</code> 搜索、Git 分支提示符与 <code class="ic">z</code> 频率跳转</td></tr>' +
+          '<tr><td class="kv-k">线性时间正则</td><td class="kv-v">抗 ReDoS 正则引擎（<code class="ic">(a+)+b</code> 微秒级结束），并内置 <code class="ic">--restricted</code> 沙箱与 <code class="ic">--max-steps</code> 熔断</td></tr>' +
+          '</tbody></table>',
+        footnote_html: '392 套脚本与 Debian 13 的 Bash、dash、coreutils、grep、sed、gawk、ripgrep 及 jq 逐字节对拍通过。'
+      },
+      {
+        title_html: '怎么用',
+        body_html:
+          '<div class="code-wrap"><pre class="code-blk mono">acuens-sh build.sh --release\nacuens-sh -c \'rg -n TODO src | sort | head\'\nacuens-sh                                         # 交互终端（免配置）\nacuens-sh --exec-json --timeout=5000 -c \'make -s\'\nacuens-sh --restricted --allow=git --max-steps=100000 -c \'git log --oneline | wc -l\'\nacuens-sh -c \'help awk\'\nacuens-sh --selftest</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<h2 class="sec-h">Windows 原生与可移植根目录</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>无缝 Windows 路径与参数</strong>：原生 UTF-8、超长路径、统一识别 <code class="ic">C:/x</code>、<code class="ic">C:\\x</code> 与 <code class="ic">/c/x</code>；停止脚本自动回收整棵子进程树。</li>' +
+          '<li><strong>为 AI Agent 而生</strong>：<code class="ic">--exec-json</code> 以单行结构化 JSON 返回退出码、标准输出与超时状态，天然配合 <code class="ic">--restricted</code> 限制外部命令。</li>' +
+          '<li><strong>绿色便携根目录</strong>：放在 <code class="ic">ROOT/bin/</code> 旁即自动隔离 <code class="ic">HOME</code>、XDG 目录与纯净 <code class="ic">PATH</code>，不污染宿主机环境。</li>' +
+          '</ul>',
+        footnote_html: 'v1.1.0 新增内置 <code class="ic">rg</code>、<code class="ic">jq</code>、<code class="ic">awk</code>、<code class="ic">tar</code>、<code class="ic">unzip</code>、<code class="ic">clear</code> 与 <code class="ic">--color</code> 支持。'
+      },
+      {
+        title_html: '多线程并发嵌入 C 库',
+        body_html:
+          '<div class="code-wrap"><pre class="code-blk mono">#include "acuens_sh.h"\n\nash_shell *sh;\nash_io io;\nash_mem m = {0};\nif (!ash_open(&amp;sh, NULL)) {\n    ash_io_memory(&amp;io, &amp;m);\n    ash_set_io(sh, &amp;io);\n    ash_set_var(sh, "dir", "src", 0);\n    if (ash_eval(sh, "find \\"$dir\\" -name \'*.c\' | sort | head -n 3", ASH_NTS) == 0)\n        puts(m.out);\n    ash_mem_free(&amp;m); ash_close(sh);\n}</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>零全局状态</strong>：单进程内可并发开启任意多个隔离 Shell 实例，绝不修改宿主进程工作目录与环境变量，支持跨线程 <code class="ic">ash_cancel</code>。</li>' +
+          '<li><strong>自定义内置命令</strong>：<code class="ic">ash_register_builtin</code> 可把应用自己的 C 函数注册成一等管道命令；压缩与哈希复用 <a href="../pack/">acuens/pack</a>（可 <code class="ic">-DASH_NO_PACK</code> 裁去）。</li>' +
+          '</ul>',
+        footnote_html: '详细语法边界与内建工具选项见仓库 <code class="ic">skills/acuens-sh/SKILL.md</code> 与 <code class="ic">docs/ARCHITECTURE.md</code>。'
+      },
+      {
+        title_html: '构建、发版与校验',
+        body_html:
+          '<p class="p-body">Linux 与 Windows 单文件可执行程序均由 GitHub Actions 从 <code class="ic">v1.1.0</code> 公开标签自动编译，附带 GitHub SLSA 构建溯源证明；macOS 可从源码一键编译。</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-sh-v1.1.0-linux-x86_64 --repo acuens/sh\n./acuens-sh-v1.1.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<h2 class="sec-h">自动审计门禁</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li>CI 自动运行 392 份 GNU/Bash/rg/jq 对拍脚本、9,000+ 处逐点 OOM 故障注入、覆盖引导模糊测试以及 Linux ASan / UBSan / LSan / TSan 全消毒检查。</li>' +
+          '<li>每次发版附带 <code class="ic">SHA256SUMS.txt</code>、<code class="ic">acuens-release.json</code> 与源码归档。</li>' +
+          '<li>MIT 开源，GCC / Clang 运行 <code class="ic">./build.sh</code> 即可独立复现全部测试与审计。</li>' +
+          '</ul>',
+        footnote_html: '源码仓库与 v1.1.0 产物请点击下方 github.com/acuens/sh 或顶部 Releases 获取。'
+      }
+    ]
+  },
+  en: {
+    header_left: 'acuens/sh · v1.1.0',
+    footer_left: 'acuens · MIT',
+    footer_right: 'github.com/acuens/sh',
+    page_title: 'acuens/sh v1.1.0 — Pure-C99 forkless POSIX/Bash shell & 70 built-in tools',
+    cards: [
+      {
+        title_html: 'sh: Single-file POSIX/Bash shell + 70 tools',
+        body_html:
+          '<p class="p-lead">Run shell scripts across Linux, macOS and Windows without MSYS2, Cygwin, BusyBox or WSL. Pure C99 from scratch: POSIX + everyday Bash, ~70 built-in Unix tools and a zero-config modern terminal.</p>\n' +
+          '<table class="kv-tbl"><tbody>' +
+          '<tr><td class="kv-k">CLI binary</td><td class="kv-v">395,248 bytes (~386 KB) on Linux, 404,480 bytes (~395 KB) on Windows — zero third-party deps, no <code class="ic">libm</code></td></tr>' +
+          '<tr><td class="kv-k">Forkless pipes</td><td class="kv-v">Built-in pipelines run in-process on threads &amp; ring buffers: 4-stage pipeline on Windows 11 in <strong>~10 ms</strong> (<strong>1.1 ms</strong> warm) vs ~100 ms on MSYS2 Bash</td></tr>' +
+          '<tr><td class="kv-k">~70 built-ins</td><td class="kv-v"><code class="ic">find</code>, <code class="ic">grep</code>, <code class="ic">rg</code>, <code class="ic">jq</code>, <code class="ic">sed</code>, <code class="ic">awk</code>, <code class="ic">sort</code>, <code class="ic">diff</code>, <code class="ic">xargs</code>, <code class="ic">tar</code>, <code class="ic">unzip</code>, <code class="ic">gzip</code>, <code class="ic">zstd</code>, <code class="ic">sha256sum</code> &amp; more</td></tr>' +
+          '<tr><td class="kv-k">Interactive UX</td><td class="kv-v">History autosuggestions, live syntax colors, Tab menu, <code class="ic">^R</code> search, Git branch prompt &amp; <code class="ic">z</code> frecency jump out of the box</td></tr>' +
+          '<tr><td class="kv-k">Safe execution</td><td class="kv-v">Linear-time non-backtracking regex (no ReDoS), <code class="ic">--restricted</code> read-only sandbox &amp; <code class="ic">--max-steps</code> hard cutoffs</td></tr>' +
+          '</tbody></table>',
+        footnote_html: '392 scripts verified byte-for-byte against Debian 13 Bash, dash, GNU coreutils, grep, sed, gawk, ripgrep and jq.'
+      },
+      {
+        title_html: 'Quick start',
+        body_html:
+          '<div class="code-wrap"><pre class="code-blk mono">acuens-sh build.sh --release\nacuens-sh -c \'rg -n TODO src | sort | head\'\nacuens-sh                                         # interactive terminal\nacuens-sh --exec-json --timeout=5000 -c \'make -s\'\nacuens-sh --restricted --allow=git --max-steps=100000 -c \'git log --oneline | wc -l\'\nacuens-sh -c \'help awk\'\nacuens-sh --selftest</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<h2 class="sec-h">Native Windows &amp; portable workspace</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>First-class Windows</strong>: UTF-8 names, long paths, <code class="ic">C:/x</code>, <code class="ic">C:\\x</code> &amp; <code class="ic">/c/x</code> alike, exact argument quoting and full child-tree teardown on cancel.</li>' +
+          '<li><strong>Built for agents</strong>: <code class="ic">--exec-json</code> returns exit status, stdout/stderr and timeout telemetry as one JSON line, paired with <code class="ic">--restricted</code> allow-lists.</li>' +
+          '<li><strong>Portable root</strong>: placed under <code class="ic">ROOT/bin/</code>, it automatically isolates <code class="ic">HOME</code>, XDG dirs and a clean <code class="ic">PATH</code> without touching host installs.</li>' +
+          '</ul>',
+        footnote_html: 'v1.1.0 added built-in <code class="ic">rg</code>, <code class="ic">jq</code>, <code class="ic">awk</code>, <code class="ic">tar</code>, <code class="ic">unzip</code>, <code class="ic">clear</code> and <code class="ic">--color</code> output.'
+      },
+      {
+        title_html: 'Embeddable multi-instance C library',
+        body_html:
+          '<div class="code-wrap"><pre class="code-blk mono">#include "acuens_sh.h"\n\nash_shell *sh;\nash_io io;\nash_mem m = {0};\nif (!ash_open(&amp;sh, NULL)) {\n    ash_io_memory(&amp;io, &amp;m);\n    ash_set_io(sh, &amp;io);\n    ash_set_var(sh, "dir", "src", 0);\n    if (ash_eval(sh, "find \\"$dir\\" -name \'*.c\' | sort | head -n 3", ASH_NTS) == 0)\n        puts(m.out);\n    ash_mem_free(&amp;m); ash_close(sh);\n}</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<ul class="plain-list">' +
+          '<li><strong>Zero global state</strong>: run any number of isolated shell instances side-by-side without mutating process cwd or env, with cross-thread <code class="ic">ash_cancel</code>.</li>' +
+          '<li><strong>Custom built-ins</strong>: register host C callbacks into pipelines via <code class="ic">ash_register_builtin</code>; uses <a href="../pack/">acuens/pack</a> for compression/hashes (optional via <code class="ic">-DASH_NO_PACK</code>).</li>' +
+          '</ul>',
+        footnote_html: 'See <code class="ic">skills/acuens-sh/SKILL.md</code> and <code class="ic">docs/ARCHITECTURE.md</code> for complete syntax and API notes.'
+      },
+      {
+        title_html: 'Build, release &amp; verification',
+        body_html:
+          '<p class="p-body">Release binaries for Linux and Windows are built on GitHub Actions from tagged public source (<code class="ic">v1.1.0</code>) with SLSA build provenance attestations; macOS builds cleanly from source.</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-sh-v1.1.0-linux-x86_64 --repo acuens/sh\n./acuens-sh-v1.1.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<h2 class="sec-h">Automated release gates</h2>\n' +
+          '<ul class="plain-list">' +
+          '<li>CI runs 392 GNU/Bash/rg/jq parity scripts, 9,000+ systematic OOM failure points, coverage-guided fuzzing, and Linux ASan + UBSan + LSan + TSan checks.</li>' +
+          '<li>Every release includes <code class="ic">SHA256SUMS.txt</code>, <code class="ic">acuens-release.json</code> and a tagged source tarball.</li>' +
+          '<li>MIT-licensed source — run <code class="ic">./build.sh</code> with GCC or Clang to reproduce every test and audit.</li>' +
+          '</ul>',
+        footnote_html: 'Source code and v1.1.0 binaries are linked directly at github.com/acuens/sh below.'
+      }
+    ]
+  }
+};
+const LANGS = Object.keys(DECK);
+
+function getInitState() {
+  const q = new URLSearchParams(location.search);
+  const qLang = q.get('lang');
+  const savedLang = localStorage.getItem('acuens_card_lang');
+  const navLang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  let lang = qLang || savedLang || navLang;
+  if (!DECK[lang]) lang = LANGS[0];
+
+  const qTheme = q.get('theme');
+  const savedTheme = localStorage.getItem('acuens_card_theme');
+  const theme = (qTheme === 'dark' || qTheme === 'light') ? qTheme : (savedTheme || 'light');
+
+  const n = DECK[lang].cards.length;
+  let card = parseInt(q.get('card') || '1', 10);
+  if (isNaN(card) || card < 1 || card > n) card = 1;
+  return { lang, theme, card };
+}
+
+const state = getInitState();
+
+function syncUrl() {
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set('lang', state.lang);
+    u.searchParams.set('theme', state.theme);
+    u.searchParams.set('card', String(state.card));
+    history.replaceState(null, '', u.toString());
+  } catch (_) {}
+}
+
+function render() {
+  const loc = DECK[state.lang];
+  const total = loc.cards.length;
+  if (state.card > total) state.card = total;
+  const c = loc.cards[state.card - 1];
+
+  document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.title = loc.page_title;
+
+  document.getElementById('btn-zh').classList.toggle('active', state.lang === 'zh');
+  document.getElementById('btn-en').classList.toggle('active', state.lang === 'en');
+  document.getElementById('btn-theme').textContent = state.theme === 'light'
+    ? (state.lang === 'zh' ? '深色' : 'Dark')
+    : (state.lang === 'zh' ? '浅色' : 'Light');
+
+  document.getElementById('hdr-left').textContent = loc.header_left;
+  document.getElementById('hdr-right').textContent =
+    String(state.card).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+  document.getElementById('card-title').innerHTML = c.title_html;
+  document.getElementById('card-flow').innerHTML = c.body_html;
+
+  const fnWrap = document.getElementById('foot-note-wrap');
+  if (c.footnote_html) {
+    fnWrap.style.display = '';
+    document.getElementById('card-footnote').innerHTML = c.footnote_html;
+  } else {
+    fnWrap.style.display = 'none';
+  }
+
+  document.getElementById('ftr-left').textContent = loc.footer_left;
+  document.getElementById('ftr-right').textContent = loc.footer_right;
+
+  const prevBtn = document.getElementById('btn-prev');
+  const nextBtn = document.getElementById('btn-next');
+  prevBtn.textContent = state.lang === 'zh' ? '← 上一页' : '← Prev';
+  nextBtn.textContent = state.lang === 'zh' ? '下一页 →' : 'Next →';
+  prevBtn.disabled = state.card <= 1;
+  nextBtn.disabled = state.card >= total;
+
+  const dots = document.getElementById('dots');
+  dots.innerHTML = '';
+  for (let i = 1; i <= total; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dot' + (i === state.card ? ' active' : '');
+    b.textContent = String(i).padStart(2, '0');
+    b.onclick = () => { state.card = i; render(); };
+    dots.appendChild(b);
+  }
+
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.textContent = state.lang === 'zh' ? '复制' : 'Copy';
+    btn.onclick = async () => {
+      const pre = btn.parentElement.querySelector('pre');
+      if (!pre) return;
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        btn.textContent = state.lang === 'zh' ? '已复制' : 'Copied';
+        setTimeout(() => { btn.textContent = state.lang === 'zh' ? '复制' : 'Copy'; }, 1400);
+      } catch (_) {}
+    };
+  });
+
+  localStorage.setItem('acuens_card_lang', state.lang);
+  localStorage.setItem('acuens_card_theme', state.theme);
+  syncUrl();
+}
+
+document.getElementById('btn-zh').onclick = () => { if (DECK.zh) { state.lang = 'zh'; render(); } };
+document.getElementById('btn-en').onclick = () => { if (DECK.en) { state.lang = 'en'; render(); } };
+document.getElementById('btn-theme').onclick = () => {
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
+  render();
+};
+document.getElementById('btn-prev').onclick = () => { if (state.card > 1) { state.card--; render(); } };
+document.getElementById('btn-next').onclick = () => {
+  const total = DECK[state.lang].cards.length;
+  if (state.card < total) { state.card++; render(); }
+};
+
+window.addEventListener('keydown', e => {
+  if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  const total = DECK[state.lang].cards.length;
+  if (e.key === 'ArrowLeft' && state.card > 1) { state.card--; render(); }
+  else if (e.key === 'ArrowRight' && state.card < total) { state.card++; render(); }
+});
+
+let touchX = null;
+const shell = document.getElementById('card-shell');
+shell.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+shell.addEventListener('touchend', e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  touchX = null;
+  const total = DECK[state.lang].cards.length;
+  if (dx < -45 && state.card < total) { state.card++; render(); }
+  else if (dx > 45 && state.card > 1) { state.card--; render(); }
+}, { passive: true });
+
+document.querySelectorAll('.home-link').forEach(a => {
+  if (location.protocol === 'file:' && a.getAttribute('href') === '../') {
+    a.setAttribute('href', '../index.html');
+  }
+});
+
+render();
+requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('no-anim')));
+</script>
+</body>
+</html>
