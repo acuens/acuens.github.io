@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <script>(function(){try{var q=new URLSearchParams(location.search),t=q.get('theme')||localStorage.getItem('acuens_card_theme');if(t!=='dark'&&t!=='light')t='light';var d=document.documentElement;d.setAttribute('data-theme',t);d.classList.add('no-anim');}catch(_){}})();</script>
-<meta name="description" content="beam v1.0.1 — ~144 KB pure-C99 LAN file & text hub between computer and phone with QR pairing and ChaCha20-Poly1305 E2EE via 10 KB zero-import WASM.">
-<meta property="og:title" content="acuens/beam · v1.0.1">
-<meta property="og:description" content="beam v1.0.1 — ~144 KB pure-C99 LAN file & text hub between computer and phone with QR pairing and ChaCha20-Poly1305 E2EE via 10 KB zero-import WASM.">
-<title>acuens/beam · v1.0.1</title>
+<meta name="description" content="beam v1.1.0 — ~152–154 KB pure-C99 LAN file & text hub between computer and phone with QR pairing, ChaCha20-Poly1305 E2EE via 10 KB zero-import WASM, pagination, deletion & live inbox sync.">
+<meta property="og:title" content="acuens/beam · v1.1.0">
+<meta property="og:description" content="beam v1.1.0 — ~152–154 KB pure-C99 LAN file & text hub between computer and phone with QR pairing, ChaCha20-Poly1305 E2EE via 10 KB zero-import WASM, pagination, deletion & live inbox sync.">
+<title>acuens/beam · v1.1.0</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <style>
   @font-face {
@@ -264,7 +264,7 @@
     <div class="topbar-links">
       <a class="home-link" href="../">← Acuens</a><span class="sep">·</span>
       <a href="https://github.com/acuens/beam" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/acuens/beam/releases/tag/v1.0.1" target="_blank" rel="noopener">Releases</a>
+      <a href="https://github.com/acuens/beam/releases/tag/v1.1.0" target="_blank" rel="noopener">Releases</a>
     </div>
     <div class="controls">
       <div class="seg" role="group" aria-label="Language">
@@ -300,17 +300,17 @@
 <script>
 const DECK = {
   zh: {
-    header_left: 'acuens/beam · v1.0.1',
+    header_left: 'acuens/beam · v1.1.0',
     footer_left: 'acuens · MIT',
     footer_right: 'github.com/acuens/beam',
-    page_title: 'acuens/beam v1.0.1 — 局域网电脑与手机免 App 加密互传',
+    page_title: 'acuens/beam v1.1.0 — 局域网电脑与手机免 App 加密互传',
     cards: [
       {
         title_html: 'beam：局域网电脑与手机双向直传',
         body_html:
           '<p class="p-lead">不走云盘、不给自己发邮件、不用装手机 App、不用注册账号。电脑运行单个可执行文件，手机相机扫码即用，双向互传文件、照片、视频、文本与链接。</p>\n' +
           '<table class="kv-tbl"><tbody>' +
-          '<tr><td class="kv-k">程序大小</td><td class="kv-v">Windows 147,456 字节（~144 KB）、Linux 153,816 字节（~150 KB）、macOS 189,504 字节（~185 KB）</td></tr>' +
+          '<tr><td class="kv-k">程序大小</td><td class="kv-v">Windows 155,136 字节（~152 KB）、Linux 157,912 字节（~154 KB）；源码同步支持 macOS 编译</td></tr>' +
           '<tr><td class="kv-k">外部依赖</td><td class="kv-v">0；纯 C99 单文件，仅链接系统基础库（内置 gzip 压缩网页与加密核心）</td></tr>' +
           '<tr><td class="kv-k">端到端加密</td><td class="kv-v"><code class="ic">ChaCha20-Poly1305</code>（RFC 8439），手机端由内嵌 10 KB 零导入 <code class="ic">beam_crypto.wasm</code> 执行；密钥仅在二维码 <code class="ic">#k=...</code> 中，永不经过网络</td></tr>' +
           '<tr><td class="kv-k">大文件与内存</td><td class="kv-v">1 MiB 认证分片流式传输；传 4 GB 视频电脑端约占 2 MiB 内存</td></tr>' +
@@ -325,7 +325,7 @@ const DECK = {
           '<h2 class="sec-h">开箱体验细节</h2>\n' +
           '<ul class="plain-list">' +
           '<li><strong>手机免装 App</strong>：Android / iPhone / iPad 自带浏览器扫码即连，自动跟随手机系统字体，原生多选文件与照片直传。</li>' +
-          '<li><strong>桌面本地控制台</strong>：<code class="ic">127.0.0.1</code> 控制台实时同步新增与删除，内置图片 / 视频 / PDF 自适应预览、SVG 文件类型图标，以及一键定位并前置打开文件所在目录。</li>' +
+          '<li><strong>桌面本地控制台</strong>：<code class="ic">127.0.0.1</code> 控制台支持首屏防白闪主题、四组列表每页 10 条分页与按页懒加载缩略图、消息与已接收文件即时删除、手动删文件或删光整个收件夹 1 秒内自动同步并在下次上传/打开目录时无感重建。</li>' +
           '<li><strong>跨平台单文件</strong>：无需配置环境或安装证书，支持 <code class="ic">--plain</code> 明文模式、<code class="ic">--ascii</code> 纯字符二维码与 <code class="ic">--selftest</code> 内置自检。</li>' +
           '</ul>',
         footnote_html: '电脑与手机连在同一个 Wi-Fi（或手机开热点给电脑直连）即可全速传输，数据完全不出局域网。'
@@ -349,30 +349,30 @@ const DECK = {
       {
         title_html: '构建、发版与校验',
         body_html:
-          '<p class="p-body">Windows、Linux 与 macOS arm64 正式版均由 GitHub Actions 从 <code class="ic">v1.0.1</code> 公开标签直接编译，不经过个人电脑，同一次运行签发 GitHub SLSA 构建溯源证明。</p>\n' +
-          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt\ngh attestation verify beam-v1.0.1-windows-x86_64.exe --repo acuens/beam\n./beam-v1.0.1-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<p class="p-body">Windows 与 Linux 正式版均由 GitHub Actions 从 <code class="ic">v1.1.0</code> 公开标签直接编译，不经过个人电脑，同一次运行签发 GitHub SLSA 构建溯源证明。</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt\ngh attestation verify beam-v1.1.0-windows-x86_64.exe --repo acuens/beam\n./beam-v1.1.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
           '<h2 class="sec-h">自动审计门禁</h2>\n' +
           '<ul class="plain-list">' +
           '<li>CI 每次自动校验单文件体积 &lt; 200 KB、WASM 体积 &lt; 16 KB 且 0 导入、Windows PE 安全标志（ASLR / DEP）、Linux 仅依赖 <code class="ic">libc.so.6</code> 且 <code class="ic">GLIBC &lt;= 2.34</code>。</li>' +
           '<li>每次发版附带 <code class="ic">SHA256SUMS.txt</code> 与机器可读清单 <code class="ic">acuens-release.json</code>。</li>' +
           '<li>源码 MIT 开源，装好 Clang / GCC 与 Bash 运行 <code class="ic">./build.sh</code> 即可独立复现编译与全套测试。</li>' +
           '</ul>',
-        footnote_html: '源码仓库与 v1.0.1 三端安装包请直接点击下方 github.com/acuens/beam 或顶部 Releases 获取。'
+        footnote_html: '源码仓库与 v1.1.0 正式安装包请直接点击下方 github.com/acuens/beam 或顶部 Releases 获取。'
       }
     ]
   },
   en: {
-    header_left: 'acuens/beam · v1.0.1',
+    header_left: 'acuens/beam · v1.1.0',
     footer_left: 'acuens · MIT',
     footer_right: 'github.com/acuens/beam',
-    page_title: 'acuens/beam v1.0.1 — Zero-dependency LAN file & text hub',
+    page_title: 'acuens/beam v1.1.0 — Zero-dependency LAN file & text hub',
     cards: [
       {
         title_html: 'beam: Computer ↔ phone over LAN',
         body_html:
           '<p class="p-lead">Files, photos, videos, texts and links between your computer and phone over the local network only. No cloud drive, no mailing yourself, no account, and no phone app to install.</p>\n' +
           '<table class="kv-tbl"><tbody>' +
-          '<tr><td class="kv-k">Binary size</td><td class="kv-v">147,456 bytes (~144 KB) on Windows, 153,816 bytes (~150 KB) on Linux, 189,504 bytes (~185 KB) on macOS arm64</td></tr>' +
+          '<tr><td class="kv-k">Binary size</td><td class="kv-v">155,136 bytes (~152 KB) on Windows, 157,912 bytes (~154 KB) on Linux; macOS source supported</td></tr>' +
           '<tr><td class="kv-k">Dependencies</td><td class="kv-v">0; a single pure C99 binary linking only system libraries (gzip-compressed UI and crypto embedded)</td></tr>' +
           '<tr><td class="kv-k">E2E encryption</td><td class="kv-v"><code class="ic">ChaCha20-Poly1305</code> (RFC 8439) via an embedded 10 KB zero-import <code class="ic">beam_crypto.wasm</code>; key lives only in the QR fragment <code class="ic">#k=...</code></td></tr>' +
           '<tr><td class="kv-k">Large files</td><td class="kv-v">Streamed in 1 MiB authenticated chunks; a 4 GB video takes ~2 MiB of RAM on the computer</td></tr>' +
@@ -387,7 +387,7 @@ const DECK = {
           '<h2 class="sec-h">Built for frictionless daily use</h2>\n' +
           '<ul class="plain-list">' +
           '<li><strong>No phone app</strong>: scan with Android, iPhone or iPad camera and use the built-in browser; follows the phone system font with native multi-file picking.</li>' +
-          '<li><strong>Local desktop console</strong>: live-synced <code class="ic">127.0.0.1</code> hub with adaptive image / video / PDF preview, crisp SVG file-type icons, and one-click reveal-in-folder brought to front.</li>' +
+          '<li><strong>Local desktop console</strong>: flash-free first-paint theme, 10-item pagination with per-page lazy thumbnails, message &amp; received-file deletion, and 1 s disk sync that auto-rebuilds even a deleted inbox folder on next upload or open.</li>' +
           '<li><strong>Portable single file</strong>: no TLS certificate setup; supports <code class="ic">--plain</code>, <code class="ic">--ascii</code> QR mode, and <code class="ic">--selftest</code> known-answer checks.</li>' +
           '</ul>',
         footnote_html: 'Works over home Wi-Fi or a direct phone hotspot — traffic never leaves your local network.'
@@ -411,15 +411,15 @@ const DECK = {
       {
         title_html: 'Build, release &amp; verification',
         body_html:
-          '<p class="p-body">Release binaries for Windows, Linux and macOS arm64 are compiled on GitHub Actions straight from tagged public source (<code class="ic">v1.0.1</code>) — never on a personal machine — with GitHub SLSA provenance attestations.</p>\n' +
-          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt\ngh attestation verify beam-v1.0.1-windows-x86_64.exe --repo acuens/beam\n./beam-v1.0.1-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<p class="p-body">Release binaries for Windows and Linux are compiled on GitHub Actions straight from tagged public source (<code class="ic">v1.1.0</code>) — never on a personal machine — with GitHub SLSA provenance attestations.</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt\ngh attestation verify beam-v1.1.0-windows-x86_64.exe --repo acuens/beam\n./beam-v1.1.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
           '<h2 class="sec-h">Automated release gates</h2>\n' +
           '<ul class="plain-list">' +
           '<li>CI verifies binary size &lt; 200 KB, 0-import WASM &lt; 16 KB, Windows PE hardening (ASLR / DEP), and Linux <code class="ic">libc.so.6</code>-only linking (<code class="ic">GLIBC &lt;= 2.34</code>).</li>' +
           '<li>Every release ships with <code class="ic">SHA256SUMS.txt</code> and machine-readable <code class="ic">acuens-release.json</code>.</li>' +
           '<li>MIT-licensed source — run <code class="ic">./build.sh</code> with Clang or GCC to reproduce builds and tests locally.</li>' +
           '</ul>',
-        footnote_html: 'Source code and v1.0.1 binaries are linked directly at github.com/acuens/beam below.'
+        footnote_html: 'Source code and v1.1.0 binaries are linked directly at github.com/acuens/beam below.'
       }
     ]
   }
