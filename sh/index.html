@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <script>(function(){try{var q=new URLSearchParams(location.search),t=q.get('theme')||localStorage.getItem('acuens_card_theme');if(t!=='dark'&&t!=='light')t='light';var d=document.documentElement;d.setAttribute('data-theme',t);d.classList.add('no-anim');}catch(_){}})();</script>
-<meta name="description" content="sh v1.1.0 — Pure-C99 forkless POSIX/Bash shell with ~70 built-in Unix tools (find, grep, rg, jq, sed, awk, tar, unzip, zstd) & interactive terminal: ~386–395 KB single binary.">
-<meta property="og:title" content="acuens/sh · v1.1.0">
-<meta property="og:description" content="sh v1.1.0 — Pure-C99 forkless POSIX/Bash shell with ~70 built-in Unix tools (find, grep, rg, jq, sed, awk, tar, unzip, zstd) & interactive terminal: ~386–395 KB single binary.">
+<meta name="description" content="sh v1.1.1 — Pure-C99 forkless POSIX/Bash shell with ~70 built-in Unix tools (find, grep, rg, jq, sed, awk, tar, unzip, zstd) & interactive terminal: ~386–395 KB single binary.">
+<meta property="og:title" content="acuens/sh · v1.1.1">
+<meta property="og:description" content="sh v1.1.1 — Pure-C99 forkless POSIX/Bash shell with ~70 built-in Unix tools (find, grep, rg, jq, sed, awk, tar, unzip, zstd) & interactive terminal: ~386–395 KB single binary.">
 <link rel="canonical" href="https://acuens.dev/sh/">
-<title>acuens/sh · v1.1.0</title>
+<title>acuens/sh · v1.1.1</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <style>
   @font-face {
@@ -305,10 +305,10 @@
 <script>
 const DECK = {
   zh: {
-    header_left: 'acuens/sh · v1.1.0',
+    header_left: 'acuens/sh · v1.1.1',
     footer_left: 'acuens · MIT',
     footer_right: 'github.com/acuens/sh',
-    page_title: 'acuens/sh v1.1.0 — 纯 C99 无 fork POSIX/Bash Shell 与 70 枚内置工具',
+    page_title: 'acuens/sh v1.1.1 — 纯 C99 无 fork POSIX/Bash Shell 与 70 枚内置工具',
     cards: [
       {
         title_html: 'sh：单文件 POSIX/Bash Shell 与 70 枚内置工具',
@@ -333,7 +333,7 @@ const DECK = {
           '<li><strong>为 AI Agent 而生</strong>：<code class="ic">--exec-json</code> 以单行结构化 JSON 返回退出码、标准输出与超时状态，天然配合 <code class="ic">--restricted</code> 限制外部命令。</li>' +
           '<li><strong>绿色便携根目录</strong>：放在 <code class="ic">ROOT/bin/</code> 旁即自动隔离 <code class="ic">HOME</code>、XDG 目录与纯净 <code class="ic">PATH</code>，不污染宿主机环境。</li>' +
           '</ul>',
-        footnote_html: 'v1.1.0 新增内置 <code class="ic">rg</code>、<code class="ic">jq</code>、<code class="ic">awk</code>、<code class="ic">tar</code>、<code class="ic">unzip</code>、<code class="ic">clear</code> 与 <code class="ic">--color</code> 支持。'
+        footnote_html: 'v1.1.1 修复了 <code class="ic">read -s</code> 终端无回显与信号/陷阱中断、<code class="ic">awk</code> 正则转义（<code class="ic">\\r</code>/<code class="ic">\\x0d</code>）及终端防降级管道等边缘行为。'
       },
       {
         title_html: '多线程并发嵌入 C 库',
@@ -348,23 +348,23 @@ const DECK = {
       {
         title_html: '构建、发版与校验',
         body_html:
-          '<p class="p-body">Linux 与 Windows 单文件可执行程序均由 GitHub Actions 从 <code class="ic">v1.1.0</code> 公开标签自动编译，附带 GitHub SLSA 构建溯源证明；macOS 可从源码一键编译。</p>\n' +
-          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-sh-v1.1.0-linux-x86_64 --repo acuens/sh\n./acuens-sh-v1.1.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
+          '<p class="p-body">Linux 与 Windows 单文件可执行程序均由 GitHub Actions 从 <code class="ic">v1.1.1</code> 公开标签自动编译，附带 GitHub SLSA 构建溯源证明；macOS 可从源码一键编译。</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-sh-v1.1.1-linux-x86_64 --repo acuens/sh\n./acuens-sh-v1.1.1-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>复制</button></div>\n' +
           '<h2 class="sec-h">自动审计门禁</h2>\n' +
           '<ul class="plain-list">' +
           '<li>CI 自动运行 392 份 GNU/Bash/rg/jq 对拍脚本、9,000+ 处逐点 OOM 故障注入、覆盖引导模糊测试以及 Linux ASan / UBSan / LSan / TSan 全消毒检查。</li>' +
           '<li>每次发版附带 <code class="ic">SHA256SUMS.txt</code>、<code class="ic">acuens-release.json</code> 与源码归档。</li>' +
           '<li>MIT 开源，GCC / Clang 运行 <code class="ic">./build.sh</code> 即可独立复现全部测试与审计。</li>' +
           '</ul>',
-        footnote_html: '源码仓库与 v1.1.0 产物请点击下方 github.com/acuens/sh 或顶部 Releases 获取。'
+        footnote_html: '源码仓库与 v1.1.1 产物请点击下方 github.com/acuens/sh 或顶部 Releases 获取。'
       }
     ]
   },
   en: {
-    header_left: 'acuens/sh · v1.1.0',
+    header_left: 'acuens/sh · v1.1.1',
     footer_left: 'acuens · MIT',
     footer_right: 'github.com/acuens/sh',
-    page_title: 'acuens/sh v1.1.0 — Pure-C99 forkless POSIX/Bash shell & 70 built-in tools',
+    page_title: 'acuens/sh v1.1.1 — Pure-C99 forkless POSIX/Bash shell & 70 built-in tools',
     cards: [
       {
         title_html: 'sh: Single-file POSIX/Bash shell + 70 tools',
@@ -389,7 +389,7 @@ const DECK = {
           '<li><strong>Built for agents</strong>: <code class="ic">--exec-json</code> returns exit status, stdout/stderr and timeout telemetry as one JSON line, paired with <code class="ic">--restricted</code> allow-lists.</li>' +
           '<li><strong>Portable root</strong>: placed under <code class="ic">ROOT/bin/</code>, it automatically isolates <code class="ic">HOME</code>, XDG dirs and a clean <code class="ic">PATH</code> without touching host installs.</li>' +
           '</ul>',
-        footnote_html: 'v1.1.0 added built-in <code class="ic">rg</code>, <code class="ic">jq</code>, <code class="ic">awk</code>, <code class="ic">tar</code>, <code class="ic">unzip</code>, <code class="ic">clear</code> and <code class="ic">--color</code> output.'
+        footnote_html: 'v1.1.1 hardens silent <code class="ic">read -s</code> &amp; signal/trap handling on POSIX &amp; Windows consoles, <code class="ic">awk</code> regex escapes, and terminal preservation.'
       },
       {
         title_html: 'Embeddable multi-instance C library',
@@ -404,15 +404,15 @@ const DECK = {
       {
         title_html: 'Build, release &amp; verification',
         body_html:
-          '<p class="p-body">Release binaries for Linux and Windows are built on GitHub Actions from tagged public source (<code class="ic">v1.1.0</code>) with SLSA build provenance attestations; macOS builds cleanly from source.</p>\n' +
-          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-sh-v1.1.0-linux-x86_64 --repo acuens/sh\n./acuens-sh-v1.1.0-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
+          '<p class="p-body">Release binaries for Linux and Windows are built on GitHub Actions from tagged public source (<code class="ic">v1.1.1</code>) with SLSA build provenance attestations; macOS builds cleanly from source.</p>\n' +
+          '<div class="code-wrap"><pre class="code-blk mono">sha256sum -c SHA256SUMS.txt --ignore-missing\ngh attestation verify acuens-sh-v1.1.1-linux-x86_64 --repo acuens/sh\n./acuens-sh-v1.1.1-linux-x86_64 --selftest</pre><button type="button" class="copy-btn" data-copy>Copy</button></div>\n' +
           '<h2 class="sec-h">Automated release gates</h2>\n' +
           '<ul class="plain-list">' +
           '<li>CI runs 392 GNU/Bash/rg/jq parity scripts, 9,000+ systematic OOM failure points, coverage-guided fuzzing, and Linux ASan + UBSan + LSan + TSan checks.</li>' +
           '<li>Every release includes <code class="ic">SHA256SUMS.txt</code>, <code class="ic">acuens-release.json</code> and a tagged source tarball.</li>' +
           '<li>MIT-licensed source — run <code class="ic">./build.sh</code> with GCC or Clang to reproduce every test and audit.</li>' +
           '</ul>',
-        footnote_html: 'Source code and v1.1.0 binaries are linked directly at github.com/acuens/sh below.'
+        footnote_html: 'Source code and v1.1.1 binaries are linked directly at github.com/acuens/sh below.'
       }
     ]
   }
