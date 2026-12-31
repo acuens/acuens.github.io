@@ -3,7 +3,9 @@
 > Minimal native software in pure C99. Zero bloat, zero third-party dependencies, verifiable builds. Open-source foundations ship under MIT; proprietary core engines power Acuens products.
 
 - Website: https://acuens.dev/
+- Live Browser Apps: https://acuens.app/ (PDF Suite: https://acuens.app/pdf/ · Browser VM Lab: https://acuens.app/vm/ · OpenWrt 25.12 Flight Simulator: https://acuens.app/vm/openwrt/ · Full App Index: https://acuens.app/llms.txt)
 - GitHub: https://github.com/acuens
+- VM Corresponding Sources: https://github.com/acuens/vm-sources
 - Hugging Face: https://huggingface.co/acuens
 - Verified GGUF Models: https://huggingface.co/collections/acuens/acuens-infer-v10-verified-local-gguf-models-6b26d07ea20210a27c78a5bd
 - X: https://x.com/rootdrift
